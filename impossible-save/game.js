@@ -20,7 +20,9 @@ const priorNodes=load('records.v2',[]),originalRecords=load('records',[]);
 const earlierRecords=[0,1,2].map(i=>Math.max(Number(priorNodes?.[i])||0,Number(originalRecords?.[i])||0));
 const rawRecords=load('records.relay',[]),records=[0,1,2,3].map(i=>Number.isFinite(rawRecords?.[i])?Math.max(0,rawRecords[i]):0);
 const firstSeed=0x5e21b3;
-const S={lang:load('language',/^pt/i.test(navigator.language||'')?'pt':'en')==='pt'?'pt':'en',day:0,eye:'right',readEye:null,mode:'home',age:0,time:0,stage:0,shot:makeShot(firstSeed),marks:[],summary:null,slot:0,slots:[],attempt:0,holding:false,holdAt:0,holdAge:0,flight:null,stageAge:0,feedback:null,finished:false,newBest:false,frozen:null,modal:null,tab:'how',caseAnswer:null,lessonDay:1,dayScores:[[],[],[]],traceDay:1,traceView:'pitch',pair:null,flipStage:0,flipT:0,replayT:0,replayOn:false,dialogFrame:null};
+const requestedLanguage=new URLSearchParams(location.search).get('lang');
+const initialLanguage=['pt','en'].includes(requestedLanguage)?requestedLanguage:load('language',/^pt/i.test(navigator.language||'')?'pt':'en');
+const S={lang:initialLanguage==='pt'?'pt':'en',day:0,eye:'right',readEye:null,mode:'home',age:0,time:0,stage:0,shot:makeShot(firstSeed),marks:[],summary:null,slot:0,slots:[],attempt:0,holding:false,holdAt:0,holdAge:0,flight:null,stageAge:0,feedback:null,finished:false,newBest:false,frozen:null,modal:null,tab:'how',caseAnswer:null,lessonDay:1,dayScores:[[],[],[]],traceDay:1,traceView:'pitch',pair:null,flipStage:0,flipT:0,replayT:0,replayOn:false,dialogFrame:null};
 const audio=new MatchSound(load('sound',true)!==false,load('music',true)!==false);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const languageBook=Object.fromEntries(['en','pt'].map(key=>[key,{...words[key],...relayCopy[key]}]));
@@ -84,6 +86,7 @@ function tell(message){if(message!==announced){el.announce.textContent=message;a
 function applyLanguage(){
   announced='';el.announce.textContent='';const t=W();document.documentElement.lang=S.lang==='pt'?'pt-BR':'en';document.title=t.title+' · immuno.games';el.arena.setAttribute('aria-label',t.title);el.view.setAttribute('aria-label',t.controls);
   document.querySelectorAll('[data-t]').forEach(n=>n.textContent=t[n.dataset.t]);
+  document.querySelectorAll('[data-experts-link]').forEach(n=>{n.textContent=S.lang==='pt'?'Experts no Brasil':'Experts in Brazil';n.href='experts.html?lang='+S.lang;});
   if(inSeason()){document.querySelector('.intro').textContent=t.seasonIntro;document.querySelector('#startBtn [data-t]').textContent=t.seasonPlay}document.querySelectorAll('[data-aria]').forEach(n=>n.setAttribute('aria-label',t[n.dataset.aria]));
   for(const lang of ['en','pt'])document.querySelectorAll(`[data-a="${lang}"]`).forEach(n=>n.setAttribute('aria-pressed',String(S.lang===lang)));
   $('heroTitle').innerHTML=`<small>${t.titleLines[0]}</small><span>${t.titleLines[1]}</span><strong>${t.titleLines[2]}</strong>`;
@@ -936,7 +939,7 @@ function dialogContent(){const t=W();let html='';
     let body=tab==='how'?`<ol>${t.helpLines.map(p=>`<li>${p}</li>`).join('')}</ol>`:tab==='science'?t.scienceHeads.map((q,i)=>`<h3>${q}</h3><p>${t.scienceBody[i]}</p>`).join('')+`<h3>${t.source}</h3><ul class="sources">${sources.map((href,i)=>`<li><a href="${href}" target="_blank" rel="noopener">${t.refs[i]}</a></li>`).join('')}<li><a href="https://www.mssociety.org.uk/about-ms/diagnosis/tests-ms/ms-lesions" target="_blank" rel="noopener">MS Society · ${t.lesionsSource}</a></li></ul>`:`<p>${t.creditText}</p><div class="sub-label">${t.creditLead}</div><b class="credits-name">Helder Nakaya</b><p><a href="https://www.instagram.com/helder_nakaya/" target="_blank" rel="noopener">@helder_nakaya</a> · CSBL</p><div class="sub-label">${t.creditSupport}</div><p>SBI · Einstein</p><div class="sub-label">${t.creditPaper}</div><p><a href="https://github.com/xikhar/papercraft" target="_blank" rel="noopener">Papercraft · xikhar</a> / Three.js</p>`;
     if(tab==='how')body=button('settings',t.settings,'pair-play','tap')+body;
     if(tab==='science')body=button('immune',P().immune,'pair-play','book')+`<p>${t.perspective}</p><details><summary>${t.sourcesTitle}</summary><p>${t.anatomyNote}</p>`+body+`<p>${t.unitNote}</p></details>`+(S.summary?button('case',C().caseLink,'flat-link','book'):'');
-    html=`<div class="sub-label">${t.title}</div><h2 id="dialogTitle">${t.guide}</h2><div class="sheet-tabs">${['how','science','credits'].map(k=>`<button data-a="tab-${k}" aria-pressed="${tab===k}">${k==='science'?t.science:t[k]}</button>`).join('')}</div>${body}`;
+    html=`<div class="sub-label">${t.title}</div><h2 id="dialogTitle">${t.guide}</h2><div class="sheet-tabs">${['how','science','credits'].map(k=>`<button data-a="tab-${k}" aria-pressed="${tab===k}">${k==='science'?t.science:t[k]}</button>`).join('')}<a class="experts-tab" href="experts.html?lang=${S.lang}">${S.lang==='pt'?'Experts no Brasil':'Experts in Brazil'}</a></div>${body}`;
     if(tab==='how')html+=`<p class="legacy-best">${t.record} · ${nf(records[S.day])} ${t.points}</p>`;
     if(tab==='how'&&earlierRecords?.[S.day]>0)html+=`<p class="legacy-best">${C().legacy} · ${nf(earlierRecords[S.day])} ${t.points}</p>`;
   }else if(S.modal==='pause'){html=`<div class="sub-label">${t.practices[S.day]}</div><h2 id="dialogTitle">${t.paused}</h2><div class="action-row">${button('close',t.resume,'primary','play')}${button('settings',t.settings,'secondary','tap')}${inSeason()?'':button('same',t.same,'secondary','repeat')}${button('menu',t.days,'quiet','list')}</div>`;}
@@ -970,7 +973,11 @@ function turnPitch(){if(!S.summary)return;S.flipStage=kickDay()===2&&!(S.day===3
   if(world?.printReverse){const sheet=document.createElement('canvas');sheet.width=768;sheet.height=432;drawNerve(sheet.getContext('2d'),768,432,nerveFrame(S.flipStage,'flip'));world.printReverse(sheet,S.flipStage,affected(dayFor(S.flipStage),S.flipEye,S.flipStage))}
   audio.fold();setMode('reverse');}
 function action(a){
-  if(a==='en'||a==='pt'){S.lang=a;save('language',a);applyLanguage();if(!S.modal&&S.mode!=='home')el.view.focus({preventScroll:true});return}
+  if(a==='en'||a==='pt'){
+    S.lang=a;save('language',a);
+    try{const url=new URL(location.href);url.searchParams.set('lang',a);history.replaceState(history.state,'',url)}catch{/* Language selection also works in file previews. */}
+    applyLanguage();if(!S.modal&&S.mode!=='home')el.view.focus({preventScroll:true});return;
+  }
   if(a==='audio'){audio.set(!audio.enabled);save('sound',audio.enabled);applyLanguage();return}
   if(a==='music-on'||a==='music-off'){audio.setMusic(a==='music-on');save('music',audio.musicOn);dialogContent();el.modal.querySelector('[data-a="'+a+'"]')?.focus({preventScroll:true});return}
   if(a.startsWith('day')){const d=Number(a.slice(3));selectDay(S.homeDay===d?3:d);return}

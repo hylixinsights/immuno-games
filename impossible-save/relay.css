@@ -103,6 +103,51 @@
 footer {
   gap: 18px;
 }
+
+footer .experts-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: auto;
+  color: var(--gold);
+  font-size: .875rem;
+  font-weight: 700;
+}
+
+.sheet-tabs .experts-tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 11px;
+  border: 1px solid #819387;
+  border-radius: 3px;
+  font-size: .875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sheet-tabs .experts-tab:hover {
+  background: #28494b;
+  color: var(--paper);
+}
+
+@media (max-width: 540px) {
+  footer {
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    padding-top: 12px;
+  }
+  footer > span {
+    flex-basis: 100%;
+  }
+  footer .experts-link {
+    margin-left: 0;
+  }
+  footer [data-a='credits'] {
+    min-height: 44px;
+    margin-left: auto;
+  }
+}
 footer button:first-of-type {
   margin-left: auto;
 }
