@@ -31,7 +31,9 @@ h1 em{font-weight:400;color:#f5cd88;white-space:nowrap}
 .primary{min-height:52px;gap:10px;justify-content:center;padding:12px 21px;border:1px solid #ffe3ab;border-radius:12px;background:var(--gold);color:#23392d;font-weight:750;box-shadow:0 3px 0 #70572c,0 6px 18px #12251d26;line-height:1.18;text-align:center}
 .primary:hover{background:#ffda94}.primary .ico{width:23px;height:23px}
 .text-button{min-height:46px;gap:7px;color:inherit;font-weight:540;font-size:1rem;padding:5px 3px}.text-button:hover span{text-decoration:underline;text-underline-offset:4px}
-.welcome-foot{gap:22px;color:#ccceb6;font-size:.9rem}
+.welcome-foot{gap:6px 22px;flex-wrap:wrap;color:#ccceb6;font-size:.9rem}
+.welcome-foot a.text-button{text-decoration:none}.welcome-foot a.text-button:hover{text-decoration:underline;text-underline-offset:4px}
+.sheet a.list-button{text-decoration:none}.sheet a.list-button:hover{background:#e9dfc5}
 .welcome-foot .text-button{font-size:.875rem}.welcome-foot .ico{width:17px;height:17px}
 #hud{position:absolute;inset:0;pointer-events:none}
 #hud button{pointer-events:auto}

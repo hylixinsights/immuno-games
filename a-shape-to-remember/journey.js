@@ -11,7 +11,8 @@ const storage='immuno.shape-book.v1', prefsKey=storage+'.preferences', travelKey
 function read(key){try{return JSON.parse(localStorage.getItem(key));}catch{return null;}}
 function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
 const prefs=read(prefsKey)||{}, saved=restore(read(storage));
-let state=saved||newJourney(),draft=null,screen='title',modal=null,lang=prefs.lang==='pt'?'pt':'en',soundOn=prefs.sound!==false;
+const requestedLang=new URLSearchParams(location.search).get('lang');
+let state=saved||newJourney(),draft=null,screen='title',modal=null,lang=requestedLang==='pt'||requestedLang==='en'?requestedLang:prefs.lang==='pt'?'pt':'en',soundOn=prefs.sound!==false;
 const recorded=read(travelKey);
 let positions=saved&&recorded&&typeof recorded==='object'?recorded:{};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),audio=createSound(soundOn);
@@ -42,6 +43,7 @@ function drawText(){
   $('intro').textContent=tr('Follow one B cell through the bloodstream. Somewhere ahead is a shape she will recognize.','Acompanhe uma célula B pela corrente sanguínea. Mais adiante, ela vai encontrar uma forma que reconhece.');
   label($('open'),art('go'),state.started?tr('Resume journey','Continuar jornada'):tr('Begin journey','Começar jornada'));
   label($('how'),'',tr('How to play','Como jogar'));label($('about'),art('info'),tr('Credits','Créditos'));
+  const expertsLink=$('experts-link');if(expertsLink){expertsLink.textContent=tr('Researchers','Pesquisadores');expertsLink.href='./experts.html?lang='+lang;}
   label($('title-sound'),art(soundOn?'sound':'mute'),playSoundLabel());$('title-sound').setAttribute('aria-pressed',String(soundOn));
   label($('journal-button'),art('journal'),tr('Field journal','Diário de campo'),true);
   label($('menu'),art('menu'),tr('Journey menu','Menu da jornada'),true);
@@ -193,7 +195,7 @@ function renderModal(){
       ['fold',tr('Meet the figures','Encontrar as figuras'),tr('Tap a paper figure to approach it. Move ahead takes you to the next stop. You choose whether to interact.','Toque numa figura de papel para se aproximar. Avançar leva até a próxima parada. Você escolhe se quer interagir.')],
       ['music',tr('Remember the shape','Guardar a forma'),tr('Touch My receptor to see its outline and hear its three notes again.','Toque em Meu receptor para rever o contorno e ouvir as três notas.')]
     ].map(([i,k,d])=>'<div>'+art(i)+'<p><strong>'+k+'</strong>'+d+'</p></div>').join('')+'</div><p class="fine">'+tr('On a keyboard, move with the arrow keys or WASD. Press Enter near a figure.','No teclado, use as setas ou WASD para nadar. Pressione Enter perto de uma figura.')+'</p>'+button(screen==='title'?'begin':'close',screen==='title'?tr('Set off','Partir'):tr('Back to the journey','Voltar à jornada'),'go','primary submit'));break;
-    case 'menu':html=dialogFrame(tr('Journey menu','Menu da jornada'),'<div class="list">'+button('close',tr('Keep exploring','Continuar explorando'),'go','primary')+button('map',tr('Map and encounters','Mapa e encontros'),'map')+button('how',tr('How to play','Como jogar'),'help')+button('sound',playSoundLabel(),soundOn?'sound':'mute')+button('title',tr('Title screen','Tela inicial'),'home')+'</div>'+languageSwitch());break;
+    case 'menu':html=dialogFrame(tr('Journey menu','Menu da jornada'),'<div class="list">'+button('close',tr('Keep exploring','Continuar explorando'),'go','primary')+button('map',tr('Map and encounters','Mapa e encontros'),'map')+button('how',tr('How to play','Como jogar'),'help')+'<a class="list-button" href="./experts.html?lang='+lang+'">'+art('info')+'<span>'+tr('Meet B-cell researchers','Conheça experts em células B')+'</span></a>'+button('sound',playSoundLabel(),soundOn?'sound':'mute')+button('title',tr('Title screen','Tela inicial'),'home')+'</div>'+languageSwitch());break;
     case 'map':
     case 'near':{
       const subset=modal.type==='near'?nearInfo.items:view.stations();
