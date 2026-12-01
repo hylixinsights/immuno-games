@@ -17,11 +17,11 @@
   function applyLanguage() {
     const portuguese = language === 'pt';
     const title = portuguese
-      ? 'Experts no Brasil · A Defesa Impossível'
-      : 'Experts in Brazil · The Impossible Save';
+      ? 'Experts brasileiros · A Defesa Impossível'
+      : 'Brazilian experts · The Impossible Save';
     const description = portuguese
-      ? 'Conheça quatro pesquisadores no Brasil que estudam esclerose múltipla, neuroimunologia e doenças neurológicas autoimunes. Explore suas pesquisas com A Defesa Impossível.'
-      : 'Meet four researchers in Brazil studying multiple sclerosis, neuroimmunology and autoimmune neurological diseases. Explore their work through The Impossible Save.';
+      ? 'Conheça sete pesquisadores brasileiros que estudam esclerose múltipla, neuroimunologia e doenças neurológicas autoimunes. Explore suas pesquisas com A Defesa Impossível.'
+      : 'Meet seven Brazilian researchers studying multiple sclerosis, neuroimmunology and autoimmune neurological diseases. Explore their work through The Impossible Save.';
 
     document.documentElement.lang = portuguese ? 'pt-BR' : 'en';
     document.title = title;

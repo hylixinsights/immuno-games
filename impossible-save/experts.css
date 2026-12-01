@@ -182,6 +182,7 @@ h1 em { font: inherit; color: var(--gold); }
 .portrait { aspect-ratio: 7/8; overflow: hidden; border: 1px solid #7a9387; border-radius: 3px; background: #d9e0d6; }
 .portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
 .portrait--livia img { object-position: center 20%; transform: scale(1.85); transform-origin: 55% 16%; }
+.portrait--alessandro img { object-position: right top; transform: scale(1.65); transform-origin: right top; }
 .expert-identity { min-width: 0; }
 .expert-role { font-size: .875rem; line-height: 1.5; color: var(--mint); margin: -.15rem 0 .4rem; }
 .expert-card h2 {
