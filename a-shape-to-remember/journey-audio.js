@@ -1,3 +1,4 @@
+import {createScore} from './journey-score.js';
 import {flapParams, noiseGen, synthFlap} from './vendor/papercraft/lib/paper-sound.js';
 
 // The opening receptor and its memory use the same pitches and rhythm.
@@ -42,7 +43,8 @@ const actions = {
 export function createSound(initiallyEnabled = true) {
   let enabled = !!initiallyEnabled, paused = false, disposed = false, awake = false;
   let stage = null, moving = false, bed = null, phrase = null, suspendTimer = 0;
-  let ctx, master, effects, field, noise, wooden;
+  let ctx, master, effects, field, noise, wooden, score;
+  let musicVolume = .75, focused = false;
   const voices = new Set(), last = new Map(), folds = new Map();
   const random = noiseGen(641901);
   let foldIndex = 0;
@@ -86,6 +88,8 @@ export function createSound(initiallyEnabled = true) {
     ctx = new Audio();
     master = ctx.createGain(); master.gain.value = floor;
     field = ctx.createGain(); field.connect(master);
+    score = createScore(ctx, field, level);
+    score.volume(musicVolume); score.focus(focused);
     effects = ctx.createGain(); effects.connect(master);
     const room = ctx.createDelay(.2), wall = ctx.createBiquadFilter(), wet = ctx.createGain();
     room.delayTime.value = .083; wall.type = 'lowpass'; wall.frequency.value = 2100; wet.gain.value = .135;
@@ -268,7 +272,7 @@ export function createSound(initiallyEnabled = true) {
     source.buffer = noise; source.loop = true; filter.type = 'bandpass'; filter.Q.value = .62;
     filter.frequency.value = habitat.color;
     flow.gain.value = habitat.flow; output.gain.setValueAtTime(floor, t);
-    output.gain.linearRampToValueAtTime(1, t + .52);
+    output.gain.linearRampToValueAtTime(.32, t + .52);
     source.connect(filter); filter.connect(flow); flow.connect(output); output.connect(field);
     lfo.frequency.value = .08; sway.gain.value = habitat.color * .16;
     lfo.connect(sway); sway.connect(filter.frequency);
@@ -291,6 +295,7 @@ export function createSound(initiallyEnabled = true) {
         level(master.gain, .76, now(), .04);
         startBed();
       }
+      score.scene(stage);
       return true;
     } catch { return false; }
   }
@@ -321,6 +326,8 @@ export function createSound(initiallyEnabled = true) {
   document.addEventListener('visibilitychange', visibility);
   return {
     unlock, play,
+    setMusicVolume(value) { musicVolume = value; score?.volume(value); },
+    focus(value) { focused = value; score?.focus(value); },
     set(value) {
       enabled = !!value;
       if (enabled) unlock(); else quiet();
@@ -330,6 +337,7 @@ export function createSound(initiallyEnabled = true) {
       if (stage === next) return;
       stage = next; moving = false;
       stopBed(); startBed();
+      if (awake || !stage) score?.scene(stage);
     },
     travel(value) {
       if (moving === !!value) return;
@@ -343,7 +351,7 @@ export function createSound(initiallyEnabled = true) {
     destroy() {
       if (disposed) return;
       disposed = true; document.removeEventListener('visibilitychange', visibility);
-      quiet(); clearTimeout(suspendTimer);
+      score?.reset(); quiet(); clearTimeout(suspendTimer);
       if (ctx && ctx.state !== 'closed') ctx.close().catch(() => {});
     }
   };

@@ -1,5 +1,5 @@
 import { chapters, marks, shapes, notes, newJourney, restore, visit, act } from './story.js';
-import { createSound, noteSketch } from './journey-audio.js';
+import { createSound, noteSketch } from './journey-audio.js?v=journey-score-1';
 import { createJourneyMap } from './map.js';
 import { placeNames, stagePrompt, momentText, stationName, actionName } from './words.js';
 import { peptidePuzzler } from './peptide.js';
@@ -16,6 +16,8 @@ let state=saved||newJourney(),draft=null,screen='title',modal=null,lang=requeste
 const recorded=read(travelKey);
 let positions=saved&&recorded&&typeof recorded==='object'?recorded:{};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),audio=createSound(soundOn);
+let musicVolume=Number.isFinite(prefs.musicVolume)?Math.max(0,Math.min(100,prefs.musicVolume)):75;
+audio.setMusicVolume(musicVolume/100);
 const tr=(en,pt)=>lang==='pt'?pt:en, bilingual=(en,pt)=>({en,pt});
 let nearInfo={items:[],watch:false,atEnd:false,atStart:true},watchTimer=0,watchKey='',cueTimer=0,cue=null;
 let draftHeard=false;
@@ -31,7 +33,7 @@ function label(el,markup,title,only=false){
   el.innerHTML=markup+(only?'':'<span>'+esc(title)+'</span>');el.setAttribute('aria-label',title);el.title=title;
 }
 function persist(){if(state.started)write(storage,state);}
-function savePrefs(){write(prefsKey,{...prefs,lang,sound:soundOn,travelTip:seenTip});}
+function savePrefs(){write(prefsKey,{...prefs,lang,sound:soundOn,musicVolume,travelTip:seenTip});}
 function savePosition(p){if(screen==='play'&&activePlace){positions[activePlace]=p;write(travelKey,positions);}}
 function region(){return placeNames[state.stage][lang];}
 function title(){return tr('A Shape to Remember','Uma Forma para Lembrar');}
@@ -41,7 +43,11 @@ function drawText(){
   $('brand-mark').innerHTML=sigil();$('en').setAttribute('aria-pressed',String(lang==='en'));$('pt').setAttribute('aria-pressed',String(lang==='pt'));
   $('title').innerHTML=tr('A Shape<br><em>to Remember</em>','Uma Forma<br><em>para Lembrar</em>');
   $('intro').textContent=tr('Follow one B cell through the bloodstream. Somewhere ahead is a shape she will recognize.','Acompanhe uma célula B pela corrente sanguínea. Mais adiante, ela vai encontrar uma forma que reconhece.');
-  label($('open'),art('go'),state.started?tr('Resume journey','Continuar jornada'):tr('Begin journey','Começar jornada'));
+  label($('open'),art('go'),state.started?tr('Continue','Continuar'):tr('Begin journey','Começar jornada'));
+  $('restart').hidden=!state.started;
+  label($('restart'),art('replay'),tr('New journey','Nova jornada'));
+  const helpRow=document.querySelector(state.started?'.welcome-foot':'.start-actions');
+  if($('how').parentNode!==helpRow)helpRow.prepend($('how'));
   label($('how'),'',tr('How to play','Como jogar'));label($('about'),art('info'),tr('Credits','Créditos'));
   const expertsLink=$('experts-link');if(expertsLink){expertsLink.textContent=tr('Researchers','Pesquisadores');expertsLink.href='./experts.html?lang='+lang;}
   label($('title-sound'),art(soundOn?'sound':'mute'),playSoundLabel());$('title-sound').setAttribute('aria-pressed',String(soundOn));
@@ -109,8 +115,8 @@ view=createJourneyMap($('map'),{
   gesture(){audio.unlock();if(screen==='play'&&!seenTip){seenTip=true;savePrefs();}if(cue?.kind==='move')clearCue();},
   engage
 });
-function setScreen(next){
-  if(screen==='play'){view.stop();savePosition(view.position());}
+function setScreen(next,saveOldPosition=true){
+  if(screen==='play'&&saveOldPosition){view.stop();savePosition(view.position());}
   screen=next;clearCue();clearTimeout(watchTimer);watchKey='';nearInfo={items:[],atEnd:false,atStart:true,watch:false};activePlace=null;
   const play=screen==='play';$('shell').classList.toggle('at-title',!play);$('shell').classList.toggle('playing',play);
   $('welcome').hidden=play;$('hud').hidden=!play;
@@ -146,13 +152,15 @@ function engage(id,docked=false){
   scheduleWitness();
 }
 function openModal(next){
-  modal=next;clearTimeout(watchTimer);watchKey='';view.pause(true);audio.scene(null);
+  modal=next;clearTimeout(watchTimer);watchKey='';view.pause(true);
+  audio.scene(next.type==='setup'?'river':screen==='play'?state.stage:null);
+  audio.focus(true);
   renderModal();if(!$('overlay').open)$('overlay').showModal();
 }
 function closeModal(){
   const had=!!modal;modal=null;
   if($('overlay').open)$('overlay').close();
-  if(had){view.pause(false);if(screen==='play')audio.scene(state.stage);scheduleWitness();}
+  if(had){view.pause(false);audio.focus(false);audio.scene(screen==='play'?state.stage:null);scheduleWitness();}
 }
 function dialogFrame(heading,body,eyebrow=''){
   return '<section class="sheet"><div class="sheet-head">'+(eyebrow?'<small>'+esc(eyebrow)+'</small>':'')+'<h2 id="dialog-title">'+esc(heading)+'</h2><button type="button" data-do="close" class="sheet-close" aria-label="'+tr('Close','Fechar')+'">'+art('close')+'</button></div>'+body+'</section>';
@@ -184,6 +192,20 @@ function journal(tab){
   }
   return dialogFrame(tr('Field journal','Diário de campo'),h);
 }
+function menu(){
+  const options=[
+    button('close',tr('Keep exploring','Continuar explorando'),'go','primary'),
+    button('map',tr('Map and encounters','Mapa e encontros'),'map'),
+    button('how',tr('How to play','Como jogar'),'help'),
+    '<a class="list-button" href="./experts.html?lang='+lang+'">'+art('info')+'<span>'+tr('Meet B-cell researchers','Conheça experts em células B')+'</span></a>',
+    button('sound',playSoundLabel(),soundOn?'sound':'mute'),
+    button('restart',tr('Restart journey','Reiniciar jornada'),'replay'),
+    button('title',tr('Title screen','Tela inicial'),'home')
+  ];
+  const volume='<label class="volume-setting" for="music-volume">'+tr('Music volume','Volume da música')+
+    ' <output id="music-level">'+musicVolume+'%</output><input type="range" id="music-volume" min="0" max="100" step="5" value="'+musicVolume+'"></label>';
+  return dialogFrame(tr('Journey menu','Menu da jornada'),'<div class="list">'+options.join('')+'</div>'+volume+languageSwitch());
+}
 function renderModal(){
   if(!modal)return;
   let html='';
@@ -195,7 +217,7 @@ function renderModal(){
       ['fold',tr('Meet the figures','Encontrar as figuras'),tr('Tap a paper figure to approach it. Move ahead takes you to the next stop. You choose whether to interact.','Toque numa figura de papel para se aproximar. Avançar leva até a próxima parada. Você escolhe se quer interagir.')],
       ['music',tr('Remember the shape','Guardar a forma'),tr('Touch My receptor to see its outline and hear its three notes again.','Toque em Meu receptor para rever o contorno e ouvir as três notas.')]
     ].map(([i,k,d])=>'<div>'+art(i)+'<p><strong>'+k+'</strong>'+d+'</p></div>').join('')+'</div><p class="fine">'+tr('On a keyboard, move with the arrow keys or WASD. Press Enter near a figure.','No teclado, use as setas ou WASD para nadar. Pressione Enter perto de uma figura.')+'</p>'+button(screen==='title'?'begin':'close',screen==='title'?tr('Set off','Partir'):tr('Back to the journey','Voltar à jornada'),'go','primary submit'));break;
-    case 'menu':html=dialogFrame(tr('Journey menu','Menu da jornada'),'<div class="list">'+button('close',tr('Keep exploring','Continuar explorando'),'go','primary')+button('map',tr('Map and encounters','Mapa e encontros'),'map')+button('how',tr('How to play','Como jogar'),'help')+'<a class="list-button" href="./experts.html?lang='+lang+'">'+art('info')+'<span>'+tr('Meet B-cell researchers','Conheça experts em células B')+'</span></a>'+button('sound',playSoundLabel(),soundOn?'sound':'mute')+button('title',tr('Title screen','Tela inicial'),'home')+'</div>'+languageSwitch());break;
+    case 'menu':html=menu();break;
     case 'map':
     case 'near':{
       const subset=modal.type==='near'?nearInfo.items:view.stations();
@@ -207,8 +229,8 @@ function renderModal(){
     }
     case 'receptor':html=dialogFrame(tr('My receptor','Meu receptor'),binding(state)+'<p>'+tr('Look at the outline and listen. When your B cell binds an antigen, these three notes will return.','Observe o contorno e escute. Quando sua célula B se ligar ao antígeno, as três notas vão voltar.')+'</p>'+button('close',tr('Back to the journey','Voltar à jornada'),'go','primary submit'),state.name);break;
     case 'about':html=dialogFrame(tr('Credits','Créditos'),'<p>'+tr('An immunology game by Helder Nakaya, Integrative Biology, Institut Pasteur de São Paulo.','Um jogo de imunologia de Helder Nakaya, grupo de Biologia Integrativa do Institut Pasteur de São Paulo.')+'</p><p>'+tr('The paper folds and their sound use the papercraft mechanisms by xikhar.','As dobras e o som do papel usam os mecanismos do Papercraft de xikhar.')+' <a href="https://github.com/xikhar/papercraft" target="_blank" rel="noopener">xikhar/papercraft</a></p><details><summary>'+tr('Immunology references','Referências de imunologia')+'</summary><ul><li><a href="https://www.ncbi.nlm.nih.gov/books/NBK10757/">Janeway · Immunobiology</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4702236/">B Cells, Antibodies, and More</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/9768759/">Babcock et al. · Epstein–Barr virus</a></li></ul></details>'+(state.started?button('restart',tr('Start another journey','Começar outra jornada'),'replay','sheet-link'):''),'immuno.games');break;
-    case 'end':html=dialogFrame(tr('A shape remembered','Uma forma na memória'),'<div class="end-mark">'+shapeIcon(state.target)+'</div><p>'+esc(tr('Years later, you recognized the shape that began the journey with ','Anos depois, você reconheceu a forma que deu início à jornada de ')+state.name)+tr('. Her family lives on in the marrow and in the daughters of the memory B cell.','. A família dela continua na medula e nas descendentes da célula de memória.')+'</p>'+button('journal',tr('Open the family tree','Abrir a árvore da família'),'tree','primary submit','data-tab="family"'));break;
-    case 'restart':html=dialogFrame(tr('Begin a new journey?','Começar outra jornada?'),'<p>'+tr('Starting again will replace the saved journey on this device.','Recomeçar vai substituir a jornada salva neste aparelho.')+'</p><div class="list">'+button('close',tr('Keep this journey','Manter esta jornada'),'journal')+button('new',tr('Begin again','Recomeçar'),'go')+'</div>');break;
+    case 'end':html=dialogFrame(tr('A shape remembered','Uma forma na memória'),'<div class="end-mark">'+shapeIcon(state.target)+'</div><p>'+esc(tr('Years later, you recognized the shape that began the journey with ','Anos depois, você reconheceu a forma que deu início à jornada de ')+state.name)+tr('. Her family lives on in the marrow and in the daughters of the memory B cell.','. A família dela continua na medula e nas descendentes da célula de memória.')+'</p>'+button('journal',tr('Open the family tree','Abrir a árvore da família'),'tree','primary submit','data-tab="family"')+button('restart',tr('New journey','Nova jornada'),'replay','sheet-link'));break;
+    case 'restart':html=dialogFrame(tr('Begin a new journey?','Começar outra jornada?'),'<p>'+tr('Your saved journey will be replaced when your new B cell enters the bloodstream.','A partida salva será substituída quando a nova célula B entrar na corrente sanguínea.')+'</p><div class="list">'+button('close',tr('Keep this journey','Manter esta jornada'),'journal')+button('new',tr('Create a new B cell','Criar uma nova célula B'),'go','primary')+'</div>');break;
   }
   $('dialog-inner').innerHTML=html;$('overlay').scrollTop=0;
   if(modal.type==='peptide')peptidePuzzler($('load-peptide'),lang,()=>{closeModal();engage('mhc',true);});
@@ -245,13 +267,22 @@ $('overlay').addEventListener('click',e=>{
   else if(a==='approach')travelTo(b.dataset.id);
   else openModal({type:a});
 });
-$('overlay').addEventListener('input',e=>{if(e.target.id==='cell-name'&&draft)draft.name=e.target.value;});
+$('overlay').addEventListener('input',e=>{
+  if(e.target.id==='cell-name'&&draft)draft.name=e.target.value;
+  if(e.target.id==='music-volume'){
+    musicVolume=e.target.valueAsNumber;
+    $('music-level').textContent=musicVolume+'%';
+    audio.setMusicVolume(musicVolume/100);savePrefs();
+  }
+});
 $('overlay').addEventListener('submit',e=>{
   if(e.target.id!=='setup-form')return;e.preventDefault();draft.name=($('cell-name').value.trim()||'Luma').slice(0,28);
   draft.started=true;state=draft;draft=null;positions={};write(travelKey,positions);seenNear.clear();seenTip=false;savePrefs();persist();
-  audio.unlock();closeModal();setScreen('play');audio.play(draftHeard?'water':'motif',state.target);draftHeard=false;
+  audio.unlock();
+  // The map still holds the previous run's coordinates until setScreen resets it.
+  setScreen('play',false);closeModal();audio.play(draftHeard?'water':'motif',state.target);draftHeard=false;
 });
-$('open').onclick=begin;$('how').onclick=()=>openModal({type:'how'});$('about').onclick=()=>openModal({type:'about'});
+$('open').onclick=begin;$('restart').onclick=()=>openModal({type:'restart'});$('how').onclick=()=>openModal({type:'how'});$('about').onclick=()=>openModal({type:'about'});
 $('journal-button').onclick=()=>openModal({type:'journal',tab:'notes'});$('menu').onclick=()=>openModal({type:'menu'});
 $('title-sound').onclick=toggleSound;$('pt').onclick=()=>setLang('pt');$('en').onclick=()=>setLang('en');
 $('places').onclick=()=>openModal({type:'map'});$('cue-close').onclick=clearCue;
