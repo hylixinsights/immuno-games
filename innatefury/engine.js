@@ -4,24 +4,51 @@
 'use strict';
 const clamp=(n,l,h)=>Math.max(l,Math.min(h,n)), near=(x,y,d)=>Math.abs(x-y)<=d;
 const left=1,right=2,up=4,down=8,punch=16,kick=32,jump=64,power=128;
+// First group / reserve, in order of arrival.
+const kinds={1:'e1',2:'e2',3:'e3',b:'blade',p:'pulse',X:'boss'};
 const tables=[
-  [['blade','e1'],['e1','e2','pulse'],['boss','e1']],
-  [['e2','pulse','e2'],['e3','blade','e1'],['boss','e2','e1']],
-  [['e3','e1','blade'],['e2','e3','pulse','e1'],['boss','e1','blade']]
+ ['b12/1','12p/21','31b/12','2p12/31','X1/2b'],
+ ['2p2/11','3b1/21','2b12/3p','31p2/12b','X21/b2'],
+ ['31b/p2','23p1/12','b2p1/31','3b12/23p','X1b/23'],
+ ['b21/32p','13p2/2b','2b32/13p','3p12/b23','X2p/31b'],
+ ['3p12/2b','2b31/p23','3p2b/121','23b3/2p31','X13/2p2'],
+ ['b32p/123','32p3/b21','2p3b/213p','33b2/p321','X2b/31p2']
+].map(row=>row.map(cell=>cell.split('/').map(line=>Array.from(line,n=>kinds[n]))));
+const waves=tables[0].length;
+const levels=['PELE','ALVÉOLOS','MUCOSA ORAL','INTESTINO','FÍGADO','SANGUE'];
+const invaders=['ESTAFILOCOCOS E ESTREPTOCOCOS','PNEUMOCOCOS','CANDIDA','SALMONELAS','AMEBAS','MENINGOCOCOS'];
+const signals=[
+ {name:'IFN-γ',color:'#ffad58',label:'ATAQUE +40%'},
+ {name:'GM-CSF',color:'#69e5ff',label:'DANO RECEBIDO −40%'},
+ {name:'TNF',color:'#ff80df',label:'CARGA ESPECIAL ×2'}
 ];
-const levels=['PELE','ALVÉOLOS','MUCOSA ORAL'];
+const duration=720;
 const champions=[
- {name:'KING STAPH',hp:175,scale:1.60,pace:1.03},
- {name:'CÁPSULA',hp:245,scale:1.68,pace:1.15},
- {name:'HIFAZILLA',hp:340,scale:1.76,pace:1.12}
+ {name:'KING STAPH',hp:220,scale:1.60,pace:1.03},
+ {name:'CÁPSULA',hp:275,scale:1.68,pace:1.15},
+ {name:'HIFAZILLA',hp:350,scale:1.76,pace:1.15},
+ {name:'FLAGELAR',hp:385,scale:1.69,pace:1.27},
+ {name:'AMEBOSS',hp:420,scale:1.74,pace:1.18},
+ {name:'MENINGO X',hp:515,scale:1.76,pace:1.24}
 ];
 // Granule, defensins, fibrin and C3b. Coordinates are the base of each
-// sprite, on the same walking plane as the fighters. Each stage spans 3 screens.
-const decor=[
- [[1,62,179],[0,188,198],[2,331,178], [0,553,212],[2,759,180],[1,838,208], [1,1096,174],[0,1239,204],[2,1364,176]],
- [[3,72,211],[1,193,176],[0,359,210], [3,584,173],[1,775,211],[2,902,179], [0,1044,204],[3,1226,177],[1,1346,208]],
- [[0,78,178],[3,197,209],[1,383,181], [2,594,180],[0,759,211],[3,910,178], [3,1040,214],[0,1226,185],[0,1356,211]]
+// sprite, on the same walking plane as the fighters.
+const layouts=[
+ [[1,62,179],[0,188,198],[2,331,178]],
+ [[0,73,212],[2,279,180],[1,358,208]],
+ [[1,136,174],[0,279,204],[2,404,176]],
+ [[3,72,211],[1,193,176],[0,359,210]],
+ [[3,104,173],[1,295,211],[2,422,179]],
+ [[0,84,204],[3,266,177],[1,386,208]],
+ [[0,78,178],[3,197,209],[1,383,181]],
+ [[2,114,180],[0,279,211],[3,430,178]],
+ [[3,80,214],[0,266,185],[0,396,211]]
 ];
+const placements=[[0,1,2,4,8],[3,4,5,7,2],[6,7,8,3,0],[1,4,6,2,5],[7,3,1,0,4],[5,2,7,4,8]];
+function propsFor(stage){
+ return placements[stage].flatMap((layout,wave)=>layouts[layout].map(([type,x,y],j)=>
+   ({id:wave*3+j,type,x:x+480*wave,y,h:0,state:0,owner:0,age:0,dir:1})))
+}
 // Horizontal speed, damage, width and depth of the burst on impact.
 const throws=[[8.5,49,42,23],[10,34,27,17],[7.8,43,57,28],[9,40,37,21]];
 const friendlyDamage=[15,10,14,12];
@@ -33,12 +60,11 @@ function reach(x,y,px,py){
  const dx=Math.abs(Math.round(x)-px),dy=Math.abs(Math.round(y)-py);
  return dx<=32&&dy<=17?dx+dy*1.5:Infinity;
 }
-// Higher settings increase pressure, never enemy HP. Keep attack warnings
-// and hit recovery for the heroes identical at all three settings.
+// Keep the telegraphed wind-up readable across difficulties.
 const tuning=[
- {pace:1,   damage:1,    rest:1,   extraAttackers:0},
- {pace:1.12,damage:1.12, rest:.80, extraAttackers:0},
- {pace:1.24,damage:1.30, rest:.56, extraAttackers:1}
+ {pace:1.11,damage:1.11,rest:.82,hp:1.06,extraAttackers:0,heal:32},
+ {pace:1.23,damage:1.24,rest:.66,hp:1.13,extraAttackers:1,heal:28},
+ {pace:1.36,damage:1.42,rest:.46,hp:1.21,extraAttackers:1,heal:24}
 ];
 const stats={p1:[120,1.99],p2:[134,1.84],e1:[40,.83],e2:[44,1.19],e3:[96,.78],blade:[36,.97],pulse:[40,.87],boss:[340,1.12]};
 const moves={ // preparation, total, reach, damage, recoil, frames
@@ -47,11 +73,15 @@ const moves={ // preparation, total, reach, damage, recoil, frames
  poke:[25,53,38,8,8,6,7], heel:[20,50,49,8,13,10,11], heavy:[34,70,46,15,18,8,9],
  rush:[28,68,36,13,20,8,9],crush:[42,81,68,23,28,10,18], hook:[24,58,46,13,12,8,9]
 };
+// Use the same distances for collision and for the advance warning on both phones.
+const chargeTime=14,chargeStep=(kind,stage)=>stage===3&&kind==='boss'?10.5:6.3;
+const dangerZone=(kind,stage,slam)=>slam?[moves.crush[2],35]:
+  [Math.ceil(chargeTime*chargeStep(kind,stage)+moves.rush[2]+(kind==='boss'?12:0)),16];
 function unit(kind,x,y,id,slot){
  const s=stats[kind];
  return {id,kind,x,y,slot,hp:s[0],max:s[0],speed:s[1],dir:slot>=0?1:-1,h:0,v:0,walk:0,frame:0,
     move:'',age:0,inv:0,stun:0,recoil:0,delay:0,combo:0,chain:0,window:0,meter:slot>=0?50:0,down:0,
-    revive:0,hit:0,flash:0,tell:0,buttons:0,buffer:0,bufTime:0,applied:false,entered:slot>=0,net:0,mark:0,fibrin:0,turn:0,carry:null};
+    revive:0,hit:0,flash:0,tell:0,buttons:0,buffer:0,bufTime:0,applied:false,entered:slot>=0,net:0,mark:0,fibrin:0,buffs:[0,0,0],fury:false,turn:0,carry:null};
 }
 class Game{
  constructor(two=false,choice=0,stage=0,base=0,difficulty=0){
@@ -64,9 +94,9 @@ class Game{
  begin(stage){
    this.base=this.score;this.baseTotal=this.total;this.stage=stage;this.wave=0;this.cam=0;this.enemies=[];this.items=[];this.backup=[];
    this.heroes=[unit(this.choice?'p2':'p1',146,197,1,0)];
-   this.shots=[];this.shotID=0;
+   this.shots=[];this.shotID=0;this.cytokines=[];this.shake=0;
    if(this.two)this.heroes.push(unit('p2',95,179,2,1));
-   this.props=decor[stage].map(([type,x,y],id)=>({id,type,x,y,h:0,state:0,owner:0,age:0,dir:1}));
+   this.props=propsFor(stage);
    this.tick=0;this.phase='intro';this.timer=112;this.id=10;this.count=0;this.events=[];this.freeze=0;
    this.fx('start',240,110,0);
  }
@@ -76,26 +106,53 @@ class Game{
    if(edges){p.buffer|=edges; p.bufTime=11}
  }
  fx(t,x,y,d){this.events.push([t,Math.round(x),Math.round(y),d||0]); if(this.events.length>30)this.events.shift()}
+ foe(kind,fromLeft,index=0){
+   const x=this.cam+(fromLeft?-16-index*22:496+index*23);
+   const e=unit(kind,x,[190,212,172,196,205][index%5],++this.id,-1);
+   const boss=kind==='boss';
+   if(boss){
+     const profile=champions[this.stage];e.max=profile.hp;e.speed=profile.pace;
+     this.fx('danger',this.cam+240,84,this.stage)
+   }
+   e.dir=fromLeft?1:-1;
+   e.delay=Math.round((25+index*10)*this.rules.rest);
+   e.speed=(e.speed+.04*this.stage)*this.rules.pace;
+   const team=this.two?(boss?1.65:1.18):1;
+   e.max=e.hp=Math.round(e.max*team*this.rules.hp*(1+this.stage*.038));
+   return e
+ }
  spawn(){
    this.shots=[];
-   let roster=tables[this.stage][this.wave].slice();
-   if(this.two)roster.splice(1,0,this.stage===0?'e1':'e2');
-   this.enemies=roster.map((kind,i)=>{
-     const fromLeft=i===1||(i===3&&this.stage>0);
-     let x=this.cam+(fromLeft?-16-(i-1)*21:488+i*25);
-     const e=unit(kind,x,[190,212,172,193,204][i],++this.id,-1);
-     if(kind==='boss'){
-       const boss=champions[this.stage];e.max=boss.hp;e.speed=boss.pace;
-       this.fx('danger',this.cam+240,84,this.stage)
-     }
-     e.dir=fromLeft?1:-1;e.delay=27+i*12;e.speed=(e.speed+.055*this.stage)*this.rules.pace;
-     e.max=e.hp=Math.round(e.max*(this.two?(kind==='boss'?1.54:1.16):1)*(1+this.stage*.055));return e;
-   });
-   // Later fights have a second group, brought in from the edges as the tissue clears.
-   this.backup=(this.stage===0?[[],['e1'],['e2']]:this.stage===1?[['e1'],['e2','pulse'],['blade','e1']]:[['pulse','e3'],['e1','blade','e3'],['pulse','e3']])[this.wave].slice();
-   if(this.two&&this.stage>0)this.backup.push(this.wave===2&&this.stage===2?'e3':'e2');
+   let [roster,reserve]=tables[this.stage][this.wave].map(a=>a.slice());
+   if(this.two){
+     roster.splice(1,0,this.stage===0?'e1':'e2');
+     reserve.push(this.wave===waves-1||this.stage>=3?'e3':'e2');
+   }
+   if(this.difficulty===2)reserve.push((this.stage+this.wave)%2?'e2':'pulse');
+   this.backup=reserve;
+   this.enemies=roster.map((kind,i)=>this.foe(kind,i%2===1,i));
    this.phase='fight';this.timer=0;this.count=0;
+   this.cytokines=[];
+   this.signal(0);
    this.fx('wave',this.cam+240,95,this.wave);
+ }
+ signal(second){
+   const type=5+(this.stage+this.wave+second)%signals.length;
+   const points=[263,181,201,279,219,177,267,190,183];
+   const x=points[placements[this.stage][this.wave]];
+   this.cytokines.push({type,x:this.cam+(second?(x<225?342:135):x),y:second?211:190,t:900})
+ }
+ collect(){
+   for(const item of this.cytokines){
+     item.t--;
+     if(!this.heroes.some(p=>p.hp&&p.h<9&&near(item.x,p.x,22)&&near(item.y,p.y,16)))continue;
+     // Both players can respond to the same signal if they stay together.
+     for(const p of this.heroes)if(p.hp&&near(item.x,p.x,82)&&near(item.y,p.y,39))
+       p.buffs[item.type-5]=duration;
+     this.fx('cytokine',item.x,item.y-40,item.type);
+     item.t=0
+   }
+   this.cytokines=this.cytokines.filter(o=>o.t>0)
  }
  act(p,name){p.move=name;p.age=0;p.applied=false;p.walk=0;p.tell=0;p.turn++}
  hit(a,b,m,projectile=null){
@@ -117,8 +174,15 @@ class Game{
    }
    const contact=!hero&&!special&&!projectile;
    if(contact&&b.mark){dmg+=Math.ceil(dmg*.65);b.mark=0;this.fx('opsonin',b.x,b.y-55,0)}
-   if(hero&&!friendly)dmg=Math.round(dmg*this.rules.damage);
+   if(!hero&&a.buffs[0])dmg=Math.round(dmg*1.4);
+   if(hero&&!friendly)dmg=Math.round(dmg*this.rules.damage*(a.fury?1.15:1));
+   if(hero&&b.buffs[1])dmg=Math.max(1,Math.round(dmg*.60));
    b.hp=Math.max(0,b.hp-dmg);b.flash=6;
+   if(b.kind==='boss'&&!b.fury&&b.hp>0&&b.hp<=b.max*.5){
+     b.fury=true;b.speed*=1.21;
+     this.fx('frenzy',b.x,b.y-74,this.stage);
+     if(this.stage===4)this.backup.unshift('e2','e1');
+   }
    // Armored rushes can be stopped with a special or a well-timed flying kick.
    let armor=solid&&b.hp>0&&!special&&!projectile&&a.move!=='fly'&&(
      (b.move==='crush'||b.move==='rush') ||
@@ -133,10 +197,10 @@ class Game{
    if(hero){
      b.inv=49;b.chain=0;b.window=0;
      if(friendly)this.fx('friendly',b.x,b.y-68,dmg);
-     else b.meter=clamp(b.meter+14,0,100)
+     else b.meter=clamp(b.meter+(b.buffs[2]?28:14),0,100)
    }
    else{
-     if(projectile||a.move!=='special')a.meter=Math.min(100,a.meter+10);
+     if(projectile||a.move!=='special')a.meter=Math.min(100,a.meter+(a.buffs[2]?20:10));
      a.chain++;a.window=85;this.score+=dmg*5+Math.min(9,a.chain)*5;
    }
    this.fx(hero?'hurt':special?'smash':m[4]>=15?'kick':'jab',b.x,b.y-31-b.h,sign);
@@ -150,6 +214,7 @@ class Game{
          // Small targets are engulfed. Larger ones keep the knockdown animation.
          b.down=41;this.fx('phago',b.x,b.y-22,a.id)
        }else this.fx('ko',b.x,b.y-45,0);
+       if(this.count===2&&(this.two||this.wave===2||this.wave===waves-1))this.signal(1);
        if(this.count===2||(this.count===5&&this.two))
          this.items.push({x:clamp(b.x,this.cam+60,this.cam+420),y:b.y,t:540});
      }
@@ -161,7 +226,8 @@ class Game{
    p.frame=p.tell?move.frame:p.age<move.wind+13?9:0;
    if(p.age===move.wind){
      const offset=p.kind==='boss'?40:26;
-     this.shots.push({id:++this.shotID,x:p.x+offset*p.dir,y:p.y,dir:p.dir,age:0,move,source:p});
+     const lanes=p.kind==='boss'&&this.stage===5?[-19,0,19]:[0];
+     for(const dy of lanes)this.shots.push({id:++this.shotID,x:p.x+offset*p.dir,y:p.y+dy,dir:p.dir,age:0,move,source:p});
      this.fx(p.move,p.x+offset*p.dir,p.y-29,p.dir);
    }
    if(p.age>=move.duration){
@@ -170,7 +236,7 @@ class Game{
  }
  stepShots(){
    this.shots=this.shots.filter(s=>{
-     s.x+=s.dir*s.move.speed;s.age++;
+     s.x+=s.dir*s.move.speed*(1+.04*this.difficulty+.018*this.stage);s.age++;
      const target=this.heroes.find(p=>p.hp&&!p.inv&&p.h<22&&near(p.x,s.x,14)&&near(p.y,s.y,11));
      if(target){
        this.hit(s.source,target,[0,0,0,s.move.damage,12],s);
@@ -184,7 +250,7 @@ class Game{
    const m=moves[p.move];if(!m)return;
    p.age++;
    const area=p.move==='special'||p.move==='crush',air=p.move==='fly',rush=p.move==='rush';
-   if(rush&&p.age>=m[0]&&p.age<m[0]+14&&!p.applied)p.x+=p.dir*6.3;
+   if(rush&&p.age>=m[0]&&p.age<m[0]+chargeTime&&!p.applied)p.x+=p.dir*chargeStep(p.kind,this.stage);
    p.frame=p.age<m[0]||p.age>m[1]-5?m[5]:m[6];
    if(p.slot<0&&p.age<m[0])p.tell=m[0]-p.age;else p.tell=0;
    // MAC signals with CXCL8. Recruited cells hit once, as they close in.
@@ -193,7 +259,7 @@ class Game{
      if(area)this.fx('special',p.x,p.y-19,p.slot===0&&p.kind==='p1'?1:p.slot<0?-1:2);
      else if(p.slot>=0)this.fx('swing',p.x+p.dir*24,p.y-p.h-31,p.dir);
    }
-   if(p.age>=(recruit?14:m[0])&&!p.applied&&(!rush||p.age<m[0]+14)){
+   if(p.age>=(recruit?14:m[0])&&!p.applied&&(!rush||p.age<m[0]+chargeTime)){
      for(let t of targets){
        const dx=(t.x-p.x)*p.dir;
        const extra=(t.kind==='boss'?18:p.kind==='boss'&&!area?12:0)+(recruit?28:0);
@@ -213,6 +279,8 @@ class Game{
    if(p.h||p.v){p.h+=p.v;p.v-=.256;if(p.h<=0){p.h=p.v=0;if(p.move==='fly')p.move=''}}
    if(p.recoil){p.x+=p.recoil;p.recoil*=.82;if(Math.abs(p.recoil)<.07)p.recoil=0}
    for(let key of ['delay','inv','flash','window','bufTime','stun','net','mark','fibrin'])if(p[key]>0)p[key]--;
+   if(p.fury&&p.delay>0)p.delay--;
+   if(p.slot>=0)for(let k=0;k<3;k++)if(p.buffs[k])p.buffs[k]--;
    if(!p.window)p.combo=p.chain=0;if(!p.bufTime)p.buffer=0;
    if(!p.hp){p.down++;p.frame=p.down<18?15:16;p.tell=0;return false}
    if(p.stun){p.frame=14;return false}
@@ -342,13 +410,14 @@ class Game{
    let ready=near(dx,0,reach)&&near(dy,0,12);
    let doing=this.enemies.filter(n=>n.hp&&n.move&&n!==e).length;
    const ranged=e.kind==='blade'||e.kind==='pulse';
-   const charge=boss&&this.stage>0&&(this.stage===1?e.turn%2===0:e.turn%3===1);
+   const charge=boss&&this.stage>0&&(this.stage===5||this.stage===1&&e.turn%2===0||
+       this.stage!==1&&this.stage!==3&&e.turn%3===1);
    const far=Math.abs(dx);
    if((ranged||charge)&&!e.delay&&e.entered&&far>=83&&far<=285&&Math.abs(dy)<=10&&
       doing<this.attackLimit&&!this.enemies.some(q=>q!==e&&q.tell&&distanceMoves[q.move])){
      this.act(e,e.kind==='blade'?'knife':'shot');this.attack(e,this.heroes);return;
    }
-   if((boss||big)&&!e.delay&&e.entered&&far>=68&&far<(boss&&this.stage===0?136:115)&&Math.abs(dy)<15&&doing<this.attackLimit){
+   if((boss||big)&&!e.delay&&e.entered&&far>=68&&far<(boss&&this.stage===3?182:boss?136:115)&&Math.abs(dy)<15&&doing<this.attackLimit){
      this.act(e,'rush');this.attack(e,this.heroes);return;
    }
    if(ready&&!e.delay&&doing<this.attackLimit){
@@ -373,7 +442,7 @@ class Game{
    if(this.freeze){this.freeze--;return}
    this.tick++;this.shake=Math.max(0,this.shake-.65);
    if(this.phase==='intro'){if(--this.timer<=0)this.spawn();else{for(let p of this.heroes)p.frame=(this.tick>>4)&1;return}}
-   if(this.phase==='clear'){if(--this.timer<=0){if(this.stage===2)this.phase='won';else this.begin(this.stage+1)}return}
+   if(this.phase==='clear'){if(--this.timer<=0){if(this.stage===levels.length-1)this.phase='won';else this.begin(this.stage+1)}return}
    if(this.phase==='fall'){for(let p of this.heroes)this.physics(p);if(--this.timer<=0)this.phase='lost';return}
    for(let p of this.heroes)this.player(p);
    for(let e of this.enemies){
@@ -400,21 +469,21 @@ class Game{
    for(let item of this.items){
      item.t--;
      for(let p of this.heroes)if(p.hp>0&&p.hp<p.max&&near(item.x,p.x,21)&&near(item.y,p.y,15)&&p.h<8){
-       p.hp=Math.min(p.max,p.hp+32);item.t=0;this.fx('pickup',p.x,p.y-36,0);break;
+       p.hp=Math.min(p.max,p.hp+this.rules.heal);item.t=0;this.fx('pickup',p.x,p.y-36,this.rules.heal);break;
      }
    }
    this.items=this.items.filter(i=>i.t>0);
-   // Hard co-op brings the next reinforcement in one knockout sooner.
-   const reinforceAt=this.two?this.attackLimit-1:1;
+   this.collect();
+   // Earlier reinforcements in the second half of the campaign and on Hard.
+   const reinforceAt=(this.two?2:1)+(this.difficulty===2||this.stage>=3?1:0);
    if(this.phase==='fight'&&this.backup.length&&this.enemies.filter(p=>p.hp).length<=reinforceAt){
      let kind=this.backup.shift(),side=(this.id%2?1:-1);
-     let e=unit(kind,this.cam+(side>0?-16:496),side>0?177:209,++this.id,-1);
-     e.dir=side;e.max=e.hp=Math.round(e.max*(this.two?1.16:1));e.delay=32;e.speed*=this.rules.pace;
+     const e=this.foe(kind,side===1);e.y=side>0?177:209;
      this.enemies.push(e);
    }
    if(this.phase==='fight'&&!this.enemies.length){
      this.shots=[];
-     if(this.wave===2){this.phase='clear';this.timer=123;this.score+=1000;this.fx('win',this.cam+240,108,0)}
+     if(this.wave===waves-1){this.phase='clear';this.timer=123;this.score+=1000;this.fx('win',this.cam+240,108,0)}
      else{this.phase='go';this.wave++;this.timer=0}
    }
    if(this.phase==='go'){
@@ -432,8 +501,10 @@ class Game{
        this.heroes.map(f),this.enemies.map(f),this.items.map(i=>[Math.round(i.x),Math.round(i.y),i.t]),
        this.props.map(o=>[o.id,o.type,Math.round(o.x),Math.round(o.y),Math.round(o.h),o.state,o.owner,o.age,o.dir]),
        this.shots.map(s=>[s.id,s.move.type,Math.round(s.x),Math.round(s.y),s.dir,s.age]),
-       this.enemies.filter(e=>e.hp&&(e.net||e.mark||e.fibrin)).map(e=>[e.id,e.net,e.mark,e.fibrin])];
+       this.enemies.filter(e=>e.hp&&(e.net||e.mark||e.fibrin)).map(e=>[e.id,e.net,e.mark,e.fibrin]),
+       this.cytokines.map(o=>[o.type,Math.round(o.x),Math.round(o.y),o.t]),
+       this.heroes.map(p=>p.buffs.slice())];
  }
 }
-g.MareGame={Game,levels,reach,champions};
+g.MareGame={Game,levels,reach,champions,waves,invaders,signals,duration,dangerZone};
 })(typeof window==='object'?window:globalThis);

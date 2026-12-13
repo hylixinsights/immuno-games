@@ -174,6 +174,376 @@ function bossClaw(stage,side,x,y,ready,strike){
    bead(u+2*d,v+4,5,5,amber)
  }
 }
+const chartreuse=palette('13203c 10524a 2d8e39 75c32c b4ee34 ecff99 fffff6');
+const lagoon=palette('2b134d 482585 225cab 07abb1 29eacc 91ffde f3fffd');
+const royal=palette('180b35 341356 4b2aa7 7d54da ab90ff dfcaff fff8ff');
+const ruby=palette('2c0b48 680e5d b81158 f52c4e ff6d63 ffb484 fff8ce');
+const gold=palette('481143 931e47 d65b16 fca62d ffe068 fff8b3 fffffa');
+
+// Draw a continuous membrane over a field of joined lobes. Negative distance
+// is inward, in pixels. The brighter opposing edge reads through the gel.
+function membrane(x,y,w,h,p,field,wide=false){
+ const rim=wide?1.7:1,depth=wide?9:6;
+ for(let v=-h;v<=h;v++)for(let u=-w;u<=w;u++){
+   const t=-field(u,v);
+   if(t<0)continue;
+   if(t<rim){dot(x+u,y+v,ink);continue}
+   const light=(u/w*.6+v/h)*.75;
+   const i=t<rim+1?(light<0?5:1):t<rim+2?(light<-.35?6:light>.35?3:4):
+     t<depth*.8?(light<-.1?4:light>.3?1:3):
+     light<-.32?3:light<.05?2:light<.58?1:0;
+   dot(x+u,y+v,p[i])
+ }
+}
+// Curves are sampled into the same integer grid as the cellular bodies.
+function coil(points,r,p){
+ const [x,y,a,b,c,d,X,Y]=points;
+ const n=round(Math.hypot(x-a,y-b)+Math.hypot(a-c,b-d)+Math.hypot(c-X,d-Y));
+ const pts=[];
+ for(let k=0;k<=n;k++){
+   const t=k/n,s=1-t;
+   pts.push([round(x*s*s*s+3*a*s*s*t+3*c*s*t*t+X*t*t*t),
+             round(y*s*s*s+3*b*s*s*t+3*d*s*t*t+Y*t*t*t)])
+ }
+ for(let j=0;j<3;j++)for(const [u,v] of pts){
+   if(j===0)oval(u,v,r,r,ink);
+   else if(j===1)oval(u,v,r-1,r-1,p[3]);
+   else dot(u,v-r+1,p[5])
+ }
+}
+function flagelar({x,y,f,king,heavy,fast,shooter,tone,step,wobble,wind,hit,charged,alive}){
+ const body=king?chartreuse:heavy?jade:fast?lagoon:shooter?tone:chartreuse;
+ const trim=king?gold:heavy?amber:fast?cyan:shooter?body:jade;
+ const h=king?19:heavy?15:fast?10:12,len=king?14:heavy?12:fast?13:10;
+ const slope=wind?.15:hit?-.08:fast?-.09:-.18;
+ const wiggle=step+2*wobble;
+ const reach=f===9&&shooter?24:king||fast?46:heavy?41:35;
+ // Flagella distributed around the rod. Each travels with its own phase.
+ for(const d of [-1,1]){
+   const side=d<0;
+   const u=x+d*len;
+   const v=y+round(slope*d*len);
+   const w=king?34:side?(fast?40:35):heavy?31:26;
+   const spread=king?30:heavy?18:fast?14:16;
+   for(let j=-1;j<=1;j++){
+     if(!side&&j===0&&!king)continue;
+     const dx=w-Math.abs(j)*(side?6:2);
+     const dy=round((j||.22)*spread);
+     const tipY=j===1?Math.min(-4,y+dy):y+dy+wiggle;
+     const tipX=x+d*dx+step;
+     if(king){
+       const hook=j===1?-7:6;
+       coil([u,v,x+d*45,v+12*j,x+d*15,tipY-11*j,tipX,tipY],3,trim);
+       coil([tipX,tipY,tipX+d*8,tipY,tipX+d*7,tipY+hook,tipX-d,tipY+hook],2,trim);
+       bead(tipX-d,tipY+hook,3,3,ruby)
+     }else if(side){
+       const arc=j===0?11:9*j;
+       coil([u,v+j*4,u-9,v-arc,u-16,tipY+arc*1.8,tipX,tipY],2,trim);
+       if(j)coil([tipX,tipY,tipX-4,tipY-4*j,tipX-7,tipY-4*j,tipX-8,tipY],1,trim)
+     }else{
+       const a=x+16,b=j<0?y-spread:y+spread-4;
+       coil([u,v,x+31,v+j*3,x+25,b,a,b],2,trim);
+       coil([a,b,a-5,b,a-6,b+j*5,a-3,b+j*5],1,trim)
+     }
+   }
+   if(king){
+     const high=y-31-wiggle;
+     coil([u,v,u-d*12,y-32,x+d*29,high-7,x+d*18,high],3,jade);
+     bead(x+d*18,high,4,4,amber)
+   }
+   if((charged||hit&&!side)&&alive){
+     const z=d*reach,t=y+(fast?7:-2);
+     for(const sign of [-1,1])coil([u,v,u+10*d,t+sign*15,z-d*12,t-sign*10,z,t],king?4:2,trim);
+     bead(z,t,king?5:4,king?5:4,body);
+     toothSpike(z,t,z+d*6,t-3,3,trim)
+   }
+ }
+ const radius=h+(wind?1:0);
+ membrane(x,y,len+radius+2,radius+5,body,(u,v)=>{
+   const edge=Math.max(0,Math.abs(u)-len),q=v-u*slope;
+   return Math.sqrt(edge*edge+q*q)-radius
+ },king);
+ // Short membrane folds wrap the cylindrical flank.
+ for(let j=0;j<(king?3:2);j++){
+   const u=x-len-6+j*(king?7:5);
+   const b=round((u-x)*slope);
+   coil([u,y+b-h+3,u-4,y+b-3,u+2,y+b+4,u+2,y+b+h-3],king?2:1,body)
+ }
+ for(let i=0;i<5;i++){
+   const u=x-len-4+(i*7)%(len+4),v=y+(i%2?5:-4)+(i%3);
+   oval(u,v,1,1,body[1]);dot(u,v-1,body[5])
+ }
+ if(king||heavy){
+   for(let i=-1;i<=1;i++){
+     const u=x+i*(king?11:8);
+     toothSpike(u,y-h+4,u-7,y-h-(king?8:5)+Math.abs(i)*2,king?5:3,trim);
+     bead(u,y-h+3,king?5:3,king?4:3,body)
+   }
+ }
+ const face=x+(king?12:fast?11:8);
+ if(!king){
+   line(face-6,y+3,face-3,y+6,body[3]);
+   line(face-3,y+6,face+3,y+6,body[3])
+ }
+ if(king){
+   for(const d of [-1,1]){
+     toothSpike(face+8*d,y-6,face+16*d,y-15,4,amber);
+     toothSpike(face+d*10,y+9,face+d*12,y+3,3,ivory)
+   }
+   bead(face,y-13,5,5,ruby)
+ }
+ eyes(face,y-(king?4:2),f,king?red:heavy?lime:pink,king?2:1);
+ if(king){
+   for(const d of [-1,1]){
+     const tipX=charged?42*d:x+(hit&&d>0?35:wind?23:31)*d;
+     const tipY=y+(charged?-18:hit&&d>0?5:wind?-3:15+d*step);
+     coil([x+d*11,y+13,x+d*16,y+29,tipX+d*7,tipY+14,tipX,tipY],4,chartreuse);
+     bead(tipX,tipY,5,5,amber)
+   }
+   if(f===9){
+     for(let i=0;i<3;i++){
+       const v=y-8+i*7;
+       line(-46+i*4,v,-29+i*2,v,chartreuse[4]);
+       line(-36+i*4,v,-28+i*2,v,chartreuse[6])
+     }
+   }
+ }
+}
+function nucleus(x,y,f,r,p){
+ const hurt=f>=14&&f<=16,casting=[6,8,10,18].includes(f);
+ const eye=casting?pink:amber;
+ bead(x,y,r+3,r+3,p,false);
+ if(hurt){
+   for(const d of [-1,1]){
+     const w=round(r*.65);
+     line(x-w,y+w*d,x+w,y-w*d,ink,2);
+     line(x-w,y+w*d,x+w,y-w*d,white)
+   }
+   return
+ }
+ bead(x,y,r+1,r+1,eye,false);
+ oval(x,y,r-2,r-2,eye[4]);
+ oval(x+2,y,casting?1:round(r*.38),r-2,ink);
+ rect(x-3,y-round(r*.18),r>8?4:3,r>8?3:2,white);
+ if(r>8)dot(x+4,y+4,white);
+ for(const d of [-1,1]){
+   const u=x+d*r,v=y-r-1;
+   line(u,v,x,v+round(r*.51),ink,2);
+   line(u,v-1,x,v+round(r*.51)-1,p[5])
+ }
+}
+// Evaluate each lobe inside its own bounds. Reuse a local distance map for
+// the frame instead of checking every lobe against every pixel on mobile.
+const gel=new Float32Array(W*H),center=48*W+56;
+function amoeba({x,y,f,king,heavy,fast,shooter,tone,step,wobble,wind,hit,charged,alive}){
+ const p=king?lagoon:heavy?royal:fast?jade:shooter?cyan:lagoon;
+ const r=king?26:heavy?19:fast?13:16,shift=king?4:2;
+ const k=king?4:3;
+ gel.fill(99);
+ function lobe(a,b,w,h=w){
+   const radius=Math.min(w,h),pad=1+k/radius;
+   const left=Math.max(-53,Math.ceil(a-w*pad)),right=Math.min(53,Math.floor(a+w*pad));
+   const top=Math.max(-47,Math.ceil(b-h*pad)),bottom=Math.min(47,Math.floor(b+h*pad));
+   for(let v=top;v<=bottom;v++){
+     const q=(v-b)/h;
+     for(let u=left;u<=right;u++){
+       const z=(u-a)/w,t=(Math.sqrt(z*z+q*q)-1)*radius;
+       const i=center+v*W+u,edge=gel[i],mix=Math.max(0,k-Math.abs(edge-t));
+       gel[i]=Math.min(edge,t)-mix*mix/(4*k)
+     }
+   }
+ }
+ lobe(0,-shift,r+2,r);
+ lobe(-6,7,r-2,r-4);
+ lobe(0,r-2,r-4,king?8:6);
+ lobe(-r*.55,-r+2,r*.45,king?12:6);
+ for(const d of [-1,1]){
+   const m=d*step,q=heavy?2:0;
+   lobe(d*(r-5),r-6,king?14:9,king?10:7);
+   lobe(d*(r+m+2),r-1,king?12:8,king?6:4);
+   const back=fast&&d<0?10:0;
+   lobe(d*r-back,d*r*.21+m,king?9:6,king?10:7);
+   lobe(d*(r+5)-back,d*r*.46+m,king?7:5+q);
+   if(king){
+     lobe(d*34,-7,5,13);
+     lobe(d*(36+m),-17-wobble,6,9);
+     lobe(d*13,-17+m,9,11);
+     if(d>0)lobe(14,-26+m-wobble,6,9);
+     else lobe(-18,-33+m-wobble,6,6)
+   }else{
+     lobe(d*(r+2),-r*.4+m,4,6);
+     if(d>0)lobe(r+3,-r*.8+m,4,5)
+   }
+   if(heavy)lobe(15*d,-16+m,7,8);
+   if(charged||hit&&d>0||wind){
+     const reach=wind?r+1:king||fast?45:shooter&&f===9?25:heavy?40:35;
+     const tip=(wind?-r*.6:charged?-15:fast?5:-3);
+     lobe(d*(reach+r)/2,tip*.55,(reach-r)/2+4,king?9:5);
+     lobe(reach*d-x,tip,king?7:6,king?10:6)
+   }
+ }
+ if(fast)lobe(-27,4,10,5);
+ // A soft union keeps the flowing pseudopodia joined to the cell.
+ membrane(x,y,53,king?43:29,p,(u,v)=>gel[center+v*W+u],king);
+ // Red discs suspended in vacuoles, plus smaller cytoplasmic inclusions.
+ for(const d of [-1,1]){
+   const u=x+d*(r-2),v=y+step*d;
+   const size=king?7:4;
+   bead(u,v,size,size,p,false);
+   oval(u,v,size-2,size-2,ruby[3]);
+   oval(u,v,size-3,king?2:1,ruby[1]);
+   dot(u-1,v-size+2,ruby[5]);
+   for(let i=0;i<3;i++){
+     const sx=u+d*(i*2-3),sy=v+(king?11:7)+i*3;
+     oval(sx,sy,1,1,p[1]);dot(sx,sy-1,p[5])
+   }
+   if(king){
+     bead(x+d*(36+step*d),y-18-wobble,3,4,p);
+     bead(x+15*d,y-23+step*d,5,5,ruby);
+     bead(x+12*d,y+19,4,4,p);
+     dot(x+15*d,y+14,white)
+   }
+ }
+ const x0=x+3,y0=y-(king?8:4);
+ nucleus(x0,y0,f,king?12:heavy?8:6,shooter?tone:p);
+ const mw=king?13:heavy?9:6,mh=king?(hit||charged?9:6):hit?5:3;
+ const my=y+(king?13:heavy?10:8);
+ if(alive){
+   oval(x0,my,mw,mh,ink);oval(x0,my+1,mw-2,mh-2,mouth);
+   oval(x0+1,my+mh-2,round(mw*.4),1,pink[3]);
+   for(const d of [-1,1]){
+     const u=x0+d*(mw-3);
+     rect(u-1,my-mh+2,3,2,white);rect(u,my-mh+3,1,king?4:2,tooth);
+     if(king){
+       rect(x0+d*4,my+mh-3,2,2,white);
+       rect(x0+d*4,my-mh+1,3,2,white);
+       rect(x0+d*7,my-mh+2,2,3,tooth)
+     }
+   }
+ }else line(x0-4,my,x0+4,my,ink,1);
+ if(king||heavy)for(const d of [-1,1]){
+   const u=x+d*(king?32:21),v=y+(king?14:12)+step*d;
+   bead(u,v,king?5:4,king?5:4,p)
+ }
+}
+// Four articulated, faceted crests surround Meningo X's capsule.
+function crest(x,y,u,v,r,p){
+ const n=Math.ceil(Math.hypot(u-x,v-y)),dx=(u-x)/n,dy=(v-y)/n;
+ for(let pass=0;pass<2;pass++)for(let i=0;i<=n;i++){
+   const t=i/n;
+   const w=round(r*Math.min(.6+t*2,1.4*(1-t)));
+   const a=x+i*dx,b=y+i*dy;
+   if(!pass){oval(a,b,w+1,w+1,ink);continue}
+   for(let j=-w;j<=w;j++){
+     const c=Math.abs(j)===w?gold[4]:j===0?p[5]:j>0?p[3]:p[1];
+     rect(round(a-j*dy),round(b+j*dx),2,2,c)
+   }
+ }
+ line(x,y,u,v,p[6])
+}
+function meningo({x,y,f,king,heavy,fast,shooter,tone,step,wobble,wind,hit,charged,alive}){
+ const shell=king?royal:heavy?gold:fast?cyan:shooter?royal:violet;
+ const p=king?royal:heavy?ruby:fast?lagoon:shooter?tone:ruby;
+ const w=king?33:heavy?25:fast?21:22,h=king?26:heavy?21:fast?17:18;
+ const offset=king?15:heavy?11:9;
+ for(const d of [-1,1]){
+   const strike=charged||hit&&d>0;
+   const tip=strike?d*(king||fast?47:shooter&&f===9?27:heavy?43:38):x+d*(w+3);
+   if(strike||wind){
+     crest(x+offset*d,y+6,tip,y-(wind?9:0),king?8:5,king?gold:p);
+     if(king)bead(tip,y-(wind?9:0),5,5,ruby)
+   }
+   for(const j of [-1,1]){
+     if(king||heavy){
+       const u=x+d*(king?(wind?27:charged?44:36+step):26);
+       const v=y+(j<0?-(king?(wind?41:charged?27:37):23):king?29:20)+d*step;
+       crest(x+d*(w-12),y+j*10,u,v,king?7:5,king?(wind||charged?ruby:lagoon):gold)
+     }
+     // Short pili sweep back from the capsule.
+     const sx=x+d*(w-7),sy=y+j*(h-7);
+     const tx=x+d*(w+(fast&&d<0?13:king?7:4)),ty=y+j*(h-8+d*step);
+     coil([sx,sy,sx+5*d,sy+j*12,tx-4*d,ty-j*4,tx,ty],2,shell);
+     bead(tx,ty,king?3:2,king?3:2,king?gold:p)
+   }
+ }
+ bead(x,y,w,h,shell);
+ for(const d of [-1,1]){
+   const u=x+d*offset,v=y+(fast?d*-3:0)+d*step;
+   const a=king?15:heavy?11:9,b=h-4;
+   // Kidney-shaped cells, with the two flattened edges facing one another.
+   membrane(u,v,a+3,b+1,p,(i,j)=>{
+     const curve=d*(a*.23-j*j*a*.42/(b*b));
+     const dx=(i-curve)/a,dv=j/b;
+     return (Math.sqrt(dx*dx+dv*dv)-1)*a
+   },king);
+   line(u-3,v-round(b*.68),u,v-round(b*.74),p[5],1);
+   dot(u-4,v-round(b*.53),white);
+   if(king){
+     for(let j=0;j<3;j++){
+       const a1=u+d*(6-j*2),a2=v+9+j*3;
+       line(a1,a2,a1+d*4,a2-3,ink,1);line(a1,a2,a1+d*4,a2-3,lagoon[4])
+     }
+   }
+ }
+ if(!king){
+   eyes(x+2,y-2,f,fast?pink:lime);
+   if(heavy)for(const d of [-1,1]){
+     crest(x+d*13,y+8,x+d*20,y+18,4,amber)
+   }
+   return
+ }
+ // Each lobe has its own glowing eye. Crossed ridges frame the pair.
+ for(const d of [-1,1]){
+   const u=x+1+d*12,v=y-3;
+   if(!alive){
+     for(const k of [-1,1]){
+       line(u-4,v-4*k,u+4,v+4*k,ink,2);line(u-4,v-4*k,u+4,v+4*k,white)
+     }
+   }else{
+     for(let j=0;j<=17;j++){
+       const a=x+1+d*(4+j),b=y-4-round(j*.46);
+       const depth=round(9*Math.sin(j*Math.PI/17)**.6);
+       line(a,b-2,a,b+depth+1,ink);
+       if(j>0&&j<17){
+         line(a,b,a,b+depth-1,ruby[3]);
+         line(a,b+1,a,b+round(depth*.6),gold[4])
+       }
+     }
+     if(!wind)rect(u,v-3,2,6,ink);
+     dot(u-1,v-3,white)
+   }
+   const a=x+d*24;
+   crest(x+d*3,y-7,a,y-24-wobble,4,gold);
+   crest(x+d*4,y+3,a,y+19,3,gold)
+ }
+ const jaw=hit||charged?9:6;
+ oval(x+1,y+12,13,jaw,ink);
+ oval(x+1,y+13,10,jaw-2,mouth);
+ oval(x+1,y+10+jaw,5,1,ruby[3]);
+ for(let j=-2;j<=2;j++){
+   const u=x+1+4*j;
+   rect(u-1,y+14-jaw,3,2,tooth);
+   rect(u,y+15-jaw,1,Math.abs(j)+1,white);
+   dot(u,y+10+jaw,tooth)
+ }
+ // The central gem flares when the two halves charge an attack.
+ crest(x,y-14,x,y-35-wobble,6,lagoon);
+ bead(x,y-16,6,7,wind||charged?amber:ruby);
+ for(const d of [-1,1]){
+   line(x+4*d,y-8,x-4*d,y+4,ink,2);
+   line(x+4*d,y-8,x-4*d,y+4,gold[4],1);
+   line(x+4*d,y-8,x-4*d,y+4,white)
+ }
+ if(f===6){
+   // The triple pulse is telegraphed on the side facing the players.
+   for(let j=-1;j<=1;j++){
+     const u=x+35-3*Math.abs(j),v=y+j*11;
+     bead(u,v,5,5,pink);oval(u,v,2,2,white)
+   }
+ }else if(wind||charged)for(const d of [-1,1]){
+   bead(x+d*31,y+1,5,5,amber);oval(x+d*31,y+1,2,2,white)
+ }
+}
 function make(stage,kind,f){
  const king=kind==='boss',heavy=kind==='e3',fast=kind==='e2',blade=kind==='blade',pulse=kind==='pulse',shooter=blade||pulse;
  const walk=f>=2&&f<=5?f-2:0,step=[0,2,0,-2][walk];
@@ -187,7 +557,7 @@ function make(stage,kind,f){
  const core=stage===0?tone:stage===1?(shooter?tone:heavy?violet:king?aqua:fast?cyan:aqua):king?pink:shooter?tone:fast?jade:heavy?red:violet;
  const wobble=f===1||walk===2?1:0;
  // A burst extends in the same frame the simulation applies damage.
- if(hit||charged||wind){
+ if(stage<3&&(hit||charged||wind)){
    const casting=shooter&&f===9;
    const reach=charged?45:wind?(king?25:13):king?46:casting?24:f===11?45:f===9?40:35;
    const tipY=y+(f===11||f===13?6:charged?14:casting?-9:wind?-6:-3);
@@ -214,7 +584,10 @@ function make(stage,kind,f){
      }
    }
  }
- if(!stage){
+ if(stage>=3){
+   const draw=stage===3?flagelar:stage===4?amoeba:meningo;
+   draw({x,y,f,king,heavy,fast,shooter,tone,step,wobble,wind,hit,charged,alive})
+ }else if(!stage){
    if(king){
      // A staphylococcal colony spreading inside a honey-like matrix.
      for(let i=0;i<6;i++){
@@ -351,7 +724,7 @@ function make(stage,kind,f){
      eyes(x+6,y-1,f,blade?pink:lime)
    }
  }
- if(king&&(wind||hit||charged)){
+ if(stage<3&&king&&(wind||hit||charged)){
    for(const d of [-1,1])bossClaw(stage,d,x,y,wind,hit)
  }
  // Distinct luminescent secretion sacs, always visible before a throw.

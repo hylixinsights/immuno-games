@@ -154,7 +154,7 @@ function choose(i){
 function solo(){
  leave();
  let cards='<div class="fighters"><button data-go="lia"><canvas class="pix" width="74" height="73"></canvas>NEO<small>Neutrófilo · NETs</small></button><button data-go="caio"><canvas class="pix" width="74" height="73"></canvas>MAC<small>Macrófago · CXCL8</small></button></div>';
- setScreen('solo',panel('MODO SOLO','Escolha sua célula',chooser()+cards,'selectFighter'));
+ setScreen('solo',panel('SOLO  •  6 FASES  •  30 ONDAS','Escolha sua célula',chooser()+cards,'selectFighter'));
  const ports=menu.querySelectorAll('canvas');
  Art.ready.then(()=>ports.forEach((el,i)=>{
    const c=el.getContext('2d');if(i){c.translate(74,0);c.scale(-1,1)}
@@ -165,10 +165,23 @@ function help(){
  const keys=[['hand','Pseudópode','#ffcb5b'],['boot','Varredura','#ff8985'],['leap','Pulo','#80ebff'],['bolt','Especial','#dbbcff']];
  setScreen('help',panel('CONTROLES','Como jogar',
  '<div class="keys">'+keys.map(a=>'<div style="color:'+a[2]+'">'+icon(a[0])+a[1]+'</div>').join('')+'</div>'+
- '<p>Segure <strong>Pseudópode</strong> para combinar golpes. Pule e ataque no ar. Desvie das toxinas e toque no raio quando a energia chegar a 100%.</p>'+
+ '<p>Segure <strong>Pseudópode</strong> para combinar golpes. Pule e ataque no ar. Para saltar de novo, toque em pulo pouco antes de cair. Use o raio com 100% de energia.</p>'+
  '<p>Toque em <strong>Pegar</strong>, mire e toque em <strong>Lançar</strong>. O arremesso também acerta o parceiro! Pegue kits de cura e fique perto do parceiro caído para reanimá-lo.</p>'+
  '<p class="tip">Setas ou WASD para andar · J golpe, pegar e lançar · K varredura<br>Espaço pula · L especial · Esc pausa</p>'+
- '<div class="pairRow helpLinks">'+btn('guide','Guia imune','sea')+btn('back','Entendi','sun')+'</div>','help'))
+ '<div class="pairRow helpLinks">'+btn('guide','Guia imune','sea')+btn('signals','Citocinas')+btn('back','Entendi','sun')+'</div>','help'))
+}
+function signals(){
+ const rows=[
+   'O interferon gama ativa a defesa dos fagócitos.',
+   'O GM-CSF ajuda na sobrevivência de células de defesa.',
+   'O TNF prepara os neutrófilos para responder a novos sinais.'
+ ];
+ const list=MareGame.signals.map((a,i)=>'<div class="signalRow" style="--signal:'+a.color+'"><canvas width="25" height="25"></canvas><div><b>'+a.name+' &nbsp; · &nbsp; '+a.label+'</b><p>'+rows[i]+'</p></div></div>').join('');
+ setScreen('signals',panel('GUIA IMUNE','Citocinas',
+  '<p>Pise no emblema para ganhar um poder por <strong>12 segundos</strong>.<br>Se o parceiro estiver perto, os dois recebem o efeito.</p>'+
+  list+'<p class="tip">Os bônus representam os efeitos das citocinas no jogo.</p>'+
+  btn('back','Voltar aos controles','sun'),'help signalPanel'));
+ menu.querySelectorAll('.signalRow canvas').forEach((el,i)=>MareProps.paint(el.getContext('2d'),5+i,12,25))
 }
 function guide(){
  setScreen('guide',panel('IMUNIDADE INATA','Guia imune',
@@ -300,7 +313,7 @@ function invitation(pin){
  $('#turnInfo').textContent='Você recebeu um convite para jogar em dupla.';
 }
 function backAction(){
- if(screen==='guide'){help();return}
+ if(screen==='guide'||screen==='signals'){help();return}
  if(screen==='home')return;
  if(active){
    if(screen==='help'){pauseMenu();return}
@@ -326,6 +339,7 @@ function command(go){
    case 'audio':setMuted(!muted);break;
    case 'help':help();break;
    case 'guide':guide();break;
+   case 'signals':signals();break;
    case 'back':backAction();break;
    case 'home':home();break;
    case 'host':connect('host');break;
@@ -438,10 +452,10 @@ function setPause(on,fromPeer=false){
 function finish(){
  if(screen==='over')return;
  let win=view[3]==='won';clearInput();track(-1);if(!win)SE.play('lose');
- // The original solo/duo records belong to Easy.
- let key=(mode==='solo'?'solo':'duo')+(difficulty?'_'+difficulty:'');
+ // Keep the shorter original campaign records separate.
+ let key='six_'+(mode==='solo'?'solo':'duo')+(difficulty?'_'+difficulty:'');
  best=Math.max(view[6],restore(key));save(key,best);
- setScreen('over',panel(win?'TRÊS FASES CONCLUÍDAS':'FASE 0'+(view[1]+1)+'  •  '+MareGame.levels[view[1]],
+ setScreen('over',panel(win?'SEIS FASES CONCLUÍDAS':'FASE 0'+(view[1]+1)+'  •  '+MareGame.levels[view[1]],
    win?'Homeostase restaurada!':'Fim de jogo',
    '<p><strong>'+view[6]+' PONTOS</strong> &nbsp; • &nbsp; '+view[7]+' INVASORES<br>Recorde no nível '+levels[difficulty]+' &nbsp; '+best+'</p>'+
    (mode==='guest'?'<p>Aguarde a decisão do primeiro jogador.</p>':(win||mode==='host')?btn('again','Jogar de novo','sun'):btn('retry','Repetir fase','sun'))+
@@ -466,13 +480,15 @@ function valid(s,ev){
  const prop=a=>Array.isArray(a)&&a.length===9&&nums(a)&&[0,1,2,3].includes(a[1])&&
    [0,1,2].includes(a[5])&&(a[5]?[1,2].includes(a[6]):a[6]===0)&&[-1,1].includes(a[8]);
  const shot=a=>Array.isArray(a)&&a.length===6&&nums(a)&&Number.isInteger(a[0])&&[0,1].includes(a[1])&&[-1,1].includes(a[4]);
- return Array.isArray(s)&&s.length===15&&[0,1,2].includes(s[1])&&['intro','fight','fall','go','clear','lost','won'].includes(s[3])
+ return Array.isArray(s)&&s.length===17&&Number.isInteger(s[1])&&s[1]>=0&&s[1]<MareGame.levels.length&&Number.isInteger(s[2])&&s[2]>=0&&s[2]<MareGame.waves&&['intro','fight','fall','go','clear','lost','won'].includes(s[3])
    &&nums([s[0],s[2],...s.slice(4,9)])&&Array.isArray(s[9])&&s[9].length===2&&s[9].every(unit)
-   &&Array.isArray(s[10])&&s[10].length<=10&&s[10].every(unit)
+   &&Array.isArray(s[10])&&s[10].length<=12&&s[10].every(unit)
    &&Array.isArray(s[11])&&s[11].length<10&&s[11].every(a=>Array.isArray(a)&&a.length===3&&nums(a))
-   &&Array.isArray(s[12])&&s[12].length<=9&&s[12].every(prop)
+   &&Array.isArray(s[12])&&s[12].length<=MareGame.waves*3&&s[12].every(prop)
    &&Array.isArray(s[13])&&s[13].length<=16&&s[13].every(shot)
-   &&Array.isArray(s[14])&&s[14].length<=10&&s[14].every(a=>Array.isArray(a)&&a.length===4&&nums(a))
+   &&Array.isArray(s[14])&&s[14].length<=12&&s[14].every(a=>Array.isArray(a)&&a.length===4&&nums(a))
+   &&Array.isArray(s[15])&&s[15].length<=3&&s[15].every(a=>Array.isArray(a)&&a.length===4&&[5,6,7].includes(a[0])&&nums(a))
+   &&Array.isArray(s[16])&&s[16].length===2&&s[16].every(a=>Array.isArray(a)&&a.length===3&&nums(a)&&a.every(n=>n>=0&&n<=MareGame.duration))
    &&Array.isArray(ev)&&ev.length<=24&&ev.every(a=>Array.isArray(a)&&a.length===4&&typeof a[0]==='string'&&nums(a.slice(1)));
 }
 function receive(s){

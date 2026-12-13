@@ -5,7 +5,8 @@ const $=s=>document.querySelector(s);
 const c=$('#scene').getContext('2d',{alpha:false}),u=$('#hud').getContext('2d');
 c.imageSmoothingEnabled=false;
 const assets={},mugs={};
-const bossColors=['#ffc15b','#61e8ff','#ff9bef'];
+const bossColors=['#ffc15b','#61e8ff','#ff9bef','#9af55c','#ffa369','#ff5d84'];
+const {signals,waves,invaders}=MareGame;
 const ready=Promise.resolve().then(()=>{
  Object.assign(assets,g.FuryHeroes.build());
  for(const key of ['p1','p2']){
@@ -60,7 +61,19 @@ function makePlayer(n){
    '</div></div><span class="streak"></span>';
  readout.insertBefore(box,n===0?$('#pointsBox'):null);
  const [label,self,hFill,hValue,cFill,cValue,hits]=box.querySelectorAll('.identity span,.identity b,.line i,.line b,.streak');
- return (p,mine)=>{
+ const gauges=document.createElement('div');
+ gauges.className='boosts';
+ const chips=signals.map((s,i)=>{
+   const chip=document.createElement('span');
+   chip.style.setProperty('--signal',s.color);
+   const icon=document.createElement('canvas');icon.width=icon.height=25;
+   props.paint(icon.getContext('2d'),5+i,12,25);
+   const time=document.createElement('b');
+   chip.append(icon,time);gauges.appendChild(chip);
+   return {chip,time};
+ });
+ box.insertBefore(gauges,hits);
+ return (p,mine,timers=[])=>{
    if(box.hidden===Boolean(p))box.hidden=!p;
    if(!p)return;
    const [,kind,,,,,,hp,max,meter,chain]=p;
@@ -76,22 +89,29 @@ function makePlayer(n){
    put(hValue,hp+'/'+max);fill(hFill,hp/max);
    put(cValue,meter+'%');fill(cFill,meter/100);
    put(hits,chain>=3?chain+' HITS':'');
+   chips.forEach(({chip,time},i)=>{
+     const sec=Math.ceil((timers[i]||0)/60);
+     if(chip.hidden===!!sec)chip.hidden=!sec;
+     if(sec)put(time,sec+'s')
+   })
  }
 }
 const players=[makePlayer(0),makePlayer(1)];
-function scoreboard(heroes,me,score,level,wave){
- players[0](heroes[0],heroes.length>1&&me===0);
- players[1](heroes[1],me===1);
+function scoreboard(heroes,me,score,level,wave,boosts){
+ players[0](heroes[0],heroes.length>1&&me===0,boosts[0]);
+ players[1](heroes[1],me===1,boosts[1]);
  put(scoreEl,String(score).padStart(6,'0'));
- put(stageEl,level+'  ·  '+Math.min(3,wave+1)+'/3');
+ put(stageEl,level+'  ·  '+Math.min(waves,wave+1)+'/'+waves);
 }
 let effects=[];
 function effect(ev){
  for(const [k,x,y,dir] of ev){
   if(k==='start')effects=[];
+  // Fast consecutive pickups still get two bursts, but share one caption line.
+  if(k==='cytokine')for(const e of effects)if(e.k===k)e.silent=true;
   SFX.play(k);
   if(['start','win','lose','wave','toss','danger','knife','shot'].includes(k))continue;
-  effects.push({k,x,y,dir,t:0,life:k==='friendly'?46:k==='break'?26:k==='special'?(dir<0?19:36):k==='phago'?31:k==='opsonin'?39:k==='ko'||k==='pickup'||k==='revive'?34:10});
+  effects.push({k,x,y,dir,t:0,life:k==='cytokine'?78:k==='frenzy'?66:k==='friendly'?46:k==='break'?26:k==='special'?(dir<0?19:36):k==='phago'?31:k==='opsonin'?39:k==='ko'||k==='pickup'||k==='revive'?34:10});
  }
  if(effects.length>40)effects=effects.slice(-40)
 }
@@ -129,7 +149,21 @@ function fx(delta,cam,heroes,enemies){
    const k=a.k,x=Math.round(a.x-cam),y=a.y,d=a.dir,f=a.t/a.life;
    a.t+=delta;
    c.save();c.translate(x,y);c.globalAlpha=Math.min(1,1.5-f*1.5);
-   if(k==='phago'){
+   if(k==='cytokine'||k==='frenzy'){
+     const power=k==='cytokine'?signals[d-5]:null;
+     const col=power?power.color:'#ff8888';
+     const message=power?power.name+'  ·  '+power.label:d===4?'FÚRIA  ·  REFORÇOS!':'CHEFE EM FÚRIA!';
+     const dy=power?13:0;
+     if(f<.55){
+       for(let i=0;i<12;i++){
+         const rad=13+f*92,angle=i*tau/12+f;
+         ellipse(Math.round(rad*Math.cos(angle)),Math.round(rad*Math.sin(angle)),2,2,i%3?col:'#fff')
+       }
+     }
+     u.save();u.globalAlpha=Math.min(1,4*(1-f));
+     if(!a.silent)text(message,240,64+dy-4*f,12,col,'center','Barlow',3);
+     u.restore()
+   }else if(k==='phago'){
      const p=heroes[d-1],q=Math.min(1,f*1.55);
      if(!a.prey){
        const prey=enemies.find(e=>!e[7]&&Math.abs(e[2]-a.x)<8&&e[15]>=40);
@@ -195,7 +229,7 @@ function fx(delta,cam,heroes,enemies){
      for(let i=0;i<12;i++){let t=i*tau/12+f*.55,b=Math.round(Math.cos(t)*r);
        let v=Math.sin(t)*r*.35;poly(c,i%3?'#fffdd2':col,b,v,b-4,v-5,b+2,v-14-26*f)}
    }else if(k==='pickup'||k==='revive'||k==='ko'){
-     text(k==='pickup'?'+32':k==='ko'?'ELIMINADO!':'DE VOLTA!',x,y-15*f,12,k==='ko'?gold:'#62ffe4','center','Barlow',2.5);
+     text(k==='pickup'?'+'+d:k==='ko'?'ELIMINADO!':'DE VOLTA!',x,y-15*f,12,k==='ko'?gold:'#62ffe4','center','Barlow',2.5);
    }else if(k==='jump'){
      for(let i=0;i<6;i++)ellipse((i-2.5)*(3+7*f),-f*(i%2?4:9),4,2,'#fff1bf90');
    }else if(k==='swing'){
@@ -222,8 +256,8 @@ function drawShot([,type,X,Y,dir,age],cam){
  for(let i=0;i<7;i++){c.rotate(tau/7);poly(c,col,3,-3,11,0,3,3)}
  ellipse(0,0,7,7,dark);ellipse(0,0,5.5,5.5,col);ellipse(-1,-1,3,3,'#fffee0');c.restore()
 }
-function warning(p,cam,t){
- const x=p[2]-cam,y=p[3],dir=p[5],span=Math.max(0,dir===1?480-x:x);
+function warning(p,cam,t,dy=0){
+ const x=p[2]-cam,y=p[3]+dy,dir=p[5],span=Math.max(0,dir===1?480-x:x);
  const col=p[16]===3?'#ffcf4e':'#ff5980',urgent=p[13]<15;
  c.save();c.translate(x,y);c.scale(dir,1);
  rect(c,0,-11,span,22,col+(urgent?'57':'2a'));
@@ -240,7 +274,7 @@ function drawFighter(p,cam,t,held,stage,status){
  if(!hero&&down>=41)return;
  if(!hero&&down>19&&Math.floor(down/4)%2)return;
  const boss=kind==='boss',scale=boss?MareGame.champions[stage].scale:1;
- let high=boss?[70,69,73][stage]*scale:hero?(kind==='p1'?59:65):kind==='e3'?53:44,ty=y-h-high;
+ let high=boss?[70,69,73,70,72,71][stage]*scale:hero?(kind==='p1'?59:65):kind==='e3'?53:44,ty=y-h-high;
  const lift=held?Math.min(1,held[7]/8):0;
  if(held)ty=Math.min(ty,y-h-Math.round(62*lift)-props.sizes[held[1]][1]-3);
  c.save();c.translate(x,y-h);c.scale(dir*scale,scale);
@@ -274,7 +308,7 @@ function drawFighter(p,cam,t,held,stage,status){
      if(slam>=3){
        const col=slam===3?'#ffe46d':'#ff6680',px=Math.max(19,Math.min(461,x));
        rect(u,px-19,ty2-14,38,14,dark);rect(u,px-19,ty2-1,38,1,col);
-       text(slam===3?'TOXINA!':'PULSO!',px,ty2-3.7,10,col);
+       text(slam===3?'TOXINA!':boss&&stage===5?'TRIPLO!':'PULSO!',px,ty2-3.7,10,col);
      }else{
        poly(u,'#ff3949',x,ty2-15,x+6,ty2-8,x,ty2-1,x-6,ty2-8);
        text('!',x,ty2-4.8,9,'white');
@@ -311,6 +345,19 @@ function drawProp(o,cam,t,highlight,behind){
    rect(c,sx,sy-4,1,9,'#fff3ac');rect(c,sx-3,sy,7,1,'#fff');
  }
 }
+function cytokine([type,X,y,left],cam,t,heroes){
+ const x=X-cam;
+ if(x< -30||x>510||left<90&&left%12<4)return;
+ const s=signals[type-5],bob=Math.round(Math.sin(.1*t)*2);
+ const overlap=heroes.some(p=>Math.abs(p[2]-X)<32&&Math.abs(p[3]-y)<30);
+ c.save();
+ if(overlap)c.globalAlpha=.56;
+ ellipse(x,y,17,4,s.color+'77');
+ ellipse(x,y-18+bob,16,16,s.color+'38');
+ props.paint(c,type,x,y-5+bob);
+ c.restore();
+ if(!overlap)text(s.name,x,y-35+bob,10,s.color,'center','Barlow',2.8)
+}
 function item([a,b,r],cam,t){
  if(r<85&&r%10<4)return;
  let x=Math.round(a-cam),y=b-10+Math.round(2*Math.cos(t*.08));
@@ -345,18 +392,19 @@ function wideLayer(image){
  return tile;
 }
 function bossBar(p,stage){
- const co=bossColors[stage],hp=p[7]/p[8];
+ const hp=p[7]/p[8],co=hp<=.5?red:bossColors[stage];
  poly(u,'#08081eee',129,223,353,223,347,242,123,242);
  poly(u,co,129,223,133,223,127,242,123,242);
  poly(u,co,136,230,140,232,142,227,145,232,149,230,147,237,138,237);
  text(MareGame.champions[stage].name,153,236,9.6,co,'left');
  meter(205,229,113,7,hp,hp<.24?red:co);
+ if(hp<=.5)text('FÚRIA',263,235,8,'white','center','Barlow',1.8);
  for(let n=1;n<8;n++)rect(u,205+113*n/8,229,.85,7,'#090a28a0');
  text(Math.ceil(hp*100)+'%',332,236,9.5,'#fff')
 }
 function draw(s,me,delta){
  if(!s)return;
- const [tick,stage,wave,phase,timer,cam,score,total,shake,heroes,enemies,items,objects,shots,status=[]]=s;
+ const [tick,stage,wave,phase,timer,cam,score,total,shake,heroes,enemies,items,objects,shots,status=[],drops=[],boosts=[]]=s;
  const n=stage+1,level=MareGame.levels[stage];
  const x=Math.round(cam),t=tick,extra=(c.canvas.width-480)/2;
  // Android can reset the context when changing orientation or entering fullscreen.
@@ -376,7 +424,7 @@ function draw(s,me,delta){
  }
  // Shorten distant travel on wide screens so landmarks don't repeat at the edges.
  const inset=Math.min(100,Math.round(extra/2));
- const farX=inset+Math.round(x*(320-2*inset)/960);
+ const farX=inset+Math.round(x*(320-2*inset)/(480*(waves-1)));
  const breath=stage===1?3+Math.sin(t*.042)*3:0;
  c.drawImage(backdrop.far,-bleed-farX,-vertical-breath,backdrop.far.width,backdrop.far.height+breath*1.8);
  c.drawImage(backdrop.near,-bleed-x,-vertical);
@@ -411,14 +459,21 @@ function draw(s,me,delta){
  let units=heroes.concat(active).sort((a,b)=>a[3]-b[3]);
  for(let p of units){
     const px=p[2]-x;
-    if(p[13]&&p[16]>=3)warning(p,x,t);
-    if(p[13]&&p[16]===1)ellipse(px,p[3],68,35,t%8>3?'#ff00386c':'#fa173344');
-    if(p[13]&&p[16]===2){
+    if(p[13]&&p[16]>=3){
+      warning(p,x,t);
+      if(p[1]==='boss'&&stage===5){warning(p,x,t,-19);warning(p,x,t,19)}
+    }
+    if(p[13]&&(p[16]===1||p[16]===2)){
+      const slam=p[16]===1,[reach,depth]=MareGame.dangerZone(p[1],stage,slam);
       c.save();c.translate(Math.round(px),p[3]);c.scale(p[5],1);
-      poly(c,t%8>3?'#ff003881':'#fa173353',0,-12,100,-12,122,0,100,12,0,12);
-      for(let i=0;i<4;i++){
-        let dx=10+23*i+Math.floor(t%12);
-        poly(c,'#ffdfb385',dx,-6,dx+7,0,dx,6,dx+4,6,dx+11,0,dx+4,-6);
+      const start=slam?-reach:-3;
+      rect(c,start,-depth,reach-start+1,depth*2+1,t%8>3?'#ff003881':'#fa173353');
+      c.lineWidth=1;c.strokeStyle='#ff7e78';
+      c.strokeRect(start-.5,-depth-.5,reach-start+1,depth*2+1);
+      if(slam){
+        ellipse(0,0,reach,depth,'#ff153143');
+      }else for(let dx=5+Math.floor(t%23);dx<reach-10;dx+=23){
+        poly(c,'#ffdfb3b0',dx,-6,dx+7,0,dx,6,dx+4,6,dx+11,0,dx+4,-6);
       }
       c.restore();
     }
@@ -433,21 +488,23 @@ function draw(s,me,delta){
    }else drawFighter(p,x,t,carrying(p),stage,status.find(v=>v[0]===p[0]))
  }
  for(let a of items)item(a,x,t);
+ for(const drop of drops)cytokine(drop,x,t,heroes);
  for(let o of visible)if(o[5]===2)drawProp(o,x,t);
  for(let s of shots)drawShot(s,x);
  fx(delta,x,heroes,enemies);c.restore();
  let grad=c.createLinearGradient(0,0,0,48);grad.addColorStop(0,'#07072280');grad.addColorStop(1,'#08082400');rect(c,0,0,c.canvas.width,48,grad);
- scoreboard(heroes,me,score,level,wave);
+ scoreboard(heroes,me,score,level,wave,boosts);
  let boss=enemies.find(p=>p[1]==='boss');
  if(boss&&boss[7])bossBar(boss,stage);
- if(phase==='intro')banner(level,'0'+n+'   /   03     •     '+['ESTAFILOCOCOS E ESTREPTOCOCOS','PNEUMOCOCOS','CANDIDA'][stage],gold);
- if(phase==='clear')banner(['PELE PROTEGIDA!','ALVÉOLOS PROTEGIDOS!','MUCOSA PROTEGIDA!'][stage],'+ 1.000  PONTOS','#60ffeb');
+ if(phase==='intro')banner(level,'0'+n+'   /   06     •     '+invaders[stage],gold);
+ if(phase==='clear')banner(['PELE PROTEGIDA!','ALVÉOLOS PROTEGIDOS!','MUCOSA PROTEGIDA!','INTESTINO PROTEGIDO!','FÍGADO PROTEGIDO!','SANGUE PROTEGIDO!'][stage],'+ 1.000  PONTOS','#60ffeb');
  if(phase==='go'){
     let j=3*Math.sin(timer*.13);
     poly(u,gold,369+j,88,436+j,88,436+j,81,457+j,100,436+j,119,436+j,112,363+j,112);
     text('AVANCE',403+j,105,15,dark);
  }
  if(phase==='fight'&&heroes.some(p=>p[7]===0))text('Fique perto do parceiro para reanimá-lo',240,253,8,'#fff','center','Ox',2.8);
+ else if(phase==='fight'&&stage===5&&boss&&boss[13]&&boss[16]===4)text('Pulso triplo! Pule quando ele chegar.',240,254,9,'#ffef9b','center','Ox',2.7);
  else if(phase==='fight'&&(shots.length||enemies.some(e=>e[13]&&e[16]>=3)))text('Pule ou saia da faixa!',240,254,9.5,'#ffef9b','center','Ox',2.7);
  else if(phase==='fight'&&enemies.some(e=>e[13]&&e[16]))text('Pule ou saia da área vermelha!',240,253,8,'#fff','center','Ox',2.6);
  else if(usable&&(held||target)){
@@ -455,10 +512,14 @@ function draw(s,me,delta){
      (target[1]===3?'C3b':propNames[target[1]].toUpperCase())+'  •  '+(keyboard.matches?'J para pegar':'Toque em PEGAR');
    text(hint,240,254,held&&heroes.length===2?8.7:10,held?'#ffdf79':'#87ffed','center','Ox',3)
  }
- else if(phase==='fight'&&stage===0&&wave===0&&tick<427)
-   text(objects.length===9&&!objects.some(o=>o[5])?'Chegue perto dos objetos para pegá-los':'Segure o ataque para fazer um combo',240,253,8.6,'#fff','center','Ox',2.8);
+ else if(phase==='fight'&&drops.length&&drops[0][3]>670){
+   const s=signals[drops[0][0]-5];
+   text('Pise em '+s.name+'  ·  '+s.label,240,254,10.5,s.color,'center','Barlow',3);
+ }
+ else if(phase==='fight'&&stage===0&&wave===0&&tick<510)
+   text(objects.length===waves*3&&!objects.some(o=>o[5])?'Chegue perto dos objetos para pegá-los':'Segure o ataque para fazer um combo',240,253,8.6,'#fff','center','Ox',2.8);
  $('.power').classList.toggle('full',mine[9]===100);
- if(phase==='fight'&&mine[9]===100&&mine[7]&&stage===0&&tick%130<82)
+ if(phase==='fight'&&mine[9]===100&&mine[7]&&stage===0&&tick%130<82&&!effects.some(e=>e.k==='frenzy'||e.k==='cytokine'))
    text(mine[1]==='p1'?'NETs PRONTAS':'CXCL8 PRONTA',240,64,12,gold,'center','Barlow',2.6)
 }
 function reset(){

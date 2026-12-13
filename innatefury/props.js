@@ -1,8 +1,8 @@
-/* Innate Fury. Arcade symbols for the four immune resources and a recovery kit.
+/* Innate Fury. Arcade symbols for throwable resources, recovery and cytokines.
    Bake pixel masks once, with highlights and a dark contour on every silhouette. */
 (function(g){
 'use strict';
-const sizes=[[29,29],[25,26],[40,25],[31,30],[17,15]];
+const sizes=[[29,29],[25,26],[40,25],[31,30],[17,15],[25,25],[25,25],[25,25]];
 const ink=0x180f34,white=0xfffff4;
 function bake([w,h],type){
  const tile=document.createElement('canvas');tile.width=w;tile.height=h;
@@ -86,7 +86,7 @@ function bake([w,h],type){
      put(7+i,13+j,0x0f2158);put(7+i,12+j,white);
    }
    star(9,6,0xacf7ff);star(19,24,0xa2eaff)
- }else{
+ }else if(type===4){
    // Capsule-shaped green recovery pack.
    for(let y=1;y<14;y++){
      const inset=y===1||y===13?2:y===2||y===12?1:0;
@@ -98,6 +98,45 @@ function bake([w,h],type){
    }
    for(let j=-1;j<=1;j++){
      path([8+j,3,8+j,11],white);path([4,7+j,12,7+j],white)
+   }
+ }else{
+   // Raised badges. The outer cut and the white glyph both encode the effect.
+   const [rim,glint,bevel,face,base]=[
+     [0xff964f,0xffe99a,0xe84923,0x812437,0x430f2d], // IFN-γ, strike
+     [0x69e5ff,0xc6ffff,0x2784dc,0x144685,0x171d5c], // GM-CSF, protection
+     [0xff80df,0xffd7ff,0xdb269e,0x751373,0x390e52]  // TNF, special
+   ][type-5];
+   const shield=[0,3,6,9,11,11,11,11,11,11,11,11,10,10,9,9,8,7,6,5,4,2,0];
+   function inside(x,y){
+     const a=Math.abs(x-12),b=Math.abs(y-12);
+     if(type===5)return Math.max(a,b)<=8||a+b<=11;
+     if(type===6)return a<=shield[y-1];
+     return Math.max(a,b)<=11&&a+b<=12;
+   }
+   function edge(x,y){
+     return !inside(x-1,y)||!inside(x+1,y)||!inside(x,y-1)||!inside(x,y+1);
+   }
+   for(let y=1;y<24;y++)for(let x=1;x<24;x++){
+     if(!inside(x,y))continue;
+     const outer=edge(x,y),lip=outer||edge(x-1,y)||edge(x+1,y)||edge(x,y-1)||edge(x,y+1);
+     const tone=x+y<17?glint:x+y>31?bevel:rim;
+     put(x,y,lip?(outer?tone:rim):y<12?face:base);
+   }
+   if(type===5){
+     // Four knuckles and a folded thumb.
+     const fist=['......##...','...##.##.##','##.##.##.##','##.##.##.##',
+       '.........##','######.####','#######.###','###....####',
+       '##.########','.#########.','..########.','...######..'];
+     fist.forEach((row,y)=>{for(let x=0;x<row.length;x++)if(row[x]==='#')put(7+x,6+y,y>9?glint:white)});
+   }else if(type===6){
+     for(const [i,r] of [0,3,6,6,6,6,6,6,5,5,4,3,2,1,0].entries()){
+       path([12-r,5+i,12+r,5+i],white);
+       if(i>=3&&i<12)path([12,5+i,12+Math.min(4,r-1),5+i],rim);
+     }
+   }else{
+     const bolt=[[12,13],[11,14],[11,14],[10,13],[9,12],[9,12],[8,17],
+       [7,16],[7,15],[12,14],[11,13],[11,12],[10,11],[10,10]];
+     bolt.forEach(([l,r],i)=>path([l,5+i,r,5+i],i>10?glint:white));
    }
  }
  const data=c.createImageData(w,h);

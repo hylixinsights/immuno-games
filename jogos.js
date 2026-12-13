@@ -521,7 +521,7 @@ const CATALOGO = {
       "capa": "innatefury/cover.webp",
       "publicado": "2026-12",
       "nivel": "graduacao",
-      "duracao": 10,
+      "duracao": 15,
       "temas": [
         "inata",
         "infeccao",
@@ -533,21 +533,23 @@ const CATALOGO = {
       "pt": {
         "nome": "Innate Fury",
         "subtitulo": "Imunidade inata em ação",
-        "resumo": "Escolha a agilidade de NEO, o neutrófilo, ou a força de MAC, o macrófago. Jogue solo ou em dupla por código e enfrente estafilococos na pele, pneumococos nos alvéolos e Candida na mucosa oral.",
+        "resumo": "Lute com NEO, o neutrófilo, ou MAC, o macrófago. Defenda seis regiões do corpo, da pele à corrente sanguínea. Enfrente 30 ondas e seis chefes, a sós ou em dupla por código.",
         "aprende": [
           "Prender invasores nas redes extracelulares (NETs) de NEO",
           "Recrutar neutrófilos com a CXCL8 liberada por MAC",
-          "Lançar C3b para marcar alvos e facilitar a fagocitose pelos dois heróis"
+          "Marcar alvos com C3b para facilitar a fagocitose",
+          "Coletar IFN-γ, GM-CSF e TNF para ganhar poderes temporários"
         ]
       },
       "en": {
         "nome": "Innate Fury",
         "subtitulo": "Innate immunity in action",
-        "resumo": "Choose NEO, the agile neutrophil, or MAC, the powerful macrophage. Play solo or share a code for co-op. Fight staphylococci in the skin, pneumococci in the alveoli and Candida in the oral mucosa. Gameplay is in Portuguese.",
+        "resumo": "Play as NEO the neutrophil or MAC the macrophage. Defend six locations from the skin to the bloodstream across 30 waves and six bosses. Play solo or share a code for co-op. Gameplay is in Portuguese.",
         "aprende": [
           "Trap invaders in NEO’s neutrophil extracellular traps (NETs)",
           "Recruit neutrophils with CXCL8 released by MAC",
-          "Throw C3b to tag targets and help both heroes engulf them by phagocytosis"
+          "Tag targets with C3b to facilitate phagocytosis",
+          "Collect IFN-γ, GM-CSF and TNF for temporary boosts"
         ]
       }
     }

@@ -2,7 +2,7 @@
    starting the match clears the tab's invitation. Never share the Peer token. */
 (function () {
 'use strict';
-const prefix='immuno-if-1-',label='fury-1',storageKey='fury.openRoom.1';
+const prefix='immuno-if-2-',label='fury-2',storageKey='fury.openRoom.2';
 const offline='Não foi possível abrir a conexão. Verifique a internet nos dois aparelhos e tente novamente.';
 const lost='O outro jogador saiu ou perdeu a conexão.';
 const expired='A sala expirou. Crie outra para receber um novo código.';
@@ -222,7 +222,7 @@ for(const event of ['pageshow','online','focus'])window.addEventListener(event,w
 for(const event of ['visibilitychange','resume'])document.addEventListener(event,wake);
 function invite(code){
  const url=new URL('./',location.href);
- url.searchParams.set('v','fury1');url.hash='sala='+code;return url.href
+ url.searchParams.set('v','fury2');url.hash='sala='+code;return url.href
 }
 function drawQR(el,code){
  if(!el||typeof qrcode!=='function')return;
