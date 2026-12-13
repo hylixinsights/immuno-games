@@ -2,6 +2,7 @@
    Inputs may be short taps, so button edges are buffered independently. */
 (function(g){
 'use strict';
+const tr=g.FuryI18n?.t||((en,pt)=>en);
 const clamp=(n,l,h)=>Math.max(l,Math.min(h,n)), near=(x,y,d)=>Math.abs(x-y)<=d;
 const left=1,right=2,up=4,down=8,punch=16,kick=32,jump=64,power=128;
 // First group / reserve, in order of arrival.
@@ -15,17 +16,25 @@ const tables=[
  ['b32p/123','32p3/b21','2p3b/213p','33b2/p321','X2b/31p2']
 ].map(row=>row.map(cell=>cell.split('/').map(line=>Array.from(line,n=>kinds[n]))));
 const waves=tables[0].length;
-const levels=['PELE','ALVÉOLOS','MUCOSA ORAL','INTESTINO','FÍGADO','SANGUE'];
-const invaders=['ESTAFILOCOCOS E ESTREPTOCOCOS','PNEUMOCOCOS','CANDIDA','SALMONELAS','AMEBAS','MENINGOCOCOS'];
+// Display strings stay local. Both peers play the same numbered stages.
+const levels=[
+ tr('SKIN','PELE'),tr('ALVEOLI','ALVÉOLOS'),tr('ORAL MUCOSA','MUCOSA ORAL'),
+ tr('INTESTINE','INTESTINO'),tr('LIVER','FÍGADO'),tr('BLOODSTREAM','SANGUE')
+];
+const invaders=[
+ tr('STAPHYLOCOCCI AND STREPTOCOCCI','ESTAFILOCOCOS E ESTREPTOCOCOS'),
+ tr('PNEUMOCOCCI','PNEUMOCOCOS'),'CANDIDA',tr('SALMONELLA','SALMONELAS'),
+ tr('AMOEBAE','AMEBAS'),tr('MENINGOCOCCI','MENINGOCOCOS')
+];
 const signals=[
- {name:'IFN-γ',color:'#ffad58',label:'ATAQUE +40%'},
- {name:'GM-CSF',color:'#69e5ff',label:'DANO RECEBIDO −40%'},
- {name:'TNF',color:'#ff80df',label:'CARGA ESPECIAL ×2'}
+ {name:'IFN-γ',color:'#ffad58',label:tr('ATTACK +40%','ATAQUE +40%')},
+ {name:'GM-CSF',color:'#69e5ff',label:tr('DAMAGE TAKEN −40%','DANO RECEBIDO −40%')},
+ {name:'TNF',color:'#ff80df',label:tr('SPECIAL CHARGE ×2','CARGA ESPECIAL ×2')}
 ];
 const duration=720;
 const champions=[
  {name:'KING STAPH',hp:220,scale:1.60,pace:1.03},
- {name:'CÁPSULA',hp:275,scale:1.68,pace:1.15},
+ {name:tr('CAPSULE','CÁPSULA'),hp:275,scale:1.68,pace:1.15},
  {name:'HIFAZILLA',hp:350,scale:1.76,pace:1.15},
  {name:'FLAGELAR',hp:385,scale:1.69,pace:1.27},
  {name:'AMEBOSS',hp:420,scale:1.74,pace:1.18},

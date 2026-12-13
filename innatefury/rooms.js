@@ -2,11 +2,12 @@
    starting the match clears the tab's invitation. Never share the Peer token. */
 (function () {
 'use strict';
+const tr=window.FuryI18n.t;
 const prefix='immuno-if-2-',label='fury-2',storageKey='fury.openRoom.2';
-const offline='Não foi possível abrir a conexão. Verifique a internet nos dois aparelhos e tente novamente.';
-const lost='O outro jogador saiu ou perdeu a conexão.';
-const expired='A sala expirou. Crie outra para receber um novo código.';
-const unavailable='A sala não respondeu. Confira o código e se o primeiro jogador voltou ao jogo.';
+const offline=tr('Could not connect. Check the internet connection on both devices and try again.','Não foi possível abrir a conexão. Verifique a internet nos dois aparelhos e tente novamente.');
+const lost=tr('The other player left or lost connection.','O outro jogador saiu ou perdeu a conexão.');
+const expired=tr('This room expired. Create another room for a new code.','A sala expirou. Crie outra para receber um novo código.');
+const unavailable=tr('No response from the room. Check the code and make sure Player 1 is back in the game.','A sala não respondeu. Confira o código e se o primeiro jogador voltou ao jogo.');
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const digits=()=>String(random()%1000000).padStart(6,'0');
 const token=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('');
@@ -65,7 +66,7 @@ function connect(role,number,handler,saved=null){
    if(current!==s)return;
    leave();handler('error',msg);
  }
- if(!window.Peer||!window.RTCPeerConnection){fail('Este navegador não conseguiu abrir o modo em dupla. Atualize a página ou use o Chrome ou Safari.');return}
+ if(!window.Peer||!window.RTCPeerConnection){fail(tr('This browser could not start co-op. Reload the page or try Chrome or Safari.','Este navegador não conseguiu abrir o modo em dupla. Atualize a página ou use o Chrome ou Safari.'));return}
  if(!/^\d{6}$/.test(s.code)){fail(unavailable);return}
  function expiredNow(){
    if(s.online||Date.now()<s.until)return false;
@@ -147,7 +148,7 @@ function connect(role,number,handler,saved=null){
      }
      if(s.channel!==c)return;
      if(!host&&data==='!ok'){online(c);return}
-     if(data==='!full'){fail('Esta sala já tem dois jogadores.');return}
+     if(data==='!full'){fail(tr('This room already has two players.','Esta sala já tem dois jogadores.'));return}
      if(data==='!bye'){
        if(host&&!s.started)dropped();else fail(lost);
        return
@@ -222,7 +223,7 @@ for(const event of ['pageshow','online','focus'])window.addEventListener(event,w
 for(const event of ['visibilitychange','resume'])document.addEventListener(event,wake);
 function invite(code){
  const url=new URL('./',location.href);
- url.searchParams.set('v','fury2');url.hash='sala='+code;return url.href
+ url.searchParams.set('v','fury3');url.hash='sala='+code;return url.href
 }
 function drawQR(el,code){
  if(!el||typeof qrcode!=='function')return;

@@ -539,17 +539,25 @@ const CATALOGO = {
           "Recrutar neutrófilos com a CXCL8 liberada por MAC",
           "Marcar alvos com C3b para facilitar a fagocitose",
           "Coletar IFN-γ, GM-CSF e TNF para ganhar poderes temporários"
+        ],
+        "creditos": [
+          { "papel": "Concepção e desenvolvimento", "nome": "Helder Nakaya" },
+          { "papel": "Apoio", "nome": "SBI · Einstein" }
         ]
       },
       "en": {
         "nome": "Innate Fury",
         "subtitulo": "Innate immunity in action",
-        "resumo": "Play as NEO the neutrophil or MAC the macrophage. Defend six locations from the skin to the bloodstream across 30 waves and six bosses. Play solo or share a code for co-op. Gameplay is in Portuguese.",
+        "resumo": "Play as NEO the neutrophil or MAC the macrophage. Defend six locations from the skin to the bloodstream across 30 waves and six bosses. Play solo or share a code for co-op. Play in English or Brazilian Portuguese.",
         "aprende": [
           "Trap invaders in NEO’s neutrophil extracellular traps (NETs)",
           "Recruit neutrophils with CXCL8 released by MAC",
           "Tag targets with C3b to facilitate phagocytosis",
           "Collect IFN-γ, GM-CSF and TNF for temporary boosts"
+        ],
+        "creditos": [
+          { "papel": "Concept and development", "nome": "Helder Nakaya" },
+          { "papel": "Support", "nome": "SBI · Einstein" }
         ]
       }
     }

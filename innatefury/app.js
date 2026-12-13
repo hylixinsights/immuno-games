@@ -1,9 +1,10 @@
 /* Web interface and WebRTC session. In duo, only the room owner advances the simulation. */
 (function(){
 'use strict';
+const tr=window.FuryI18n.t;
 const $=q=>document.querySelector(q), menu=$('#menu'),sound=$('#soundKey'),arena=$('#arena'),pad=$('#pad');
 const Rooms=window.MareRooms,Art=window.MareDraw,SE=window.SFX;
-const levels=['Fácil','Normal','Difícil'];
+const levels=[tr('Easy','Fácil'),'Normal',tr('Hard','Difícil')];
 let difficulty=0,round='',remoteReady='',localReady='',readyTimeout=0;
 let mode='',screen='',paired=false,code='',typed='',game=null,view=null,prev=null;
 let loaded=false,muted=false,paused=false,hidden=document.hidden,active=false;
@@ -13,7 +14,7 @@ const safe=s=>String(s).replace(/[<>&"']/g,a=>'&#'+a.charCodeAt(0)+';');
 const icon=(k,c='')=>'<svg class="'+c+'" aria-hidden="true"><use href="#'+k+'"/></svg>';
 const btn=(act,label,style='',ico='')=>'<button data-go="'+act+'" class="cta '+style+'">'+(ico?icon(ico,'lead'):'')+'<span>'+label+'</span>'+icon('arrow','chev')+'</button>';
 const link=(act,label,ico='')=>'<button class="textButton" data-go="'+act+'">'+(ico?icon(ico):'')+label+'</button>';
-const back='<button class="square back" aria-label="Voltar" data-go="back">'+icon('back')+'</button>';
+const back='<button class="square back" aria-label="'+tr('Back','Voltar')+'" data-go="back">'+icon('back')+'</button>';
 const panel=(k,title,html,cl='',canBack=true)=>'<div class="shade">'+(canBack?back:'')+'<section class="panel '+cl+'"><div class="kicker">'+k+'</div><h1>'+title+'</h1>'+html+'</section></div>';
 const canFull=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -33,7 +34,7 @@ async function enterFull(explicit=false){
  if(fsEl()){if(explicit)landscape();return}
  const request=el.requestFullscreen||el.webkitRequestFullscreen;
  if(!request){
-   adjust();if(explicit)notice(portrait?'Gire o celular para jogar.':'Tela ajustada ao navegador.');
+   adjust();if(explicit)notice(portrait?tr('Rotate your phone to play.','Gire o celular para jogar.'):tr('Game resized to fit the browser.','Tela ajustada ao navegador.'));
    return
  }
  changing=true;
@@ -41,7 +42,7 @@ async function enterFull(explicit=false){
    await request.call(el,{navigationUI:'hide'});
    await landscape();
  }catch(e){
-   if(explicit)notice('Tela ajustada ao espaço disponível.');
+   if(explicit)notice(tr('Game resized to fit your screen.','Tela ajustada ao espaço disponível.'));
  }finally{changing=false;adjust()}
 }
 function toggleFull(){
@@ -80,7 +81,7 @@ function size(reportReady=true){
    if(loaded&&active&&view)Art.draw(view,mode==='guest'?1:0,0)
  }
  const full=$('#fullKey');
- full.setAttribute('aria-label',fsEl()?'Sair da tela cheia':canFull?'Tela cheia':'Reajustar tela');
+ full.setAttribute('aria-label',fsEl()?tr('Exit full screen','Sair da tela cheia'):canFull?tr('Full screen','Tela cheia'):tr('Fit to screen','Reajustar tela'));
  full.classList.toggle('isfull',!!fsEl());
  if(portrait&&active&&screen==='play')setPause(true);
  if(paired&&reportReady)syncReady()
@@ -101,8 +102,9 @@ function setMuted(on){muted=on;SE.mute(on);sound.innerHTML=icon(on?'mute':'sound
 function track(n){if(n!==music){music=n;SE.music(n)}}
 function setScreen(key,html){
  screen=key;
+ document.querySelectorAll('.startOnly').forEach(el=>el.hidden=key!=='home');
  if(['host','join','invite','retryJoin','lobby','error'].includes(key)){
-   const homeBtn='<button data-go="home" class="square back roomHome" aria-label="Voltar ao menu">'+icon('back')+'Início</button>';
+   const homeBtn='<button data-go="home" class="square back roomHome" aria-label="'+tr('Back to menu','Voltar ao menu')+'">'+icon('back')+tr('Home','Início')+'</button>';
    html=html.replace(back,homeBtn);
  }
  menu.innerHTML=html;menu.hidden=!html;
@@ -117,8 +119,8 @@ function setScreen(key,html){
  $('#fullKey').hidden=false;
  $('#shell').classList.toggle('inFight',active&&!html);
  if(key!=='invite'){
-    $('#turnAction span').textContent=key==='home'?'Jogar solo':active?'Voltar à partida':canFull?'Abrir em tela cheia':'Ajustar tela';
-    $('#turnInfo').textContent=active?'Gire o celular para continuar.':'Jogue sozinho ou em dupla, direto no navegador.';
+    $('#turnAction span').textContent=key==='home'?tr('Play solo','Jogar solo'):active?tr('Back to game','Voltar à partida'):canFull?tr('Open full screen','Abrir em tela cheia'):tr('Fit to screen','Ajustar tela');
+    $('#turnInfo').textContent=active?tr('Rotate your phone to continue.','Gire o celular para continuar.'):tr('Play solo or co-op in your browser.','Jogue sozinho ou em dupla, direto no navegador.');
  }
  pad.hidden=!!html;
  if(!active)track(0);
@@ -132,7 +134,7 @@ function leave(){
 }
 function home(){
  leave();
- const actions=btn('solo','Jogar solo','sun','solo')+btn('duo','Jogar em dupla','','duoIcon')+link('help','Como jogar','gamepad');
+ const actions=btn('solo',tr('Play solo','Jogar solo'),'sun','solo')+btn('duo',tr('Play co-op','Jogar em dupla'),'','duoIcon')+link('help',tr('How to play','Como jogar'),'gamepad');
  setScreen('home','<img class="homeLogo" src="logo.svg" alt="Innate Fury"><div class="homeActions">'+actions+'</div>');
 }
 
@@ -141,7 +143,7 @@ function chooser(){
    '<button data-go="level'+i+'" aria-pressed="'+(i===difficulty)+'"><span>'+
    '<i aria-hidden="true">'+'<b></b>'.repeat(i+1)+'</i>'+name+'</span></button>'
  ).join('');
- return '<div class="levelChoice" role="group" aria-label="Dificuldade"><strong>Dificuldade</strong>'+buttons+'</div>'
+ return '<div class="levelChoice" role="group" aria-label="'+tr('Difficulty','Dificuldade')+'"><strong>'+tr('Difficulty','Dificuldade')+'</strong>'+buttons+'</div>'
 }
 function choose(i){
  difficulty=i;
@@ -153,8 +155,8 @@ function choose(i){
 }
 function solo(){
  leave();
- let cards='<div class="fighters"><button data-go="lia"><canvas class="pix" width="74" height="73"></canvas>NEO<small>Neutrófilo · NETs</small></button><button data-go="caio"><canvas class="pix" width="74" height="73"></canvas>MAC<small>Macrófago · CXCL8</small></button></div>';
- setScreen('solo',panel('SOLO  •  6 FASES  •  30 ONDAS','Escolha sua célula',chooser()+cards,'selectFighter'));
+ let cards='<div class="fighters"><button data-go="lia"><canvas class="pix" width="74" height="73"></canvas>NEO<small>'+tr('Neutrophil · NETs','Neutrófilo · NETs')+'</small></button><button data-go="caio"><canvas class="pix" width="74" height="73"></canvas>MAC<small>'+tr('Macrophage · CXCL8','Macrófago · CXCL8')+'</small></button></div>';
+ setScreen('solo',panel(tr('SOLO  •  6 STAGES  •  30 WAVES','SOLO  •  6 FASES  •  30 ONDAS'),tr('Choose your cell','Escolha sua célula'),chooser()+cards,'selectFighter'));
  const ports=menu.querySelectorAll('canvas');
  Art.ready.then(()=>ports.forEach((el,i)=>{
    const c=el.getContext('2d');if(i){c.translate(74,0);c.scale(-1,1)}
@@ -162,58 +164,58 @@ function solo(){
  }));
 }
 function help(){
- const keys=[['hand','Pseudópode','#ffcb5b'],['boot','Varredura','#ff8985'],['leap','Pulo','#80ebff'],['bolt','Especial','#dbbcff']];
- setScreen('help',panel('CONTROLES','Como jogar',
+ const keys=[['hand',tr('Pseudopod','Pseudópode'),'#ffcb5b'],['boot',tr('Sweep','Varredura'),'#ff8985'],['leap',tr('Jump','Pulo'),'#80ebff'],['bolt',tr('Special','Especial'),'#dbbcff']];
+ setScreen('help',panel(tr('CONTROLS','CONTROLES'),tr('How to play','Como jogar'),
  '<div class="keys">'+keys.map(a=>'<div style="color:'+a[2]+'">'+icon(a[0])+a[1]+'</div>').join('')+'</div>'+
- '<p>Segure <strong>Pseudópode</strong> para combinar golpes. Pule e ataque no ar. Para saltar de novo, toque em pulo pouco antes de cair. Use o raio com 100% de energia.</p>'+
- '<p>Toque em <strong>Pegar</strong>, mire e toque em <strong>Lançar</strong>. O arremesso também acerta o parceiro! Pegue kits de cura e fique perto do parceiro caído para reanimá-lo.</p>'+
- '<p class="tip">Setas ou WASD para andar · J golpe, pegar e lançar · K varredura<br>Espaço pula · L especial · Esc pausa</p>'+
- '<div class="pairRow helpLinks">'+btn('guide','Guia imune','sea')+btn('signals','Citocinas')+btn('back','Entendi','sun')+'</div>','help'))
+ '<p>'+tr('Hold <strong>Pseudopod</strong> for a combo. Jump and attack in midair. Tap Jump just before landing to leap again. Use the lightning bolt at 100% charge.','Segure <strong>Pseudópode</strong> para combinar golpes. Pule e ataque no ar. Para saltar de novo, toque em pulo pouco antes de cair. Use o raio com 100% de energia.')+'</p>'+
+ '<p>'+tr('Tap <strong>Grab</strong>, aim and tap <strong>Throw</strong>. You can hit your teammate too! Pick up health kits and stay near a fallen teammate to revive them.','Toque em <strong>Pegar</strong>, mire e toque em <strong>Lançar</strong>. O arremesso também acerta o parceiro! Pegue kits de cura e fique perto do parceiro caído para reanimá-lo.')+'</p>'+
+ '<p class="tip">'+tr('Arrows or WASD to move · J attack, grab and throw · K sweep<br>Space jump · L special · Esc pause','Setas ou WASD para andar · J golpe, pegar e lançar · K varredura<br>Espaço pula · L especial · Esc pausa')+'</p>'+
+ '<div class="pairRow helpLinks">'+btn('guide',tr('Immune guide','Guia imune'),'sea')+btn('signals',tr('Cytokines','Citocinas'))+btn('back',tr('Got it','Entendi'),'sun')+'</div>','help'))
 }
 function signals(){
  const rows=[
-   'O interferon gama ativa a defesa dos fagócitos.',
-   'O GM-CSF ajuda na sobrevivência de células de defesa.',
-   'O TNF prepara os neutrófilos para responder a novos sinais.'
+   tr('Interferon gamma boosts the ability of phagocytes to kill microbes.','O interferon gama ativa a defesa dos fagócitos.'),
+   tr('GM-CSF helps immune cells survive.','O GM-CSF ajuda na sobrevivência de células de defesa.'),
+   tr('TNF primes neutrophils to respond to new signals.','O TNF prepara os neutrófilos para responder a novos sinais.')
  ];
  const list=MareGame.signals.map((a,i)=>'<div class="signalRow" style="--signal:'+a.color+'"><canvas width="25" height="25"></canvas><div><b>'+a.name+' &nbsp; · &nbsp; '+a.label+'</b><p>'+rows[i]+'</p></div></div>').join('');
- setScreen('signals',panel('GUIA IMUNE','Citocinas',
-  '<p>Pise no emblema para ganhar um poder por <strong>12 segundos</strong>.<br>Se o parceiro estiver perto, os dois recebem o efeito.</p>'+
-  list+'<p class="tip">Os bônus representam os efeitos das citocinas no jogo.</p>'+
-  btn('back','Voltar aos controles','sun'),'help signalPanel'));
+ setScreen('signals',panel(tr('IMMUNE GUIDE','GUIA IMUNE'),tr('Cytokines','Citocinas'),
+  '<p>'+tr('Step on a badge for a <strong>12-second boost</strong>.<br>If your teammate is nearby, you both get the boost.','Pise no emblema para ganhar um poder por <strong>12 segundos</strong>.<br>Se o parceiro estiver perto, os dois recebem o efeito.')+'</p>'+
+  list+'<p class="tip">'+tr('The game uses these boosts to represent cytokine effects.','Os bônus representam os efeitos das citocinas no jogo.')+'</p>'+
+  btn('back',tr('Back to controls','Voltar aos controles'),'sun'),'help signalPanel'));
  menu.querySelectorAll('.signalRow canvas').forEach((el,i)=>MareProps.paint(el.getContext('2d'),5+i,12,25))
 }
 function guide(){
- setScreen('guide',panel('IMUNIDADE INATA','Guia imune',
- '<p><strong>Fagocitose</strong> · As duas células envolvem e englobam invasores pequenos com pseudópodes. Finalize de perto para ver a captura.</p>'+
- '<p><strong>NEO · Neutrófilo</strong> · Seu especial libera NETs, redes de DNA e proteínas que prendem os microrganismos.</p>'+
- '<p><strong>MAC · Macrófago</strong> · Seu especial libera a quimiocina CXCL8. Neutrófilos seguem o sinal e atacam os invasores próximos.</p>'+
- '<p><strong>Arremessos</strong> · Os grânulos contêm moléculas antimicrobianas, como as defensinas. A fibrina forma uma malha. O complemento C3b marca o alvo e facilita a fagocitose.</p>'+
- '<p class="tip">Os arremessos e as escalas são adaptações para o jogo.</p>'+
- btn('back','Voltar aos controles','sun'),'help guide'))
+ setScreen('guide',panel(tr('INNATE IMMUNITY','IMUNIDADE INATA'),tr('Immune guide','Guia imune'),
+ '<p>'+tr('<strong>Phagocytosis</strong> · Both cells use pseudopods to surround and engulf small invaders. Finish one off at close range to see it happen.','<strong>Fagocitose</strong> · As duas células envolvem e englobam invasores pequenos com pseudópodes. Finalize de perto para ver a captura.')+'</p>'+
+ '<p>'+tr('<strong>NEO · Neutrophil</strong> · NEO releases NETs, webs of DNA and proteins that trap microbes.','<strong>NEO · Neutrófilo</strong> · Seu especial libera NETs, redes de DNA e proteínas que prendem os microrganismos.')+'</p>'+
+ '<p>'+tr('<strong>MAC · Macrophage</strong> · MAC releases a chemokine called CXCL8. Neutrophils follow the signal and attack nearby invaders.','<strong>MAC · Macrófago</strong> · Seu especial libera a quimiocina CXCL8. Neutrófilos seguem o sinal e atacam os invasores próximos.')+'</p>'+
+ '<p>'+tr('<strong>Throwables</strong> · Granules contain antimicrobial molecules such as defensins. Fibrin forms a mesh. The complement protein C3b tags targets for phagocytosis.','<strong>Arremessos</strong> · Os grânulos contêm moléculas antimicrobianas, como as defensinas. A fibrina forma uma malha. O complemento C3b marca o alvo e facilita a fagocitose.')+'</p>'+
+ '<p class="tip">'+tr('Throwing and relative sizes are adaptations for the game.','Os arremessos e as escalas são adaptações para o jogo.')+'</p>'+
+ btn('back',tr('Back to controls','Voltar aos controles'),'sun'),'help guide'))
 }
 function duo(){
  leave();typed='';code='';
- setScreen('duo',panel('2 JOGADORES  •  2 CELULARES','Jogar em dupla',
-   '<p>Uma pessoa cria a sala e a outra entra com o código.<br>Os dois precisam de internet. Use o mesmo Wi-Fi se puder.</p>'+
-   '<div class="pairRow"><button class="cta sea" data-go="host"><small>1P  /  NEO · NEUTRÓFILO</small><span>Criar sala</span></button>'+
-   '<button class="cta sun" data-go="list"><small>2P  /  MAC · MACRÓFAGO</small><span>Entrar com código</span></button></div>'+
-   '<p class="tip">Mantenha as duas telas abertas durante a partida.</p>'));
+ setScreen('duo',panel(tr('2 PLAYERS  •  2 PHONES','2 JOGADORES  •  2 CELULARES'),tr('Play co-op','Jogar em dupla'),
+   '<p>'+tr('One player creates a room. The other joins with the code.<br>Both need internet. Use the same Wi-Fi if possible.','Uma pessoa cria a sala e a outra entra com o código.<br>Os dois precisam de internet. Use o mesmo Wi-Fi se puder.')+'</p>'+
+   '<div class="pairRow"><button class="cta sea" data-go="host"><small>1P  /  '+tr('NEO · NEUTROPHIL','NEO · NEUTRÓFILO')+'</small><span>'+tr('Create room','Criar sala')+'</span></button>'+
+   '<button class="cta sun" data-go="list"><small>2P  /  '+tr('MAC · MACROPHAGE','MAC · MACRÓFAGO')+'</small><span>'+tr('Join with code','Entrar com código')+'</span></button></div>'+
+   '<p class="tip">'+tr('Keep the game open on both phones while you play.','Mantenha as duas telas abertas durante a partida.')+'</p>'));
 }
 function error(msg){
  const wasGuest=mode==='guest',pin=code;
  const retryJoin=wasGuest&&!active&&/^\d{6}$/.test(pin);
  leave();
  if(retryJoin)typed=pin;
- setScreen('error',panel('JOGAR EM DUPLA','Conexão interrompida','<p>'+safe(msg)+'</p>'+
-   (retryJoin?btn('join','Tentar sala '+pin,'sun')+link('list','Trocar código'):
-   btn(wasGuest?'list':'host',wasGuest?'Digitar código':'Criar outra sala','sun')+link('duo','Voltar à dupla'))));
+ setScreen('error',panel(tr('CO-OP','JOGAR EM DUPLA'),tr('Connection lost','Conexão interrompida'),'<p>'+safe(msg)+'</p>'+
+   (retryJoin?btn('join',tr('Retry room ','Tentar sala ')+pin,'sun')+link('list',tr('Change code','Trocar código')):
+   btn(wasGuest?'list':'host',wasGuest?tr('Enter code','Digitar código'):tr('Create new room','Criar outra sala'),'sun')+link('duo',tr('Back to co-op','Voltar à dupla')))));
 }
 function keypad(){
  leave();typed='';
  const keys=['1','2','3','4','5','6','7','8','9','del','0','join'];
- const buttons=keys.map(k=>'<button data-go="'+(k.length===1?'digit'+k:k)+'"'+(k==='del'?' aria-label="Apagar"':k==='join'?' aria-label="Entrar" disabled':'')+'>'+(k==='del'?icon('back'):k==='join'?'Entrar':k)+'</button>').join('');
- setScreen('keypad',panel('2P  •  MAC','Código da sala',
+ const buttons=keys.map(k=>'<button data-go="'+(k.length===1?'digit'+k:k)+'"'+(k==='del'?' aria-label="'+tr('Delete','Apagar')+'"':k==='join'?' aria-label="'+tr('Join','Entrar')+'" disabled':'')+'>'+(k==='del'?icon('back'):k==='join'?tr('Join','Entrar'):k)+'</button>').join('');
+ setScreen('keypad',panel('2P  •  MAC',tr('Room code','Código da sala'),
    '<div id="digits" aria-live="polite"></div><div class="keypad">'+buttons+'</div>','codePanel'));renderDigits();
 }
 function renderDigits(){
@@ -227,22 +229,22 @@ function editDigit(k){
  renderDigits()
 }
 function waiting(key,title,desc){
- setScreen(key,panel('JOGAR EM DUPLA',title,'<div class="connecting"></div><p>'+desc+'</p>'));
+ setScreen(key,panel(tr('CO-OP','JOGAR EM DUPLA'),title,'<div class="connecting"></div><p>'+desc+'</p>'));
 }
 function portraitRoom(msg){
- $('#turnInfo').textContent='Sala '+code+' · '+msg;
- $('#turnAction span').textContent='Voltar à sala';
+ $('#turnInfo').textContent=tr('Room ','Sala ')+code+' · '+msg;
+ $('#turnAction span').textContent=tr('Back to room','Voltar à sala');
  $('#turnShare').hidden=screen!=='host'||!navigator.share;
 }
 function openRoom(recovering=false){
- const status=recovering?'Reconectando à mesma sala…':'Aguardando o segundo jogador';
+ const status=recovering?tr('Reconnecting to the same room…','Reconectando à mesma sala…'):tr('Waiting for Player 2','Aguardando o segundo jogador');
  if(!$('#roomCode')){
-   setScreen('host',panel('1P  •  NEO','Sala aberta',
-    '<div class="inviteRow"><canvas id="roomQR" aria-label="QR Code do convite"></canvas><div class="inviteInfo">'+
-    '<div id="roomCode" aria-label="Código da sala">'+code+'</div>'+
-    (navigator.share?'<button class="cta sun" data-go="sendInvite"><span>Compartilhar</span></button>':'')+
-    '<button class="cta sea" data-go="share"><span>Copiar link</span></button></div></div>'+
-    '<p class="inviteHint">Envie o convite ou mostre o QR Code. Volte a esta aba para jogar.</p>'+
+   setScreen('host',panel('1P  •  NEO',tr('Room open','Sala aberta'),
+    '<div class="inviteRow"><canvas id="roomQR" aria-label="'+tr('Invitation QR code','QR Code do convite')+'"></canvas><div class="inviteInfo">'+
+    '<div id="roomCode" aria-label="'+tr('Room code','Código da sala')+'">'+code+'</div>'+
+    (navigator.share?'<button class="cta sun" data-go="sendInvite"><span>'+tr('Share','Compartilhar')+'</span></button>':'')+
+    '<button class="cta sea" data-go="share"><span>'+tr('Copy link','Copiar link')+'</span></button></div></div>'+
+    '<p class="inviteHint">'+tr('Send the invite or show the QR code. Return to this tab to play.','Envie o convite ou mostre o QR Code. Volte a esta aba para jogar.')+'</p>'+
     '<div class="waitLine" role="status"><i></i><span></span></div>','hostPanel'));
    Rooms.drawQR($('#roomQR'),code);
  }
@@ -254,7 +256,7 @@ async function sendInvite(){
  if(mode!=='host'||screen!=='host'||!code)return;
  const pin=code;
  try{
-   await navigator.share({title:'Innate Fury',text:'Jogue Innate Fury comigo! Código da sala '+pin,url:Rooms.invite(pin)});
+   await navigator.share({title:'Innate Fury',text:tr('Play Innate Fury with me! Room code ','Jogue Innate Fury comigo! Código da sala ')+pin,url:Rooms.invite(pin)});
  }catch(e){
    if(e.name!=='AbortError'&&code===pin&&screen==='host')await share()
  }
@@ -267,50 +269,50 @@ async function share(){
    box.value=url;box.setAttribute('readonly','');box.style.cssText='position:fixed;left:-999px;user-select:text';
    document.body.appendChild(box);box.select();let ok=false;
    try{ok=document.execCommand('copy')}catch(e){}box.remove();
-   if(!ok){window.prompt('Copie o convite',url);return}
+   if(!ok){window.prompt(tr('Copy invite','Copie o convite'),url);return}
  }
  const b=$('[data-go="share"] span');
- if(b){b.textContent='Link copiado!';setTimeout(()=>b.textContent='Copiar link',2000)}
+ if(b){b.textContent=tr('Link copied!','Link copiado!');setTimeout(()=>b.textContent=tr('Copy link','Copiar link'),2000)}
 }
 function waitForHost(){
  if(screen!=='retryJoin'){
-   setScreen('retryJoin',panel('2P  •  MAC','Aguardando o jogador 1',
+   setScreen('retryJoin',panel('2P  •  MAC',tr('Waiting for Player 1','Aguardando o jogador 1'),
     '<div class="connecting"></div><div class="pin">'+code+'</div>'+
-    '<p>Vamos tentar de novo automaticamente assim que o jogador 1 voltar ao jogo.</p>'+
-    link('list','Trocar código')));
-   portraitRoom('Aguardando o jogador 1');
+    '<p>'+tr('The game will reconnect automatically when Player 1 returns.','Vamos tentar de novo automaticamente assim que o jogador 1 voltar ao jogo.')+'</p>'+
+    link('list',tr('Change code','Trocar código'))));
+   portraitRoom(tr('Waiting for Player 1','Aguardando o jogador 1'));
  }
 }
 function connect(role,n='',saved=null){
  leave();mode=role;code=n;difficulty=saved?.level||0;
  if(role==='host'){
    if(saved)openRoom(true);
-   else waiting('host','Criando sala','Conectando os dois navegadores…');
+   else waiting('host',tr('Creating room','Criando sala'),tr('Connecting both browsers…','Conectando os dois navegadores…'));
  }else if(saved)waitForHost();
- else waiting('join','Entrando na sala','Código &nbsp; <strong>'+code+'</strong>');
+ else waiting('join',tr('Joining room','Entrando na sala'),tr('Code','Código')+' &nbsp; <strong>'+code+'</strong>');
  Rooms.connect(role,n,roomEvent,saved);
 }
 function lobby(){
  clearMatch();paired=true;
- setScreen('lobby',panel('SALA  '+code,'Dupla pronta',
+ setScreen('lobby',panel(tr('ROOM  ','SALA  ')+code,tr('Team ready','Dupla pronta'),
    '<div class="team"><div>1P &nbsp; NEO</div><span>+</span><div>2P &nbsp; MAC</div></div>'+
-   '<p>Você joga com <strong>'+(mode==='host'?'NEO':'MAC')+'</strong>.</p>'+
-   (mode==='host'?chooser()+'<p id="pairStatus" class="pairStatus" role="status"></p>'+btn('begin','Iniciar partida','sun'):
-   '<p class="guestLevel">Dificuldade <strong id="chosenLevel" aria-live="polite">'+levels[difficulty]+'</strong></p>'+
-   '<p>Aguarde o primeiro jogador iniciar a partida.</p>'),'lobby'));
- portraitRoom('Dupla pronta');
+   '<p>'+tr('You play as ','Você joga com ')+'<strong>'+(mode==='host'?'NEO':'MAC')+'</strong>.</p>'+
+   (mode==='host'?chooser()+'<p id="pairStatus" class="pairStatus" role="status"></p>'+btn('begin',tr('Start game','Iniciar partida'),'sun'):
+   '<p class="guestLevel">'+tr('Difficulty','Dificuldade')+' <strong id="chosenLevel" aria-live="polite">'+levels[difficulty]+'</strong></p>'+
+   '<p>'+tr('Wait for Player 1 to start the game.','Aguarde o primeiro jogador iniciar a partida.')+'</p>'),'lobby'));
+ portraitRoom(tr('Team ready','Dupla pronta'));
  if(mode==='host')transmit('D'+difficulty);
  syncReady();
  if(mode==='host')readyTimeout=setTimeout(()=>{
-   if(screen==='lobby'&&!remoteReady)$('#pairStatus').textContent='Atualize o jogo no segundo celular para continuar.';
+   if(screen==='lobby'&&!remoteReady)$('#pairStatus').textContent=tr('Reload the game on the second phone to continue.','Atualize o jogo no segundo celular para continuar.');
  },9000);
 }
 function invitation(pin){
  typed=pin;
- setScreen('invite',panel('CONVITE  •  2P','Entrar na sala',
-  '<div class="pin">'+pin+'</div><p>Jogue com MAC ao lado de NEO.</p>'+btn('join','Entrar na sala','sun')));
- $('#turnAction span').textContent='Entrar na sala '+pin;
- $('#turnInfo').textContent='Você recebeu um convite para jogar em dupla.';
+ setScreen('invite',panel(tr('INVITE  •  2P','CONVITE  •  2P'),tr('Join room','Entrar na sala'),
+  '<div class="pin">'+pin+'</div><p>'+tr('Play as MAC alongside NEO.','Jogue com MAC ao lado de NEO.')+'</p>'+btn('join',tr('Join room','Entrar na sala'),'sun')));
+ $('#turnAction span').textContent=tr('Join room ','Entrar na sala ')+pin;
+ $('#turnInfo').textContent=tr('You received a co-op invite.','Você recebeu um convite para jogar em dupla.');
 }
 function backAction(){
  if(screen==='guide'||screen==='signals'){help();return}
@@ -354,9 +356,10 @@ function command(go){
    case 'resume':setPause(false);break;
    case 'retry':if(game&&mode==='solo')begin(game.choice,game.stage,game.base,game.baseTotal);break;
    case 'again':if(game){if(mode==='host')startDuo();else begin(game.choice,0,0)}break;
-   case 'restart':if(paused&&game)setScreen('restart',panel('REINICIAR PARTIDA','Recomeçar do zero?',
-     '<p>'+(paired?'Os dois jogadores voltam':'Você volta')+' à fase 1 com vida cheia e placar zerado.</p>'+
-     btn('confirmRestart','Sim, reiniciar','sun')+btn('back','Cancelar'),'compact',false));break;
+   case 'restart':if(paused&&game)setScreen('restart',panel(tr('RESTART GAME','REINICIAR PARTIDA'),tr('Start over?','Recomeçar do zero?'),
+     '<p>'+(paired?tr('Both players return to stage 1 at full health with zero points.','Os dois jogadores voltam à fase 1 com vida cheia e placar zerado.'):
+       tr('You return to stage 1 at full health with zero points.','Você volta à fase 1 com vida cheia e placar zerado.'))+'</p>'+
+     btn('confirmRestart',tr('Yes, restart','Sim, reiniciar'),'sun')+btn('back',tr('Cancel','Cancelar')),'compact',false));break;
    case 'confirmRestart':if(paused&&game&&screen==='restart'){if(mode==='host')startDuo();else begin(game.choice,0,0)}break;
  }
 }
@@ -393,9 +396,9 @@ function syncReady(){
  const ready=remoteReady==='yes'&&status==='yes';
  const hint=$('#pairStatus');
  if(hint){
-   const msg=status!=='yes'?'Preparando sua tela…':remoteReady==='rotate'?'Aguardando o jogador 2 girar o celular.':
-     remoteReady==='away'?'Aguardando o jogador 2 voltar ao jogo.':
-     ready?'Tudo pronto para a fase 1.':'Preparando a tela do jogador 2…';
+   const msg=status!=='yes'?tr('Getting your screen ready…','Preparando sua tela…'):remoteReady==='rotate'?tr('Waiting for Player 2 to rotate their phone.','Aguardando o jogador 2 girar o celular.'):
+     remoteReady==='away'?tr('Waiting for Player 2 to return to the game.','Aguardando o jogador 2 voltar ao jogo.'):
+     ready?tr('Ready for stage 1.','Tudo pronto para a fase 1.'):tr('Getting Player 2’s screen ready…','Preparando a tela do jogador 2…');
    if(hint.textContent!==msg)hint.textContent=msg;
    hint.classList.toggle('waiting',!ready)
  }
@@ -409,9 +412,9 @@ function syncReady(){
 }
 function prepare(id,level){
  clearMatch();round=id;difficulty=level;
- setScreen('prepare',panel('JOGO EM DUPLA  •  '+levels[level],'Preparando a fase 1',
-   '<div class="connecting"></div><p id="pairStatus" class="pairStatus">Sincronizando os dois celulares…</p>'+
-   btn('home','Voltar ao menu','leaveMatch'),'compact',false));
+ setScreen('prepare',panel(tr('CO-OP  •  ','JOGO EM DUPLA  •  ')+levels[level],tr('Loading stage 1','Preparando a fase 1'),
+   '<div class="connecting"></div><p id="pairStatus" class="pairStatus">'+tr('Syncing both phones…','Sincronizando os dois celulares…')+'</p>'+
+   btn('home',tr('Back to menu','Voltar ao menu'),'leaveMatch'),'compact',false));
  // Wait for a new layout on this device before acknowledging the new round.
  requestAnimationFrame(()=>{if(round===id&&screen==='prepare')size()});
 }
@@ -435,9 +438,9 @@ function begin(choice,stage,base,baseTotal=0){
  publish(true);Art.draw(view,0,0)
 }
 function pauseMenu(){
- const restart=mode==='guest'?'':btn('restart','Reiniciar do zero');
- setScreen('pause',panel((mode==='solo'?'MODO SOLO':'JOGO EM DUPLA')+'  •  '+levels[difficulty],'Jogo pausado',
- btn('resume','Continuar','sun')+restart+btn('home','Voltar ao menu','leaveMatch')+link('help','Como jogar','gamepad'),'compact pausePanel',false));
+ const restart=mode==='guest'?'':btn('restart',tr('Start over','Reiniciar do zero'));
+ setScreen('pause',panel((mode==='solo'?tr('SOLO','MODO SOLO'):tr('CO-OP','JOGO EM DUPLA'))+'  •  '+levels[difficulty],tr('Game paused','Jogo pausado'),
+ btn('resume',tr('Resume','Continuar'),'sun')+restart+btn('home',tr('Back to menu','Voltar ao menu'),'leaveMatch')+link('help',tr('How to play','Como jogar'),'gamepad'),'compact pausePanel',false));
 }
 function setPause(on,fromPeer=false){
  if(!active||screen==='over'||on===paused)return;
@@ -455,11 +458,12 @@ function finish(){
  // Keep the shorter original campaign records separate.
  let key='six_'+(mode==='solo'?'solo':'duo')+(difficulty?'_'+difficulty:'');
  best=Math.max(view[6],restore(key));save(key,best);
- setScreen('over',panel(win?'SEIS FASES CONCLUÍDAS':'FASE 0'+(view[1]+1)+'  •  '+MareGame.levels[view[1]],
-   win?'Homeostase restaurada!':'Fim de jogo',
-   '<p><strong>'+view[6]+' PONTOS</strong> &nbsp; • &nbsp; '+view[7]+' INVASORES<br>Recorde no nível '+levels[difficulty]+' &nbsp; '+best+'</p>'+
-   (mode==='guest'?'<p>Aguarde a decisão do primeiro jogador.</p>':(win||mode==='host')?btn('again','Jogar de novo','sun'):btn('retry','Repetir fase','sun'))+
-   link('home','Voltar ao menu'),'compact',false))
+ setScreen('over',panel(win?tr('ALL SIX STAGES CLEARED','SEIS FASES CONCLUÍDAS'):tr('STAGE 0','FASE 0')+(view[1]+1)+'  •  '+MareGame.levels[view[1]],
+   win?tr('Homeostasis restored!','Homeostase restaurada!'):tr('Game over','Fim de jogo'),
+   '<p><strong>'+view[6]+tr(' POINTS',' PONTOS')+'</strong> &nbsp; • &nbsp; '+view[7]+tr(' INVADERS',' INVASORES')+'<br>'+
+   tr('Best score on ','Recorde no nível ')+levels[difficulty]+' &nbsp; '+best+'</p>'+
+   (mode==='guest'?'<p>'+tr('Waiting for Player 1 to decide.','Aguarde a decisão do primeiro jogador.')+'</p>':(win||mode==='host')?btn('again',tr('Play again','Jogar de novo'),'sun'):btn('retry',tr('Retry stage','Repetir fase'),'sun'))+
+   link('home',tr('Back to menu','Voltar ao menu')),'compact',false))
 }
 function publish(force){
  view=game.snapshot();track(view[1]+1);
@@ -508,7 +512,7 @@ function receive(s){
      if(readyState()!=='yes')setPause(true);
      return
    }
-   if(s==='B'&&screen==='lobby'){error('Atualize o jogo nos dois aparelhos e crie uma nova sala.');return}
+   if(s==='B'&&screen==='lobby'){error(tr('Reload the game on both devices and create a new room.','Atualize o jogo nos dois aparelhos e crie uma nova sala.'));return}
  }
  // Discard input, pause commands and snapshots from any previous round.
  if(!round||!active||!s.startsWith('@'+round+':'))return;
@@ -523,7 +527,7 @@ function receive(s){
  }
  if(mode!=='guest'||s[0]!=='S')return;
  let state,ev;
- try{[state,ev]=JSON.parse(s.slice(1));if(!valid(state,ev))throw Error()}catch(e){error('Dados incompatíveis. Recarregue a página nos dois celulares.');return}
+ try{[state,ev]=JSON.parse(s.slice(1));if(!valid(state,ev))throw Error()}catch(e){error(tr('Game versions do not match. Reload the page on both phones.','Dados incompatíveis. Recarregue a página nos dois celulares.'));return}
  prev=view&&view[1]===state[1]?view:null;view=state;latest=performance.now();
  track(view[1]+1);Art.effect(ev);
  if(!prev)Art.draw(view,1,0);
@@ -548,7 +552,7 @@ function lifecycle(on){
 }
 function roomEvent(type,arg){
  if(type==='error'){
-   if(screen==='over'){leave();setScreen('disconnected',panel('FIM DA PARTIDA','Dupla encerrada','<p>O outro jogador saiu da sala.</p>'+btn('home','Voltar ao menu','sun'),'compact',false));return}
+   if(screen==='over'){leave();setScreen('disconnected',panel(tr('GAME OVER','FIM DA PARTIDA'),tr('Co-op ended','Dupla encerrada'),'<p>'+tr('The other player left the room.','O outro jogador saiu da sala.')+'</p>'+btn('home',tr('Back to menu','Voltar ao menu'),'sun'),'compact',false));return}
    if(mode)error(arg);return
  }
  if(type==='data'){receive(arg);return}
@@ -651,7 +655,7 @@ function run(now){
  frames++;
 }
 setMuted(!!restore('mute'));
-Art.ready.then(()=>{loaded=true;adjust()}).catch(()=>{leave();setScreen('missing',panel('INNATE FURY','Falha ao carregar','<p>Confira a internet e recarregue a página.</p><button class="cta sun" data-go="reload">Recarregar</button>','compact',false))});
+Art.ready.then(()=>{loaded=true;adjust()}).catch(()=>{leave();setScreen('missing',panel('INNATE FURY',tr('Could not load game','Falha ao carregar'),'<p>'+tr('Check your connection and reload the page.','Confira a internet e recarregue a página.')+'</p><button class="cta sun" data-go="reload">'+tr('Reload','Recarregar')+'</button>','compact',false))});
 function checkInvite(){
  const pin=location.hash.match(/^#sala=(\d{6})$/);
  if(!pin)return;

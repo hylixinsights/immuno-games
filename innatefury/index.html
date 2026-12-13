@@ -1,17 +1,18 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0d29">
-<title>Innate Fury</title>
+<title>Innate Fury · immuno.games</title>
+<script src="i18n.js?v=fury3"></script>
 <meta property="og:title" content="Innate Fury · ImmunoGames">
 <meta property="og:image" content="https://immuno.games/innatefury/cover.webp">
 <meta property="og:url" content="https://immuno.games/innatefury/">
-<meta name="description" content="Defenda seis tecidos com NEO e MAC. Colete citocinas e enfrente 30 ondas de invasores. Jogue solo ou em dupla pelo navegador.">
+<meta name="description" content="Play as a neutrophil or a macrophage. Defend six sites in the body across 30 waves, solo or with a friend. Play in English or Brazilian Portuguese." data-en="Play as a neutrophil or a macrophage. Defend six sites in the body across 30 waves, solo or with a friend. Play in English or Brazilian Portuguese." data-pt="Jogue com um neutrófilo ou um macrófago. Defenda seis regiões do corpo em 30 ondas, sozinho ou em dupla. Jogue em inglês ou português.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="cover.webp">
-<link rel="stylesheet" href="ui.css?v=fury2">
+<link rel="stylesheet" href="ui.css?v=fury3">
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -40,42 +41,60 @@
   <div id="readout">
    <div id="pointsBox"><span id="points"></span><span id="stageName"></span></div>
   </div>
-  <button id="pauseKey" class="square" aria-label="Pausar" data-go="pause"><svg><use href="#pause"/></svg></button>
+  <button id="pauseKey" class="square" aria-label="Pause" data-alt-en="Pause" data-alt-pt="Pausar" data-go="pause"><svg><use href="#pause"/></svg></button>
   <div id="pad">
    <div id="joy"><i></i><i></i><i></i><i></i><b></b></div>
-   <button aria-label="Pseudópode" data-bit="16" class="action jab"><svg class="fist"><use href="#hand"/></svg>
+   <button aria-label="Pseudopod" data-alt-en="Pseudopod" data-alt-pt="Pseudópode" data-bit="16" class="action jab"><svg class="fist"><use href="#hand"/></svg>
     <svg class="grab" viewBox="0 0 24 24" fill="currentColor"><path d="M6 7 12 1l6 6h-4v5h-4V7zM2 12h3l2 4h10l2-4h3v4l-4 4h-3v3H9v-3H6l-4-4z"/></svg>
     <svg class="toss" viewBox="0 0 24 24" fill="currentColor"><path d="M1 15l7-7 7 7-7 7zM10 5h12v12l-4-4-3 1-6-6 5 1zM1 5h5v2H1zm-1 4h4v2H0z"/></svg>
     <span></span></button>
-   <button aria-label="Varredura" data-bit="32" class="action kick"><svg><use href="#boot"/></svg></button>
-   <button aria-label="Pulo" data-bit="64" class="action jump"><svg><use href="#leap"/></svg></button>
-   <button aria-label="Especial" data-bit="128" class="action power"><svg><use href="#bolt"/></svg></button>
+   <button aria-label="Sweep" data-alt-en="Sweep" data-alt-pt="Varredura" data-bit="32" class="action kick"><svg><use href="#boot"/></svg></button>
+   <button aria-label="Jump" data-alt-en="Jump" data-alt-pt="Pulo" data-bit="64" class="action jump"><svg><use href="#leap"/></svg></button>
+   <button aria-label="Special" data-alt-en="Special" data-alt-pt="Especial" data-bit="128" class="action power"><svg><use href="#bolt"/></svg></button>
   </div>
  </div>
  <div id="menu"></div>
- <button id="soundKey" class="square" aria-label="Alternar som" data-go="audio"><svg><use href="#sound"/></svg></button>
- <button id="fullKey" aria-label="Tela cheia" class="square" data-go="full" hidden>
+ <div class="startOnly" hidden><div class="language" role="group" aria-label="Language / Idioma">
+ <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+ <button type="button" data-lang="pt" lang="pt-BR" aria-label="Português do Brasil">PT-BR</button>
+</div>
+<div class="titleCredits">
+ <div class="author"><span data-en="Created by" data-pt="Criação de">Created by</span><a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/helder_nakaya/">Helder Nakaya</a></div>
+ <div class="support"><span data-en="Supported by" data-pt="Apoio">Supported by</span><strong>SBI <i>·</i> Einstein</strong></div>
+ <a class="researchLink" data-local-link href="experts.html"><span data-en="Science &amp; credits" data-pt="Ciência e créditos">Science &amp; credits</span><svg><use href="#arrow"/></svg></a>
+</div></div>
+ <button id="soundKey" class="square" aria-label="Toggle sound" data-alt-en="Toggle sound" data-alt-pt="Alternar som" data-go="audio"><svg><use href="#sound"/></svg></button>
+ <button id="fullKey" aria-label="Full screen" data-alt-en="Full screen" data-alt-pt="Tela cheia" class="square" data-go="full" hidden>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
  </button>
 </div>
 <section id="turn">
  <div class="posterArt"></div>
+ <div class="startOnly" hidden><div class="language" role="group" aria-label="Language / Idioma">
+ <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+ <button type="button" data-lang="pt" lang="pt-BR" aria-label="Português do Brasil">PT-BR</button>
+</div></div>
  <div class="portraitContent">
   <img src="logo.svg" alt="Innate Fury">
   <div class="rotateNotice">
    <svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="2" fill="none"><rect x="7" y="4" width="15" height="24" rx="2" transform="rotate(-39 14.5 16)"/><path d="M19 3Q30 5 29 16m-4-4 4 4 3-5"/></svg>
-   <span>Gire o celular para jogar</span>
+   <span data-pt="Gire o celular para jogar" data-en="Rotate your phone to play">Rotate your phone to play</span>
   </div>
-  <p id="turnInfo">Jogue sozinho ou em dupla, direto no navegador.</p>
-  <button id="turnAction" class="cta sun" data-go="turn"><span>Abrir em tela cheia</span></button>
-  <button id="turnShare" class="cta sea" data-go="sendInvite" hidden><span>Compartilhar convite</span></button>
-  <button id="turnDuo" class="cta" data-go="duo" hidden><span>Jogar em dupla</span></button>
-  <button id="turnHome" class="cta" data-go="home" hidden><span>Voltar ao menu</span></button>
-  <p class="portraitHint">Na dupla, abra a sala em um celular e use o código ou o QR Code no outro.</p>
+  <p id="turnInfo">Play solo or co-op in your browser.</p>
+  <button id="turnAction" class="cta sun" data-go="turn"><span>Open full screen</span></button>
+  <button id="turnShare" class="cta sea" data-go="sendInvite" hidden><span data-pt="Compartilhar convite" data-en="Share invitation">Share invitation</span></button>
+  <button id="turnDuo" class="cta" data-go="duo" hidden><span data-pt="Jogar em dupla" data-en="Play co-op">Play co-op</span></button>
+  <button id="turnHome" class="cta" data-go="home" hidden><span data-pt="Voltar ao menu" data-en="Back to menu">Back to menu</span></button>
+  <div class="startOnly" hidden><div class="titleCredits">
+ <div class="author"><span data-en="Created by" data-pt="Criação de">Created by</span><a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/helder_nakaya/">Helder Nakaya</a></div>
+ <div class="support"><span data-en="Supported by" data-pt="Apoio">Supported by</span><strong>SBI <i>·</i> Einstein</strong></div>
+ <a class="researchLink" data-local-link href="experts.html"><span data-en="Science &amp; credits" data-pt="Ciência e créditos">Science &amp; credits</span><svg><use href="#arrow"/></svg></a>
+</div></div>
+  <p class="portraitHint" data-pt="Na dupla, abra a sala em um celular e use o código ou o QR Code no outro." data-en="For co-op, create a room on one phone, then enter the code or scan the QR code on the other.">For co-op, create a room on one phone, then enter the code or scan the QR code on the other.</p>
  </div>
 </section>
 <div id="notice" role="status" hidden></div>
 </div>
-<script src="sound.js?v=fury2"></script><script src="engine.js?v=fury2"></script><script src="props.js?v=fury2"></script><script src="heroes.js?v=fury2"></script><script src="pathogens.js?v=fury2"></script><script src="tissues.js?v=fury2"></script><script src="draw.js?v=fury2"></script>
-<script src="room-vendor.js"></script><script src="rooms.js?v=fury2"></script><script src="app.js?v=fury2"></script>
+<script src="sound.js?v=fury3"></script><script src="engine.js?v=fury3"></script><script src="props.js?v=fury3"></script><script src="heroes.js?v=fury3"></script><script src="pathogens.js?v=fury3"></script><script src="tissues.js?v=fury3"></script><script src="draw.js?v=fury3"></script>
+<script src="room-vendor.js"></script><script src="rooms.js?v=fury3"></script><script src="app.js?v=fury3"></script>
 </body></html>

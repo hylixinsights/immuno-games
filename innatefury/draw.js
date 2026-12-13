@@ -1,6 +1,7 @@
 /* Shared renderer for host and peer. The host sends game state, never bitmaps. */
 (function(g){
 'use strict';
+const tr=window.FuryI18n.t;
 const $=s=>document.querySelector(s);
 const c=$('#scene').getContext('2d',{alpha:false}),u=$('#hud').getContext('2d');
 c.imageSmoothingEnabled=false;
@@ -18,11 +19,16 @@ const ready=Promise.resolve().then(()=>{
 const color=k=>k==='p1'?'#65ffe6':'#ffcb54',name=k=>k==='p1'?'NEO':'MAC';
 const dark='#080c25',red='#ff5361',ice='#80f9ff',gold='#ffce56',tau=Math.PI*2;
 const props=g.MareProps,jab=$('.jab'),caption=jab.querySelector('span'),keyboard=matchMedia('(pointer:fine)');
-const propNames=['grânulo','defensinas','fibrina','C3b'];
+const propNames=[tr('GRANULE','GRÂNULO'),tr('DEFENSINS','DEFENSINAS'),tr('FIBRIN','FIBRINA'),'C3b'];
+const clearTitles=[
+ tr('SKIN PROTECTED!','PELE PROTEGIDA!'),tr('ALVEOLI PROTECTED!','ALVÉOLOS PROTEGIDOS!'),
+ tr('ORAL MUCOSA PROTECTED!','MUCOSA PROTEGIDA!'),tr('INTESTINE PROTECTED!','INTESTINO PROTEGIDO!'),
+ tr('LIVER PROTECTED!','FÍGADO PROTEGIDO!'),tr('BLOODSTREAM PROTECTED!','SANGUE PROTEGIDO!')
+];
 function punchMode(mode){
- if((jab.dataset.mode||'')===mode)return;
+ if((jab.dataset.mode||'')===mode&&caption.textContent)return;
  if(mode)jab.dataset.mode=mode;else delete jab.dataset.mode;
- const label=mode==='grab'?'Pegar':mode==='toss'?'Lançar':'Pseudópode';
+ const label=mode==='grab'?tr('Grab','Pegar'):mode==='toss'?tr('Throw','Lançar'):tr('Pseudopod','Pseudópode');
  jab.setAttribute('aria-label',label);caption.textContent=label;
 }
 const text=(s,x,y,size,col='#fff',align='center',font='Barlow',edge=0)=>{
@@ -55,9 +61,9 @@ function makePlayer(n){
  const box=document.createElement('div');
  box.className='stats';
  box.innerHTML='<div class="strip"><div class="mug"></div><div class="info">'+
-   '<div class="identity"><span></span><b>Você</b></div>'+
-   '<div class="line life"><span><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="currentColor" d="M1 3h2V1h4v2h2V1h4v2h2v6h-2v2h-2v2H9v2H7v-2H5v-2H3V9H1z"/></svg>Vida</span><div><i></i></div><b></b></div>'+
-   '<div class="line charge"><span><svg aria-hidden="true"><use href="#bolt"/></svg>Especial</span><div><i></i></div><b></b></div>'+
+   '<div class="identity"><span></span><b>'+tr('You','Você')+'</b></div>'+
+   '<div class="line life"><span><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="currentColor" d="M1 3h2V1h4v2h2V1h4v2h2v6h-2v2h-2v2H9v2H7v-2H5v-2H3V9H1z"/></svg>'+tr('Health','Vida')+'</span><div><i></i></div><b></b></div>'+
+   '<div class="line charge"><span><svg aria-hidden="true"><use href="#bolt"/></svg>'+tr('Special','Especial')+'</span><div><i></i></div><b></b></div>'+
    '</div></div><span class="streak"></span>';
  readout.insertBefore(box,n===0?$('#pointsBox'):null);
  const [label,self,hFill,hValue,cFill,cValue,hits]=box.querySelectorAll('.identity span,.identity b,.line i,.line b,.streak');
@@ -67,6 +73,7 @@ function makePlayer(n){
    const chip=document.createElement('span');
    chip.style.setProperty('--signal',s.color);
    const icon=document.createElement('canvas');icon.width=icon.height=25;
+   icon.setAttribute('aria-label',s.name+' · '+s.label);
    props.paint(icon.getContext('2d'),5+i,12,25);
    const time=document.createElement('b');
    chip.append(icon,time);gauges.appendChild(chip);
@@ -88,7 +95,7 @@ function makePlayer(n){
    box.classList.toggle('charged',meter>=100);
    put(hValue,hp+'/'+max);fill(hFill,hp/max);
    put(cValue,meter+'%');fill(cFill,meter/100);
-   put(hits,chain>=3?chain+' HITS':'');
+   put(hits,chain>=3?chain+tr(' HITS',' ACERTOS'):'');
    chips.forEach(({chip,time},i)=>{
      const sec=Math.ceil((timers[i]||0)/60);
      if(chip.hidden===!!sec)chip.hidden=!sec;
@@ -152,7 +159,7 @@ function fx(delta,cam,heroes,enemies){
    if(k==='cytokine'||k==='frenzy'){
      const power=k==='cytokine'?signals[d-5]:null;
      const col=power?power.color:'#ff8888';
-     const message=power?power.name+'  ·  '+power.label:d===4?'FÚRIA  ·  REFORÇOS!':'CHEFE EM FÚRIA!';
+     const message=power?power.name+'  ·  '+power.label:d===4?tr('FURY  ·  REINFORCEMENTS!','FÚRIA  ·  REFORÇOS!'):tr('BOSS ENRAGED!','CHEFE EM FÚRIA!');
      const dy=power?13:0;
      if(f<.55){
        for(let i=0;i<12;i++){
@@ -177,11 +184,11 @@ function fx(delta,cam,heroes,enemies){
        c.strokeStyle=color(p[1]);c.lineWidth=3;
        c.beginPath();c.arc(0,0,23,-Math.PI*q,Math.PI*q);c.stroke();
      }
-     text('FAGOCITOSE!',Math.max(34,Math.min(446,x)),y-43-12*f,10,ice,'center','Barlow',2.75)
+     text(tr('PHAGOCYTOSIS!','FAGOCITOSE!'),Math.max(34,Math.min(446,x)),y-43-12*f,10,ice,'center','Barlow',2.75)
    }else if(k==='opsonin'){
-     text('OPSONIZAÇÃO!',Math.max(36,Math.min(444,x)),y-24-9*f,10,'#9de9ff','center','Barlow',3);
+     text(tr('OPSONIZATION!','OPSONIZAÇÃO!'),Math.max(36,Math.min(444,x)),y-24-9*f,10,'#9de9ff','center','Barlow',3);
    }else if(k==='friendly'){
-     text('FOGO AMIGO  −'+d,Math.max(54,Math.min(426,x)),y-17*f,11,'#ff9a80','center','Barlow',3);
+     text(tr('FRIENDLY FIRE','FOGO AMIGO')+'  −'+d,Math.max(54,Math.min(426,x)),y-17*f,11,'#ff9a80','center','Barlow',3);
    }else if(k==='break'){
      // Chips fan out from the impact. Keep the burst deterministic on both phones.
      const tint=['#e1a9ff','#ffdb53','#60ffde','#61afff'][d]||gold;
@@ -220,7 +227,7 @@ function fx(delta,cam,heroes,enemies){
        c.drawImage(assets.p1,(f<.29?3:7)*112,0,112,96,-32,-49,64,55);
        c.restore()
      }
-     text('CXCL8  +  NEUTRÓFILOS',Math.max(63,Math.min(417,x)),y-60-10*f,11,gold,'center','Barlow',3);
+     text(tr('CXCL8  +  NEUTROPHILS','CXCL8  +  NEUTRÓFILOS'),Math.max(63,Math.min(417,x)),y-60-10*f,11,gold,'center','Barlow',3);
    }else if(k==='special'){
      const r=12+70*Math.sqrt(f),col=d<0?red:d===1?'#40fddd':gold;
      ellipse(0,0,r,r*.58,col+'38');
@@ -229,7 +236,7 @@ function fx(delta,cam,heroes,enemies){
      for(let i=0;i<12;i++){let t=i*tau/12+f*.55,b=Math.round(Math.cos(t)*r);
        let v=Math.sin(t)*r*.35;poly(c,i%3?'#fffdd2':col,b,v,b-4,v-5,b+2,v-14-26*f)}
    }else if(k==='pickup'||k==='revive'||k==='ko'){
-     text(k==='pickup'?'+'+d:k==='ko'?'ELIMINADO!':'DE VOLTA!',x,y-15*f,12,k==='ko'?gold:'#62ffe4','center','Barlow',2.5);
+     text(k==='pickup'?'+'+d:k==='ko'?tr('DEFEATED!','ELIMINADO!'):tr('REVIVED!','DE VOLTA!'),x,y-15*f,12,k==='ko'?gold:'#62ffe4','center','Barlow',2.5);
    }else if(k==='jump'){
      for(let i=0;i<6;i++)ellipse((i-2.5)*(3+7*f),-f*(i%2?4:9),4,2,'#fff1bf90');
    }else if(k==='swing'){
@@ -297,7 +304,7 @@ function drawFighter(p,cam,t,held,stage,status){
      text(id+'P',x,ty-3,9,co,'center','Barlow',2.1);
    }else{
      rect(u,x-18,y-30,36,5,dark);meter(x-17,y-29,34,3,revive/60,'#62ffd6');
-     text('AJUDE!',x,y-33,10,'#fff','center','Barlow',2.5)
+     text(tr('HELP!','AJUDE!'),x,y-33,10,'#fff','center','Barlow',2.5)
    }
  }else if(hp>0){
    if(kind!=='boss'&&(hp<max||tell)){
@@ -308,7 +315,7 @@ function drawFighter(p,cam,t,held,stage,status){
      if(slam>=3){
        const col=slam===3?'#ffe46d':'#ff6680',px=Math.max(19,Math.min(461,x));
        rect(u,px-19,ty2-14,38,14,dark);rect(u,px-19,ty2-1,38,1,col);
-       text(slam===3?'TOXINA!':boss&&stage===5?'TRIPLO!':'PULSO!',px,ty2-3.7,10,col);
+       text(slam===3?tr('TOXIN!','TOXINA!'):boss&&stage===5?tr('TRIPLE!','TRIPLO!'):tr('PULSE!','PULSO!'),px,ty2-3.7,10,col);
      }else{
        poly(u,'#ff3949',x,ty2-15,x+6,ty2-8,x,ty2-1,x-6,ty2-8);
        text('!',x,ty2-4.8,9,'white');
@@ -398,7 +405,7 @@ function bossBar(p,stage){
  poly(u,co,136,230,140,232,142,227,145,232,149,230,147,237,138,237);
  text(MareGame.champions[stage].name,153,236,9.6,co,'left');
  meter(205,229,113,7,hp,hp<.24?red:co);
- if(hp<=.5)text('FÚRIA',263,235,8,'white','center','Barlow',1.8);
+ if(hp<=.5)text(tr('FURY','FÚRIA'),263,235,8,'white','center','Barlow',1.8);
  for(let n=1;n<8;n++)rect(u,205+113*n/8,229,.85,7,'#090a28a0');
  text(Math.ceil(hp*100)+'%',332,236,9.5,'#fff')
 }
@@ -497,30 +504,31 @@ function draw(s,me,delta){
  let boss=enemies.find(p=>p[1]==='boss');
  if(boss&&boss[7])bossBar(boss,stage);
  if(phase==='intro')banner(level,'0'+n+'   /   06     •     '+invaders[stage],gold);
- if(phase==='clear')banner(['PELE PROTEGIDA!','ALVÉOLOS PROTEGIDOS!','MUCOSA PROTEGIDA!','INTESTINO PROTEGIDO!','FÍGADO PROTEGIDO!','SANGUE PROTEGIDO!'][stage],'+ 1.000  PONTOS','#60ffeb');
+ if(phase==='clear')banner(clearTitles[stage],tr('+ 1,000  POINTS','+ 1.000  PONTOS'),'#60ffeb');
  if(phase==='go'){
     let j=3*Math.sin(timer*.13);
     poly(u,gold,369+j,88,436+j,88,436+j,81,457+j,100,436+j,119,436+j,112,363+j,112);
-    text('AVANCE',403+j,105,15,dark);
+    text(tr('GO!','AVANCE'),403+j,105,15,dark);
  }
- if(phase==='fight'&&heroes.some(p=>p[7]===0))text('Fique perto do parceiro para reanimá-lo',240,253,8,'#fff','center','Ox',2.8);
- else if(phase==='fight'&&stage===5&&boss&&boss[13]&&boss[16]===4)text('Pulso triplo! Pule quando ele chegar.',240,254,9,'#ffef9b','center','Ox',2.7);
- else if(phase==='fight'&&(shots.length||enemies.some(e=>e[13]&&e[16]>=3)))text('Pule ou saia da faixa!',240,254,9.5,'#ffef9b','center','Ox',2.7);
- else if(phase==='fight'&&enemies.some(e=>e[13]&&e[16]))text('Pule ou saia da área vermelha!',240,253,8,'#fff','center','Ox',2.6);
+ if(phase==='fight'&&heroes.some(p=>p[7]===0))text(tr('Stay close to revive your teammate','Fique perto do parceiro para reanimá-lo'),240,253,8,'#fff','center','Ox',2.8);
+ else if(phase==='fight'&&stage===5&&boss&&boss[13]&&boss[16]===4)text(tr('Triple pulse! Jump as it hits.','Pulso triplo! Pule quando ele chegar.'),240,254,9,'#ffef9b','center','Ox',2.7);
+ else if(phase==='fight'&&(shots.length||enemies.some(e=>e[13]&&e[16]>=3)))text(tr('Jump or change lanes!','Pule ou saia da faixa!'),240,254,9.5,'#ffef9b','center','Ox',2.7);
+ else if(phase==='fight'&&enemies.some(e=>e[13]&&e[16]))text(tr('Jump or leave the red zone!','Pule ou saia da área vermelha!'),240,253,8,'#fff','center','Ox',2.6);
  else if(usable&&(held||target)){
-   const hint=held&&heroes.length===2?'Cuidado com o parceiro ao lançar!':held?(keyboard.matches?'Mire e aperte J para lançar':'Mire e toque em LANÇAR'):
-     (target[1]===3?'C3b':propNames[target[1]].toUpperCase())+'  •  '+(keyboard.matches?'J para pegar':'Toque em PEGAR');
+   const hint=held&&heroes.length===2?tr('Watch out for your teammate!','Cuidado com o parceiro ao lançar!'):
+     held?(keyboard.matches?tr('Aim and press J to throw','Mire e aperte J para lançar'):tr('Aim and tap THROW','Mire e toque em LANÇAR')):
+     propNames[target[1]]+'  •  '+(keyboard.matches?tr('J to grab','J para pegar'):tr('Tap GRAB','Toque em PEGAR'));
    text(hint,240,254,held&&heroes.length===2?8.7:10,held?'#ffdf79':'#87ffed','center','Ox',3)
  }
  else if(phase==='fight'&&drops.length&&drops[0][3]>670){
    const s=signals[drops[0][0]-5];
-   text('Pise em '+s.name+'  ·  '+s.label,240,254,10.5,s.color,'center','Barlow',3);
+   text(tr('Step on ','Pise em ')+s.name+'  ·  '+s.label,240,254,10.5,s.color,'center','Barlow',3);
  }
  else if(phase==='fight'&&stage===0&&wave===0&&tick<510)
-   text(objects.length===waves*3&&!objects.some(o=>o[5])?'Chegue perto dos objetos para pegá-los':'Segure o ataque para fazer um combo',240,253,8.6,'#fff','center','Ox',2.8);
+   text(objects.length===waves*3&&!objects.some(o=>o[5])?tr('Move close to grab an item','Chegue perto dos objetos para pegá-los'):tr('Hold attack for a combo','Segure o ataque para fazer um combo'),240,253,8.6,'#fff','center','Ox',2.8);
  $('.power').classList.toggle('full',mine[9]===100);
  if(phase==='fight'&&mine[9]===100&&mine[7]&&stage===0&&tick%130<82&&!effects.some(e=>e.k==='frenzy'||e.k==='cytokine'))
-   text(mine[1]==='p1'?'NETs PRONTAS':'CXCL8 PRONTA',240,64,12,gold,'center','Barlow',2.6)
+   text(mine[1]==='p1'?tr('NETs READY','NETs PRONTAS'):tr('CXCL8 READY','CXCL8 PRONTA'),240,64,12,gold,'center','Barlow',2.6)
 }
 function reset(){
  effects=[];punchMode('');
