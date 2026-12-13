@@ -157,6 +157,18 @@ footer{background:var(--ink);color:#e5e8e2;padding:54px 0}
 #jogo-monocraft .cover-wrap{background:#14352c}
 #jogo-monocraft .cover{object-fit:contain}
 @media(max-width:620px){#jogo-monocraft .cover-wrap{width:100%;height:auto;aspect-ratio:2/3;max-height:480px}}
+/* Innate Fury has square art. Keep both faces above the logo on portrait cards. */
+#jogo-innatefury .cover-wrap{display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;isolation:isolate;background:#15092f;padding-block:3%}
+#jogo-innatefury .cover-wrap::before{content:"";position:absolute;inset:-15px;z-index:-1;background:url(innatefury/cover.webp) center/cover;filter:blur(8px);opacity:.52}
+#jogo-innatefury .cover{flex:none;width:148%;height:auto;aspect-ratio:1;mask-image:linear-gradient(transparent,#000 13%,#000 77%,transparent)}
+#jogo-innatefury .cover-wrap::after{content:"";flex:none;width:90%;aspect-ratio:1.7;margin-top:-42%;background:url(innatefury/logo.svg) center/contain no-repeat;filter:drop-shadow(0 4px 7px #120733)}
+@media(min-width:901px) and (max-width:1100px){#jogo-innatefury .cover{width:168%}}
+@media(max-width:620px){
+  #jogo-innatefury .cover-wrap{height:auto;aspect-ratio:1;padding:0}
+  #jogo-innatefury .cover-wrap::before{display:none}
+  #jogo-innatefury .cover{width:100%;mask-image:none}
+  #jogo-innatefury .cover-wrap::after{position:absolute;bottom:1%;width:58%;margin:0}
+}
 </style>
 <!-- ═══ Métricas de uso · Umami (privacy-first, sem cookie) ═══
      Cole o mesmo ID do painel do Umami em data-website-id abaixo. -->
@@ -222,7 +234,7 @@ footer{background:var(--ink);color:#e5e8e2;padding:54px 0}
   </div>
 </footer>
 
-<script src="jogos.js?v=20261126-impossible-save"></script>
+<script src="jogos.js?v=20261213-innatefury"></script>
 <script>
 const IDIOMA='pt',LINHAS='ABCDEFGH',COLUNAS=12;
 let dados=null,filtroTema=null,filtroNivel=null,termo='';

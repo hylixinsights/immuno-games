@@ -514,6 +514,42 @@ const CATALOGO = {
           "Distinguish memory B cells from long-lived plasma cells"
         ]
       }
+    },
+    {
+      "id": "innatefury",
+      "url": "innatefury/",
+      "capa": "innatefury/cover.webp",
+      "publicado": "2026-12",
+      "nivel": "graduacao",
+      "duracao": 10,
+      "temas": [
+        "inata",
+        "infeccao",
+        "micologia"
+      ],
+      "autores": [
+        "Helder Nakaya"
+      ],
+      "pt": {
+        "nome": "Innate Fury",
+        "subtitulo": "Imunidade inata em ação",
+        "resumo": "Escolha a agilidade de NEO, o neutrófilo, ou a força de MAC, o macrófago. Jogue solo ou em dupla por código e enfrente estafilococos na pele, pneumococos nos alvéolos e Candida na mucosa oral.",
+        "aprende": [
+          "Prender invasores nas redes extracelulares (NETs) de NEO",
+          "Recrutar neutrófilos com a CXCL8 liberada por MAC",
+          "Lançar C3b para marcar alvos e facilitar a fagocitose pelos dois heróis"
+        ]
+      },
+      "en": {
+        "nome": "Innate Fury",
+        "subtitulo": "Innate immunity in action",
+        "resumo": "Choose NEO, the agile neutrophil, or MAC, the powerful macrophage. Play solo or share a code for co-op. Fight staphylococci in the skin, pneumococci in the alveoli and Candida in the oral mucosa. Gameplay is in Portuguese.",
+        "aprende": [
+          "Trap invaders in NEO’s neutrophil extracellular traps (NETs)",
+          "Recruit neutrophils with CXCL8 released by MAC",
+          "Throw C3b to tag targets and help both heroes engulf them by phagocytosis"
+        ]
+      }
     }
   ]
 };

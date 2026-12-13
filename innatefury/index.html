@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d29">
+<title>Innate Fury</title>
+<meta property="og:title" content="Innate Fury · ImmunoGames">
+<meta property="og:image" content="https://immuno.games/innatefury/cover.webp">
+<meta property="og:url" content="https://immuno.games/innatefury/">
+<meta name="description" content="Defenda a pele, os alvéolos e a mucosa oral com NEO, o neutrófilo, e MAC, o macrófago. Jogue solo ou em dupla pelo navegador.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="cover.webp">
+<link rel="stylesheet" href="ui.css?v=fury1">
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="duoIcon" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h6v7H4zM14 4h6v7h-6zM1 21v-5l3-3h6l2 3v5zM14 21v-5l-1.6-2 1-1H20l3 3v5z"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M2 8h5l6-5v18l-6-5H2Z" fill="currentColor"/><path d="M16 7q5 5 0 10m3-13q8 8 0 16" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M2 8h5l6-5v18l-6-5H2Z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="solo" viewBox="0 0 24 24"><path d="M8 3h8v8H8zM4 22v-6l4-3h8l4 3v6z" fill="currentColor"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M6 3h6l8 9-8 9H6l8-9Z" fill="currentColor"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M11 3 2 12l9 9M3 12h19" fill="none" stroke="currentColor" stroke-width="2.8"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="currentColor"/></symbol>
+<symbol id="hand" viewBox="0 0 32 32"><path fill="currentColor" d="M2 20Q4 11 13 12Q15 4 23 6C32 8 32 21 24 23L16 22Q8 21 5 27Z"/><path fill="none" stroke="#281232" stroke-width="2" d="M18 9q-5 4-2 8m8-8q4 2 3 6"/><path d="M1 12 4 8h7L9 10zM0 16l2-3h4z" fill="currentColor"/></symbol>
+<symbol id="boot" viewBox="0 0 32 32"><path d="M2 21Q18 22 23 4Q32 18 3 25ZM7 27Q24 25 29 14Q32 25 7 27M4 18Q15 15 16 6Q16 15 4 18Z" fill="currentColor"/></symbol>
+<symbol id="leap" viewBox="0 0 32 32"><path d="M3 16 16 3l13 13h-8v9H11v-9Zm8 11h10v2H11Z" fill="currentColor"/></symbol>
+<symbol id="bolt" viewBox="0 0 32 32"><path d="M17 2h11L18 13h9L8 31l5-13H5Z" fill="currentColor"/></symbol>
+<symbol id="gamepad" viewBox="0 0 32 24"><path d="M10 4h12q4 0 5 5l2 9q0 5-5 2l-4-4h-8l-4 4q-5 3-5-2l2-9q1-5 5-5Z M7 10h6m-3-3v6m10-2h2m0-3h2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</defs>
+</svg>
+<div id="viewport">
+<div id="edge"></div>
+<div id="shell">
+ <div id="cover"></div>
+ <div id="arena" hidden>
+  <canvas width="480" height="270" id="scene"></canvas>
+  <canvas width="1440" height="810" id="hud"></canvas>
+  <div id="readout">
+   <div id="pointsBox"><span id="points"></span><span id="stageName"></span></div>
+  </div>
+  <button id="pauseKey" class="square" aria-label="Pausar" data-go="pause"><svg><use href="#pause"/></svg></button>
+  <div id="pad">
+   <div id="joy"><i></i><i></i><i></i><i></i><b></b></div>
+   <button aria-label="Pseudópode" data-bit="16" class="action jab"><svg class="fist"><use href="#hand"/></svg>
+    <svg class="grab" viewBox="0 0 24 24" fill="currentColor"><path d="M6 7 12 1l6 6h-4v5h-4V7zM2 12h3l2 4h10l2-4h3v4l-4 4h-3v3H9v-3H6l-4-4z"/></svg>
+    <svg class="toss" viewBox="0 0 24 24" fill="currentColor"><path d="M1 15l7-7 7 7-7 7zM10 5h12v12l-4-4-3 1-6-6 5 1zM1 5h5v2H1zm-1 4h4v2H0z"/></svg>
+    <span></span></button>
+   <button aria-label="Varredura" data-bit="32" class="action kick"><svg><use href="#boot"/></svg></button>
+   <button aria-label="Pulo" data-bit="64" class="action jump"><svg><use href="#leap"/></svg></button>
+   <button aria-label="Especial" data-bit="128" class="action power"><svg><use href="#bolt"/></svg></button>
+  </div>
+ </div>
+ <div id="menu"></div>
+ <button id="soundKey" class="square" aria-label="Alternar som" data-go="audio"><svg><use href="#sound"/></svg></button>
+ <button id="fullKey" aria-label="Tela cheia" class="square" data-go="full" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+ </button>
+</div>
+<section id="turn">
+ <div class="posterArt"></div>
+ <div class="portraitContent">
+  <img src="logo.svg" alt="Innate Fury">
+  <div class="rotateNotice">
+   <svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="2" fill="none"><rect x="7" y="4" width="15" height="24" rx="2" transform="rotate(-39 14.5 16)"/><path d="M19 3Q30 5 29 16m-4-4 4 4 3-5"/></svg>
+   <span>Gire o celular para jogar</span>
+  </div>
+  <p id="turnInfo">Jogue sozinho ou em dupla, direto no navegador.</p>
+  <button id="turnAction" class="cta sun" data-go="turn"><span>Abrir em tela cheia</span></button>
+  <button id="turnShare" class="cta sea" data-go="sendInvite" hidden><span>Compartilhar convite</span></button>
+  <button id="turnDuo" class="cta" data-go="duo" hidden><span>Jogar em dupla</span></button>
+  <button id="turnHome" class="cta" data-go="home" hidden><span>Voltar ao menu</span></button>
+  <p class="portraitHint">Na dupla, abra a sala em um celular e use o código ou o QR Code no outro.</p>
+ </div>
+</section>
+<div id="notice" role="status" hidden></div>
+</div>
+<script src="sound.js?v=fury1"></script><script src="engine.js?v=fury1"></script><script src="props.js?v=fury1"></script><script src="heroes.js?v=fury1"></script><script src="pathogens.js?v=fury1"></script><script src="tissues.js?v=fury1"></script><script src="draw.js?v=fury1"></script>
+<script src="room-vendor.js"></script><script src="rooms.js?v=fury1"></script><script src="app.js?v=fury1"></script>
+</body></html>
