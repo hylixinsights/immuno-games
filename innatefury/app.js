@@ -446,7 +446,7 @@ function setPause(on,fromPeer=false){
  if(!active||screen==='over'||on===paused)return;
  if(mode==='guest'&&!fromPeer){transmit(on?'P':'R');if(!on)return}
  if((hidden||portrait)&&!on){transmit('P');return}
- if(!on&&mode==='guest')latest=performance.now();
+ if(!on&&mode==='guest'){latest=performance.now();prev=null}
  paused=on;clearInput();remoteMask=0;if(game&&game.two)game.press(1,0);
  if(mode==='host')transmit(on?'P':'R');
  SE.pause(on||hidden);clock=0;
@@ -528,14 +528,21 @@ function receive(s){
  if(mode!=='guest'||s[0]!=='S')return;
  let state,ev;
  try{[state,ev]=JSON.parse(s.slice(1));if(!valid(state,ev))throw Error()}catch(e){error(tr('Game versions do not match. Reload the page on both phones.','Dados incompatíveis. Recarregue a página nos dois celulares.'));return}
- prev=view&&view[1]===state[1]?view:null;view=state;latest=performance.now();
+ // A burst of packets can arrive before the last 40 ms blend finishes.
+ // Continue from the on-screen position, not an unseen packet endpoint.
+ const now=performance.now();
+ prev=view&&view[1]===state[1]?smooth(now):null;
+ view=state;latest=now;
  track(view[1]+1);Art.effect(ev);
  if(!prev)Art.draw(view,1,0);
  if(view[3]==='won'||view[3]==='lost'){Art.draw(view,1,0);finish()}
 }
 function smooth(now){
  if(!prev||!view)return view;
- const f=Math.max(0,Math.min(1,(now-latest)/40));if(f>=1)return view;
+ // Spread a burst of scroll updates over a few frames. Keep the normal
+ // 40 ms blend in combat, and never build an unbounded queue of old states.
+ const span=Math.min(90,Math.max(40,(view[5]-prev[5])*1000/(60*5)));
+ const f=Math.max(0,Math.min(1,(now-latest)/span));if(f>=1)return view;
  let snap=view.slice();snap[5]=Math.round(prev[5]+f*(view[5]-prev[5]));
  for(let j of [9,10,12,13])snap[j]=view[j].map(p=>{
     let from=prev[j].find(a=>a[0]===p[0]);if(!from)return p;

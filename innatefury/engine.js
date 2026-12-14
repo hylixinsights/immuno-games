@@ -334,10 +334,7 @@ class Game{
      if(!o.state)continue;
      const p=this.heroes[o.owner-1];
      o.age++;
-     if(o.state===1){
-       o.dir=p.dir;o.x=p.x+o.dir*10;o.y=p.y;o.h=p.h+62;
-       continue;
-     }
+     if(o.state===1)continue; // Follow the carrier after scrolling and bounds checks.
      const [speed,dmg,wide,deep]=throws[o.type];
      o.x+=o.dir*speed;o.y=clamp(o.y+o.vy,167,219);o.h+=o.v;o.v-=.15;
      // A teammate can intercept a throw, but never auto-aim toward them.
@@ -498,9 +495,20 @@ class Game{
    if(this.phase==='go'){
      this.timer++;
      const front=Math.max(...this.heroes.filter(p=>p.hp).map(p=>p.x));
-     this.cam=Math.min(480*this.wave,Math.max(this.cam,front-235));
+     // The camera was locked for the fight. Ease into the scroll instead of
+     // recentering both players in one tick when the leader is near the edge.
+     const goal=Math.min(480*this.wave,front-235);
+     const gap=goal-this.cam;
+     if(gap>0){
+       const speed=Math.min(4,this.timer*.5,Math.max(2,gap*.14));
+       this.cam=Math.min(goal,this.cam+speed);
+     }
      for(let p of this.heroes)p.x=Math.max(p.x,this.cam+24);
      if(this.cam>=480*this.wave){this.items=[];this.spawn()}
+   }
+   for(const p of this.heroes)if(p.carry){
+     const o=p.carry;
+     o.dir=p.dir;o.x=p.x+p.dir*10;o.y=p.y;o.h=p.h+62;
    }
  }
  /* Compact snapshots keep the second phone independent of refresh rate. */
