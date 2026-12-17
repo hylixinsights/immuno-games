@@ -560,6 +560,64 @@ const CATALOGO = {
           { "papel": "Support", "nome": "SBI · Einstein" }
         ]
       }
+    },
+    {
+      "id": "alarme-nlrp3",
+      "url": "alarme-nlrp3/",
+      "capa": "capas/alarme-nlrp3.webp",
+      "publicado": "2026-12",
+      "nivel": "graduacao",
+      "duracao": 8,
+      "temas": [
+        "inata",
+        "infeccao",
+        "morte-celular"
+      ],
+      "autores": [
+        "Helder Nakaya"
+      ],
+      "pt": {
+        "nome": "Alarme NLRP3",
+        "subtitulo": "Do priming à piroptose",
+        "resumo": "Ative o inflamassoma em três macrófagos, cada vez mais rápido. Reconheça LPS, controle o efluxo de potássio, monte o complexo NLRP3–ASC–caspase-1 e libere citocinas através dos poros de gasdermina D. Encare 12 etapas com perguntas e desafios ou jogue no modo treino.",
+        "aprende": [
+          "Distinguir priming de ativação do inflamassoma NLRP3",
+          "Relacionar LPS–TLR4, ATP–P2X7 e efluxo de K⁺ à sinalização",
+          "Montar o complexo NLRP3, ASC e pró-caspase-1",
+          "Explicar a maturação de IL-1β e IL-18 e a piroptose mediada por gasdermina D"
+        ],
+        "creditos": [
+          {
+            "papel": "Coordenação",
+            "nome": "Helder Nakaya"
+          },
+          {
+            "papel": "Apoio",
+            "nome": "SBI · Einstein"
+          }
+        ]
+      },
+      "en": {
+        "nome": "NLRP3 Alarm",
+        "subtitulo": "From priming to pyroptosis",
+        "resumo": "Activate the inflammasome in three macrophages under increasing time pressure. Recognize LPS, control potassium efflux, assemble the NLRP3–ASC–caspase-1 complex and release cytokines through gasdermin D pores. Face 12 stages with questions and challenges or play in practice mode.",
+        "aprende": [
+          "Distinguish priming from NLRP3 inflammasome activation",
+          "Connect LPS–TLR4, ATP–P2X7 and K⁺ efflux to signaling",
+          "Assemble the NLRP3, ASC and pro-caspase-1 complex",
+          "Explain IL-1β and IL-18 maturation and gasdermin D-mediated pyroptosis"
+        ],
+        "creditos": [
+          {
+            "papel": "Coordination",
+            "nome": "Helder Nakaya"
+          },
+          {
+            "papel": "Support",
+            "nome": "SBI · Einstein"
+          }
+        ]
+      }
     }
   ]
 };
