@@ -169,6 +169,10 @@ footer{background:var(--ink);color:#e5e8e2;padding:54px 0}
   #jogo-innatefury .cover{width:100%;mask-image:none}
   #jogo-innatefury .cover-wrap::after{position:absolute;bottom:1%;width:58%;margin:0}
 }
+#jogo-flappy .cover-wrap{background:#300b21;overflow:hidden;isolation:isolate}
+#jogo-flappy .cover-wrap::before{content:"";position:absolute;inset:-20px;background:url(capas/flappy.webp) center/cover;filter:blur(22px) brightness(.65);opacity:.5;z-index:-1}
+#jogo-flappy .cover{position:absolute;inset:0;margin:auto;height:auto;max-height:100%;aspect-ratio:4/5;object-fit:contain;mask-image:linear-gradient(transparent,black 13%,black 80%,transparent)}
+@media(max-width:620px){#jogo-flappy .cover-wrap{height:auto;aspect-ratio:1;max-height:380px}}
 </style>
 <!-- ═══ Métricas de uso · Umami (privacy-first, sem cookie) ═══
      Cole o mesmo ID do painel do Umami em data-website-id abaixo. -->
@@ -234,7 +238,7 @@ footer{background:var(--ink);color:#e5e8e2;padding:54px 0}
   </div>
 </footer>
 
-<script src="jogos.js?v=20261213-innatefury3"></script>
+<script src="jogos.js?v=20261217-flappy3"></script>
 <script>
 const IDIOMA='pt',LINHAS='ABCDEFGH',COLUNAS=12;
 let dados=null,filtroTema=null,filtroNivel=null,termo='';

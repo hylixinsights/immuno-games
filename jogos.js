@@ -618,6 +618,60 @@ const CATALOGO = {
           }
         ]
       }
+    },
+    {
+      "id": "flappy",
+      "url": "flappy/",
+      "capa": "capas/flappy.webp",
+      "publicado": "2026-12",
+      "nivel": "medio",
+      "duracao": 3,
+      "temas": [
+        "adaptativa",
+        "infeccao"
+      ],
+      "autores": [
+        "Helder Nakaya"
+      ],
+      "pt": {
+        "nome": "FlappY",
+        "subtitulo": "O anticorpo voador",
+        "resumo": "Toque para subir, passe pelas aberturas no tecido e capture os vírus verdes. Você começa com IgM. Consegue chegar à IgE sem esbarrar?",
+        "aprende": [
+          "Comparar as formas de IgM, IgG, IgA e IgE",
+          "Reconhecer por que um anticorpo se liga a certos alvos e a outros não"
+        ],
+        "creditos": [
+          {
+            "papel": "Coordenação",
+            "nome": "Helder Nakaya"
+          },
+          {
+            "papel": "Apoio",
+            "nome": "SBI · Einstein"
+          }
+        ]
+      },
+      "en": {
+        "nome": "FlappY",
+        "subtitulo": "The flying antibody",
+        "resumo": "Tap to rise, fly through gaps in the tissue and catch green viruses. You start with IgM. Can you reach IgE without crashing?",
+        "aprende": [
+          "Compare the shapes of IgM, IgG, IgA and IgE",
+          "Discover why an antibody binds to some targets but not others"
+        ],
+        "creditos": [
+          {
+            "papel": "Coordination",
+            "nome": "Helder Nakaya"
+          },
+          {
+            "papel": "Support",
+            "nome": "SBI · Einstein"
+          }
+        ]
+      }
     }
   ]
 };
+
