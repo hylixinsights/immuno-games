@@ -69,12 +69,15 @@ select{appearance:none;padding-right:35px}
 .card{position:relative;display:flex;flex-direction:column;border:1px solid #cbd6ca;border-radius:19px;background:#fffefa;overflow:hidden;box-shadow:0 3px 0 #17392b08;transition:box-shadow .2s,transform .2s;scroll-margin-top:32px}
 .card:hover{box-shadow:0 7px 20px #17392b15;transform:translateY(-3px)}
 .cover{display:block;aspect-ratio:1.47;position:relative;background:#14342e;overflow:hidden;width:100%;border-bottom:1px solid #102f2a22}
-.cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% var(--y,45%);transition:transform .3s}
-.cover:hover img{transform:scale(1.035)}
+.cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% var(--y,45%);transform:scale(var(--zoom,1));transition:transform .3s}
+.cover:hover img{transform:scale(calc(var(--zoom,1) + .035))}
 .cover:focus-visible{outline-offset:-4px}
-#jogo-flappy{--y:34%}#jogo-innatefury{--y:44%}#jogo-monocraft{--y:42%}#jogo-arena{--y:23%}
-#jogo-immunorun,#jogo-imunotropa,#jogo-cell-fate{--y:36%}
-#jogo-hypha{--y:32%}#jogo-tetrismhc{--y:51%}
+#jogo-flappy{--y:34%}#jogo-innatefury{--y:44%}#jogo-monocraft{--y:42%}#jogo-arena{--y:63.5%}
+#jogo-immunorun,#jogo-imunotropa,#jogo-hypha{--y:54%}
+#jogo-cell-fate{--y:0%}#jogo-coccichain{--y:64%;--zoom:1.33}
+#jogo-tetrismhc{--y:40%}#jogo-neutrodoom{--y:0%;--zoom:1.34}
+@media(max-width:520px){#jogo-neutrodoom{--zoom:1.52}#jogo-coccichain{--y:63%}#jogo-tetrismhc{--y:38%}}
+
 .card-body{padding:17px 18px 18px;display:flex;flex-direction:column;flex:1}
 .row{gap:6px;margin-bottom:11px}
 .meta,.date,.duration{font:400 12px/1.3 var(--mono);color:var(--muted)}
@@ -94,9 +97,10 @@ select{appearance:none;padding-right:35px}
 .tag{font-size:11.5px;font-weight:800;line-height:1.35;border-radius:7px;padding:5px 8px;background:#e1efe6;color:#154e3f}
 .genre{background:var(--badge,#ffe6b3);color:#24362f}
 .acao{--badge:#ffd7cd}.arcade{--badge:#ffebaa}.aventura{--badge:#e7ddff}.estrategia{--badge:#d6f5a1}.simulacao{--badge:#c8eff7}.quebra-cabeca{--badge:#ffdbef}
-.controls{gap:10px;margin-top:18px;border-top:1px solid #e1e6de;padding-top:15px}
+.controls{gap:10px;flex-wrap:wrap;margin-top:18px;border-top:1px solid #e1e6de;padding-top:15px}
 .controls .cta{font-size:14px;gap:8px;padding:10px 15px;border-radius:10px}
 .controls .icon{width:14px;height:14px}
+html[lang="en"] .controls .cta{padding-inline:11px;font-size:13px}
 .details{font-size:13px;font-weight:800;min-height:40px}
 .details:hover{text-decoration:underline}
 .notice{margin-top:26px;color:var(--muted);display:flex;gap:10px;font-size:12px;align-items:center}

@@ -160,7 +160,7 @@
     const list=selected();
     const filtered=Boolean($('busca').value.trim() || Object.keys(kinds).some(id=>$(id).value));
     $('count').textContent=list.length;
-    $('matches').textContent=list.length+' '+t.of+' '+games.length+' '+t.found;
+    $('matches').textContent=list.length+' '+t.of+' '+games.length+' '+t.games.toLowerCase();
     $('filter-info').hidden=!filtered;
     $('empty').hidden=!!list.length;
     for(const id of Object.keys(kinds)) $(id).parentElement.classList.toggle('active',!!$(id).value);
@@ -170,7 +170,7 @@
       const image=g.id==='neutrodoom'?'capas/neutrodoom-horizontal.webp':g.capa;
       return '<li class="card" id="jogo-'+id+'">'+
         '<button class="cover" data-game="'+id+'" aria-label="'+t.full+' · '+name+'"><img alt="" src="'+esc(image)+'" loading="'+(i<4?'eager':'lazy')+'"></button>'+
-        '<div class="card-body"><div class="row">'+duration(g)+'<time class="date" datetime="'+g.publicado+'">'+esc(prettyDate(g))+'</time><button class="like" data-like="'+id+'"></button></div>'+
+        '<div class="card-body"><div class="row">'+duration(g)+'<time class="date" datetime="'+g.publicado+'">'+esc(prettyDate(g,true))+'</time><button class="like" data-like="'+id+'"></button></div>'+
         '<h3><button data-game="'+id+'">'+name+'</button></h3>'+
         '<p class="blurb">'+esc(item.chamada||item.resumo)+'</p>'+tags(g)+
         '<div class="controls"><button class="details" data-game="'+id+'">'+t.details+'</button>'+play(g)+'</div></div></li>';
@@ -202,6 +202,9 @@
   }
   function applyCounts(data) {
     if (!data || typeof data!=='object') throw Error('failed');
+    for (const id of liked) {
+      if (data[id]===0 && !pending.has(id)) { liked.delete(id); save('liked.'+id,'0'); }
+    }
     counts=Object.fromEntries(games.filter(g=>Number.isSafeInteger(data[g.id])).map(g=>[g.id,Math.max(counts?.[g.id]||0,data[g.id])]));
     $('offline').hidden=true;
     if ($('order').value==='liked') {
