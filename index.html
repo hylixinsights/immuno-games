@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>immuno.games · Imunologia para jogar</title>
-<meta name="description" content="Jogos gratuitos para ensinar e aprender imunologia. Direto no navegador, sem cadastro e sem instalar nada.">
-<meta name="theme-color" content="#F4F1E9">
+<meta name="description" content="Explore jogos gratuitos de imunologia e biologia direto no navegador. Escolha um tema, descubra as regras e jogue.">
+<meta name="theme-color" content="#faf8ef">
 <meta property="og:type" content="website">
 <meta property="og:title" content="immuno.games · Imunologia para jogar">
 <meta property="og:description" content="Jogos gratuitos para ensinar e aprender imunologia.">
@@ -13,289 +13,106 @@
 <meta property="og:image" content="https://immuno.games/capas/imunotropa.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://immuno.games/">
+<link rel="alternate" hreflang="pt-BR" href="https://immuno.games/">
+<link rel="alternate" hreflang="en" href="https://immuno.games/?lang=en">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "immuno.games",
-  "url": "https://immuno.games/",
-  "description": "Jogos gratuitos para ensinar e aprender imunologia, direto no navegador.",
-  "inLanguage": "pt-BR",
-  "creator": { "@type": "Person", "name": "Helder Nakaya" }
-}
+{"@context":"https://schema.org","@type":"WebSite","name":"immuno.games","url":"https://immuno.games/","inLanguage":["pt-BR","en"],"creator":{"@type":"Person","name":"Helder Nakaya"}}
+</script>
+<script>
+// Remove private email actions before analytics or third-party resources load.
+const subscriptionLink = location.hash.match(/^#(confirm|leave)=([a-f0-9]{64})$/);
+if (subscriptionLink) history.replaceState(null, '', location.pathname + location.search);
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{
-  --paper:#f4f1e9;--paper-light:#fbfaf6;--ink:#17231f;--muted:#616b65;
-  --green:#174d3c;--green-dark:#0f352a;--mint:#dce9df;--red:#bf4633;
-  --line:#cfd4ca;--max:1180px;--radius:18px;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif}
-button,input{font:inherit}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--red);outline-offset:3px}
-.wrap{width:min(calc(100% - 40px),var(--max));margin-inline:auto}
-.eyebrow{margin:0 0 12px;font:500 11px/1.2 "DM Mono",monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--green)}
-
-.topbar{height:72px;border-bottom:1px solid var(--line)}
-.nav{height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
-.brand{font:500 20px/1 "DM Mono",monospace;text-decoration:none;letter-spacing:-.04em}
-.brand i{font-style:normal;color:var(--red)}
-.navlinks{display:flex;align-items:center;gap:24px;font-size:13px;font-weight:600}
-.navlinks a{text-decoration:none}.navlinks a:hover{text-decoration:underline;text-underline-offset:4px}
-.navlinks .suggest{border:1px solid var(--ink);border-radius:999px;padding:8px 14px}
-
-.hero{padding:76px 0 68px;border-bottom:1px solid var(--line)}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(360px,.82fr);gap:72px;align-items:center}
-.hero h1{max-width:760px;margin:0;font-size:clamp(46px,6.4vw,82px);line-height:.98;letter-spacing:-.065em;font-weight:700}
-.hero h1 em{font-style:normal;color:var(--green)}
-.lead{max-width:590px;margin:26px 0 30px;font-size:18px;color:var(--muted)}
-.hero-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.primary{display:inline-flex;align-items:center;gap:14px;background:var(--green);color:#fff;text-decoration:none;border-radius:999px;padding:13px 19px;font-weight:700}
-.primary:hover{background:var(--green-dark)}
-.primary span{display:grid;place-items:center;width:27px;height:27px;background:#fff;color:var(--green);border-radius:50%}
-.promise{font:400 12px/1.4 "DM Mono",monospace;color:var(--muted)}
-
-.lab-card{background:var(--paper-light);border:1px solid var(--ink);border-radius:24px;padding:22px;box-shadow:8px 8px 0 var(--mint);transform:rotate(1deg)}
-.lab-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:22px}
-.lab-head strong{font-size:15px}.lab-head span{font:400 10px/1.4 "DM Mono",monospace;color:var(--muted);text-align:right}
-.plate{overflow-x:auto}
-.plate table{border-collapse:collapse;margin:auto}.plate th{font:400 8px "DM Mono",monospace;color:var(--muted);padding:0 0 4px;text-align:center}
-.plate th.row{padding-right:7px}.plate td{padding:3px}
-.well{display:block;width:18px;height:18px;border:1px solid #adb6ac;border-radius:50%;background:#eef0e9;padding:0}
-button.well{cursor:pointer;background:var(--red);border-color:#933b2e;box-shadow:inset 0 0 0 3px #e98b78}
-button.well:hover{transform:scale(1.18)}
-.lab-foot{display:flex;align-items:end;justify-content:space-between;gap:18px;border-top:1px solid var(--line);margin-top:20px;padding-top:17px}
-.counter{font:500 42px/1 "DM Mono",monospace;color:var(--green)}
-.counter-copy{max-width:190px;font-size:12px;color:var(--muted);text-align:right}
-
-.catalog{padding:70px 0 84px}
-.section-head{display:flex;justify-content:space-between;gap:40px;align-items:end;margin-bottom:30px}
-.section-head h2{margin:0;font-size:clamp(34px,4vw,52px);line-height:1;letter-spacing:-.045em}
-.section-head p:last-child{max-width:430px;margin:0;color:var(--muted);font-size:14px}
-.tools{display:grid;grid-template-columns:minmax(260px,1fr) auto;gap:18px;align-items:start;padding:18px;background:var(--paper-light);border:1px solid var(--line);border-radius:16px;margin-bottom:26px}
-.search-wrap{position:relative}
-.search-wrap label{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted)}
-.search{width:100%;height:48px;padding:0 15px 0 46px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
-.filters{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px 14px;max-width:620px}
-#chipsTema,#chipsNivel{display:flex;flex-wrap:wrap;gap:8px}
-.chip{cursor:pointer;border:1px solid var(--line);background:transparent;border-radius:999px;padding:9px 13px;font-size:12px;font-weight:600;color:var(--muted)}
-.chip:hover{border-color:var(--green);color:var(--green)}
-.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
-.results{margin:0 0 16px;font:400 11px "DM Mono",monospace;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;list-style:none;margin:0;padding:0}
-.card{display:grid;grid-template-columns:45% 55%;min-height:430px;background:var(--paper-light);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .2s,box-shadow .2s}
-.card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(23,35,31,.09)}
-.cover-wrap{position:relative;background:var(--green);min-height:280px}
-.cover{width:100%;height:100%;object-fit:cover;display:block}
-.coordinate{position:absolute;top:13px;left:13px;background:var(--paper-light);border-radius:999px;padding:5px 9px;font:500 10px "DM Mono",monospace}
-.card-body{padding:25px;display:flex;flex-direction:column}
-.card h3{margin:0;font-size:27px;line-height:1.1;letter-spacing:-.035em}
-.subtitle{margin:4px 0 0;font:400 11px "DM Mono",monospace;color:var(--red)}
-.summary{margin:18px 0;color:var(--muted);font-size:14px}
-.learn{margin:0 0 17px;padding-top:15px;border-top:1px solid var(--line)}
-.learn p{margin:0 0 7px;font:500 9px "DM Mono",monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--green)}
-.learn ul{margin:0;padding-left:17px;font-size:12px}.learn li{margin:4px 0}
-.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}
-.tag{font-size:10px;background:var(--mint);color:var(--green);border-radius:999px;padding:4px 8px}
-.meta{display:flex;flex-wrap:wrap;gap:7px 12px;margin:14px 0;font:400 10px "DM Mono",monospace;color:var(--muted)}
-.credits{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px 14px;margin:14px 0 0;padding-top:11px;border-top:1px solid var(--line)}
-.credits dt{font:500 9px/1.35 "DM Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.credits dd{margin:2px 0 0;font-size:13px;line-height:1.3;font-weight:700;color:var(--ink)}
-.play{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:#fff;background:var(--green);border-radius:10px;padding:11px 13px;font-size:13px;font-weight:700}
-.play:hover{background:var(--green-dark)}
-.empty{padding:40px;border:1px dashed var(--line);border-radius:16px;color:var(--muted)}
-.warning{display:none;margin-top:20px;padding:16px;border-left:3px solid var(--red);background:#fff}
-
-footer{background:var(--ink);color:#e5e8e2;padding:54px 0}
-.footer-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:end}
-.footer-brand{font:500 24px "DM Mono",monospace}.footer-brand i{font-style:normal;color:#ef7968}
-.footer-copy{max-width:470px;margin:12px 0 0;color:#aeb8b2;font-size:14px}
-.footer-links{display:flex;justify-content:flex-end;gap:22px;flex-wrap:wrap;font-size:13px}
-.footer-links a{text-underline-offset:4px}
-
-@media(max-width:900px){
-  .hero-grid{grid-template-columns:1fr;gap:48px}.lab-card{max-width:560px}.tools{grid-template-columns:1fr}.filters{justify-content:flex-start;max-width:none}
-  .grid{grid-template-columns:1fr}.card{grid-template-columns:40% 60%}
-}
-@media(max-width:620px){
-  .wrap{width:min(calc(100% - 28px),var(--max))}.topbar{height:64px}.navlinks a:not(.suggest){display:none}
-  .hero{padding:54px 0}.hero h1{font-size:46px}.lead{font-size:16px}.lab-card{padding:16px;transform:none}.well{width:13px;height:13px}.plate td{padding:2px}
-  .section-head{display:block}.section-head p:last-child{margin-top:16px}.catalog{padding:52px 0}
-  .card{display:block}.cover-wrap{height:280px}.card-body{padding:22px}.footer-grid{grid-template-columns:1fr}.footer-links{justify-content:flex-start}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-/* Acrescente ao CSS da página inicial para preservar a capa inteira. */
-#jogo-immunorun .cover-wrap{background:#130d25}
-#jogo-immunorun .cover{object-fit:contain}
-#jogo-hypha .cover-wrap{background:#143b30}
-#jogo-hypha .cover{object-fit:contain}
-@media(max-width:600px){
- #jogo-immunorun .cover-wrap{width:100%;height:auto;aspect-ratio:2/3;max-height:480px}
- #jogo-hypha .cover-wrap{width:100%;height:auto;aspect-ratio:2/3;max-height:480px}
-}
-
-/* NEUTRODOOM keeps the full portrait and adds the title as real text. */
-#jogo-neutrodoom .cover-wrap{background:#1b0b25}
-#jogo-neutrodoom .cover{object-fit:contain}
-#jogo-neutrodoom .cover-title{position:absolute;left:8%;right:8%;bottom:8%;text-align:center;color:#f8b0cd;font:900 clamp(22px,2.1vw,32px)/1 Arial,sans-serif;letter-spacing:-.04em;text-shadow:2px 3px #663873}
-@media(max-width:620px){#jogo-neutrodoom .cover-wrap{width:100%;height:auto;aspect-ratio:2/3;max-height:480px}#jogo-neutrodoom .cover-title{font-size:32px}}
-/* CocciChain keeps the full portrait cover visible. */
-#jogo-coccichain .cover-wrap{background:#140f1c}
-#jogo-coccichain .cover{object-fit:contain}
-@media(max-width:620px){#jogo-coccichain .cover-wrap{width:100%;height:auto;aspect-ratio:2/3;max-height:480px}}
-/* Preserve the full portrait artwork on the MonoCraft catalogue card. */
-#jogo-monocraft .cover-wrap{background:#14352c}
-#jogo-monocraft .cover{object-fit:contain}
-@media(max-width:620px){#jogo-monocraft .cover-wrap{width:100%;height:auto;aspect-ratio:2/3;max-height:480px}}
-/* Innate Fury has square art. Keep both faces above the logo on portrait cards. */
-#jogo-innatefury .cover-wrap{display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;isolation:isolate;background:#15092f;padding-block:3%}
-#jogo-innatefury .cover-wrap::before{content:"";position:absolute;inset:-15px;z-index:-1;background:url(innatefury/cover.webp) center/cover;filter:blur(8px);opacity:.52}
-#jogo-innatefury .cover{flex:none;width:148%;height:auto;aspect-ratio:1;mask-image:linear-gradient(transparent,#000 13%,#000 77%,transparent)}
-#jogo-innatefury .cover-wrap::after{content:"";flex:none;width:90%;aspect-ratio:1.7;margin-top:-42%;background:url(innatefury/logo.svg) center/contain no-repeat;filter:drop-shadow(0 4px 7px #120733)}
-@media(min-width:901px) and (max-width:1100px){#jogo-innatefury .cover{width:168%}}
-@media(max-width:620px){
-  #jogo-innatefury .cover-wrap{height:auto;aspect-ratio:1;padding:0}
-  #jogo-innatefury .cover-wrap::before{display:none}
-  #jogo-innatefury .cover{width:100%;mask-image:none}
-  #jogo-innatefury .cover-wrap::after{position:absolute;bottom:1%;width:58%;margin:0}
-}
-#jogo-flappy .cover-wrap{background:#300b21;overflow:hidden;isolation:isolate}
-#jogo-flappy .cover-wrap::before{content:"";position:absolute;inset:-20px;background:url(capas/flappy.webp) center/cover;filter:blur(22px) brightness(.65);opacity:.5;z-index:-1}
-#jogo-flappy .cover{position:absolute;inset:0;margin:auto;height:auto;max-height:100%;aspect-ratio:4/5;object-fit:contain;mask-image:linear-gradient(transparent,black 13%,black 80%,transparent)}
-@media(max-width:620px){#jogo-flappy .cover-wrap{height:auto;aspect-ratio:1;max-height:380px}}
-</style>
-<!-- ═══ Métricas de uso · Umami (privacy-first, sem cookie) ═══
-     Cole o mesmo ID do painel do Umami em data-website-id abaixo. -->
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css?v=20261217a">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="14446bce-e8a6-4e64-a6b9-26788218dbe2"></script>
 </head>
 <body>
-<header class="topbar">
-  <nav class="nav wrap" aria-label="Navegação principal">
-    <a class="brand" href="/">immuno<i>.</i>games</a>
-    <div class="navlinks">
-      <a href="#jogos">Jogos</a>
-      <a href="#sobre">Sobre</a>
-      <a class="suggest" href="mailto:contato@hylix.app">Sugerir um jogo</a>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="sprites">
+  <symbol id="brand" viewBox="0 0 32 30"><path fill="#102f2a" d="M4 0h4v4h4v3h8V4h4V0h4v5h-3v4h4v4h3v11h-4v-5h-3v6h4v4h-7v-4H10v4H3v-4h4v-6H4v5H0V13h3V9h4V5H4Z"/><path fill="#a1ef9d" d="M7 12h4V9h10v3h4v4h-3v6H10v-6H7Z"/><path fill="#102f2a" d="M11 12h3v5h-3zm7 0h3v5h-3z"/><path fill="#f95c48" d="M14 18h4v3h-4z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4q0-2 2-1l14 8q1.6 1 0 2L7 21q-2 1-2-1z"/></symbol>
+  <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 18c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9zm1 4h4m-2-4v-6m-2-2 2 2 2-2"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M4 17q-1.5 0-.5-1.5C5 14 6 12 6 8a6 6 0 0 1 12 0q0 5 2.5 7.5 1 1.5-.5 1.5zm6 3a2.3 2.3 0 0 0 4 0"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3.8 13C-2.8 6 6-1.5 12 5.5 18-1.5 26.8 6 20.2 13Z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="sort" viewBox="0 0 24 24"><path d="M3 5h12M3 11h8m-8 6h5M18 6v15l-4-4m4 4 4-4"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+  <symbol id="dice" viewBox="0 0 24 24"><g transform="rotate(-14 12 12)"><rect x="3" y="3" height="18" width="18" rx="4"/><path stroke-width="3.4" d="M8 8h.01m7.99 8h.01M12 12h.01M8 16h.01M16 8h.01"/></g></symbol>
+  <symbol id="gamepad" viewBox="0 0 24 24"><path d="M8 5h8q4 0 5 5l1.3 7q-.4 4-4 1.7l-3-3.2H8.7l-3 3.2q-3.6 2.3-4-1.7L3 10q1-5 5-5zM6 10.5h4m-2-2v4m7-1h.2m2-2h.2"/></symbol>
+  <symbol id="atom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><ellipse cx="12" cy="12" rx="5" ry="11" transform="rotate(-45 12 12)"/><ellipse cx="12" cy="12" rx="5" ry="11" transform="rotate(45 12 12)"/></symbol>
+  <symbol id="level" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zm4 2v6q6 4 12 0v-6m4-2v8"/></symbol>
+</svg>
+<header>
+  <nav class="wrap" id="nav">
+    <a href="#top" class="logo"><svg aria-hidden="true"><use href="#brand"/></svg>immuno<span>.</span>games</a>
+    <div class="navigation">
+      <button data-open="suggest"><svg class="icon"><use href="#bulb"/></svg><span data-t="suggest">Sugerir um jogo</span></button>
+      <button data-open="subscribe"><svg class="icon"><use href="#bell"/></svg><span data-t="alerts">Receber avisos</span></button>
+      <div class="langs"><button data-lang="pt" lang="pt-BR" aria-label="Português" aria-pressed="true">PT</button><button data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div>
     </div>
   </nav>
 </header>
-
 <main>
   <section class="hero">
-    <div class="hero-grid wrap">
-      <div>
-        <p class="eyebrow">Ciência que entra em jogo</p>
-        <h1>Imunologia para <em>jogar.</em></h1>
-        <p class="lead">Experiências curtas e gratuitas que transformam conceitos complexos do sistema imune em decisões, desafios e descobertas.</p>
-        <div class="hero-actions">
-          <a class="primary" href="#jogos">Explorar jogos <span aria-hidden="true">↓</span></a>
-          <span class="promise">Sem cadastro · Direto no navegador</span>
+    <div class="wrap intro">
+      <div class="headline">
+        <h1><span data-t="heading">Imunologia</span><br><span data-t="second">para</span> <em data-t="accent">jogar.</em></h1>
+        <p data-t="lead">Explore o sistema imune em jogos gratuitos. Jogue direto no navegador, sem cadastro.</p>
+        <div class="actions">
+          <a class="cta" href="#jogos"><span data-t="browse">Explorar jogos</span><svg class="icon"><use href="#arrow"/></svg></a>
+          <button id="surprise"><svg class="icon"><use href="#dice"/></svg><span data-t="random">Jogo surpresa</span></button>
         </div>
       </div>
-      <aside class="lab-card" aria-label="Catálogo em placa de 96 poços">
-        <div class="lab-head"><strong>Placa do catálogo</strong><span>96 posições<br>1 posição = 1 jogo</span></div>
-        <div class="plate" id="placa" aria-hidden="true"></div>
-        <div class="lab-foot">
-          <div><div class="counter" id="totalJogos">—</div><span id="totalTxt">jogo publicado</span></div>
-          <div class="counter-copy">Os poços preenchidos levam você direto a cada experiência.</div>
-        </div>
-      </aside>
+      <figure><div id="placa"></div><figcaption data-t="plate">Toque em uma célula para descobrir um jogo</figcaption></figure>
     </div>
   </section>
-
-  <section class="catalog wrap" id="jogos">
-    <div class="section-head">
-      <div><p class="eyebrow">Catálogo aberto</p><h2>Escolha sua missão</h2></div>
-      <p>Para usar em sala, revisar um tema ou só descobrir como as nossas defesas funcionam.</p>
+  <section id="jogos" class="wrap">
+    <div class="catalog-heading">
+      <h2><span data-t="games">Jogos</span> <span id="count" aria-live="polite"></span></h2>
+      <label class="sort"><svg class="icon"><use href="#sort"/></svg><select id="order"></select></label>
     </div>
-    <div class="tools">
-      <div class="search-wrap"><label for="busca" aria-hidden="true">⌕</label><input class="search" id="busca" type="search" placeholder="Busque por jogo, célula ou conceito" aria-label="Buscar jogos"></div>
-      <div class="filters" id="filtros"><div id="chipsTema"></div><div id="chipsNivel"></div></div>
+    <div class="filters">
+      <label class="search"><svg class="icon"><use href="#search"/></svg><input type="search" id="busca" placeholder="Buscar por jogo ou conceito" maxlength="120"></label>
+      <label><svg class="icon"><use href="#gamepad"/></svg><select id="tipo"></select></label>
+      <label><svg class="icon"><use href="#atom"/></svg><select id="tema"></select></label>
+      <label><svg class="icon"><use href="#level"/></svg><select id="nivel"></select></label>
     </div>
-    <p class="results" id="contagem" aria-live="polite"></p>
-    <ul class="grid" id="grade"></ul>
-    <p class="empty" id="vazio" hidden>Nenhum jogo corresponde a esses filtros. Tente remover um filtro ou buscar outro termo.</p>
-    <div class="warning" id="aviso"><b>O catálogo não carregou.</b> Verifique o arquivo <code>jogos.js</code>.</div>
+    <div id="filter-info" hidden><span id="matches" role="status"></span><button class="link" data-reset data-t="reset">Limpar filtros</button></div>
+    <div id="offline" hidden><span data-t="unavailable"></span> <button id="retry" class="link" data-t="retry"></button></div>
+    <ul id="grade"></ul>
+    <p id="empty" hidden data-t="empty"></p>
+    <p id="warning" role="alert">Carregando jogos… / Loading games…</p>
+    <div class="notice"><svg class="icon"><use href="#heart"/></svg><span data-t="privacy"></span></div>
+  </section>
+  <section class="subscribe">
+    <div class="wrap">
+      <svg class="icon"><use href="#bell"/></svg>
+      <div><h2 data-t="newsletter">Quer saber quando sair um jogo?</h2><p data-t="short"></p></div>
+      <button class="cta" data-open="subscribe" data-t="alerts">Receber avisos</button>
+    </div>
   </section>
 </main>
-
 <footer id="sobre">
-  <div class="footer-grid wrap">
-    <div><div class="footer-brand">immuno<i>.</i>games</div><p class="footer-copy">Jogos autorais, gratuitos e de uso livre em sala de aula. Um projeto de Helder Nakaya para aproximar ciência e aprendizagem.</p></div>
-    <div class="footer-links">
-      <a href="https://www.instagram.com/helder_nakaya/" target="_blank" rel="noopener">Instagram</a>
-    </div>
+  <div class="wrap">
+    <div><a class="logo" href="#top">immuno<span>.</span>games</a><p data-t="about"></p></div>
+    <div class="links"><button data-open="suggest" data-t="suggest"></button><a href="https://www.instagram.com/helder_nakaya/" target="_blank" rel="noopener">Instagram ↗</a></div>
   </div>
 </footer>
-
-<script src="jogos.js?v=20261217-flappy3"></script>
-<script>
-const IDIOMA='pt',LINHAS='ABCDEFGH',COLUNAS=12;
-let dados=null,filtroTema=null,filtroNivel=null,termo='';
-const $=id=>document.getElementById(id);
-const txt=(obj,campo)=>(obj&&obj[IDIOMA]&&obj[IDIOMA][campo])||'';
-const rotulo=(dic,chave)=>(dic[chave]&&dic[chave][IDIOMA])||chave;
-const coordenada=i=>LINHAS[Math.floor(i/COLUNAS)]+(i%COLUNAS+1);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-
-function montarPlaca(){
-  const n=dados.jogos.length;let h='<table><tr><th></th>';
-  for(let c=1;c<=COLUNAS;c++)h+='<th>'+c+'</th>';h+='</tr>';
-  for(let l=0;l<LINHAS.length;l++){h+='<tr><th class="row">'+LINHAS[l]+'</th>';
-    for(let c=0;c<COLUNAS;c++){const i=l*COLUNAS+c,jogo=dados.jogos[i];
-      h+='<td>'+(jogo?'<button class="well" data-id="'+esc(jogo.id)+'" title="Ir para '+esc(txt(jogo,'nome'))+'"></button>':'<span class="well"></span>')+'</td>'}
-    h+='</tr>'}
-  $('placa').innerHTML=h+'</table>';$('placa').removeAttribute('aria-hidden');
-  $('totalJogos').textContent=n;$('totalTxt').textContent=n===1?'jogo publicado':'jogos publicados';
-  $('placa').querySelectorAll('button.well').forEach(b=>b.addEventListener('click',()=>document.getElementById('jogo-'+b.dataset.id)?.scrollIntoView({behavior:'smooth',block:'center'})));
-}
-function montarChips(destino,dic,chaves,atual,escolher){
-  const el=$(destino);el.innerHTML='';const frag=document.createDocumentFragment();
-  const add=(chave,texto)=>{const b=document.createElement('button');b.className='chip';b.textContent=texto;b.setAttribute('aria-pressed',String(atual()===chave));b.addEventListener('click',()=>escolher(atual()===chave?null:chave));frag.appendChild(b)};
-  add(null,'Todos');chaves.forEach(k=>add(k,rotulo(dic,k)));el.appendChild(frag);
-}
-const simples=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function filtrados(){
-  const t=simples(termo.trim());
-  return dados.jogos.filter(j=>{
-    if(filtroTema&&!(j.temas||[]).includes(filtroTema))return false;
-    if(filtroNivel&&j.nivel!==filtroNivel)return false;
-    if(!t)return true;
-    return simples([txt(j,'nome'),txt(j,'subtitulo'),txt(j,'resumo'),...(txt(j,'aprende')||[]),...(j.temas||[]).map(k=>rotulo(dados.temas,k)),rotulo(dados.niveis,j.nivel),...(j.autores||[])].join(' ')).includes(t);
-  });
-}
-function montarGrade(){
-  const lista=filtrados();$('contagem').textContent=lista.length+(lista.length===1?' experiência encontrada':' experiências encontradas');$('vazio').hidden=lista.length>0;
-  $('grade').innerHTML=lista.map(j=>{const i=dados.jogos.indexOf(j),aprende=txt(j,'aprende')||[],creditos=Array.isArray(txt(j,'creditos'))?txt(j,'creditos'):[];
-    return `<li class="card" id="jogo-${esc(j.id)}">
-      <div class="cover-wrap"><img class="cover" src="${esc(j.capa)}" alt="Capa de ${esc(txt(j,'nome'))}" loading="lazy" width="600" height="400"><span class="coordinate">${coordenada(i)}</span>${j.id==='neutrodoom'?'<span class="cover-title" aria-hidden="true">NEUTRODOOM</span>':''}</div>
-      <div class="card-body"><h3>${esc(txt(j,'nome'))}</h3>${txt(j,'subtitulo')?`<p class="subtitle">${esc(txt(j,'subtitulo'))}</p>`:''}
-      <p class="summary">${esc(txt(j,'resumo'))}</p>
-      ${aprende.length?`<div class="learn"><p>Ao jogar, você vai</p><ul>${aprende.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}
-      <div class="tags">${(j.temas||[]).map(k=>`<span class="tag">${esc(rotulo(dados.temas,k))}</span>`).join('')}</div>
-      ${creditos.length?`<dl class="credits">${creditos.map(c=>`<div><dt>${esc(c.papel)}</dt><dd>${esc(c.nome)}</dd></div>`).join('')}</dl>`:''}
-      <div class="meta"><span>${esc(rotulo(dados.niveis,j.nivel))}</span><span>~${esc(j.duracao)} min</span>${creditos.length?'':`<span>${esc((j.autores||[]).join(', '))}</span>`}</div>
-      <a class="play" href="${esc(j.url)}"><span>Jogar agora</span><span aria-hidden="true">→</span></a></div></li>`}).join('');
-}
-function redesenhar(){
-  // só mostra filtros que algum jogo VISÍVEL usa (jogos ocultos não vazam categorias)
-  const temasUsados=Object.keys(dados.temas).filter(k=>dados.jogos.some(j=>(j.temas||[]).includes(k)));
-  const niveisUsados=Object.keys(dados.niveis).filter(k=>dados.jogos.some(j=>j.nivel===k));
-  montarChips('chipsTema',dados.temas,temasUsados,()=>filtroTema,v=>{filtroTema=v;redesenhar()});
-  montarChips('chipsNivel',dados.niveis,niveisUsados,()=>filtroNivel,v=>{filtroNivel=v;redesenhar()});montarGrade();
-}
-$('busca').addEventListener('input',e=>{termo=e.target.value;montarGrade()});
-if(typeof CATALOGO!=='undefined'&&CATALOGO&&Array.isArray(CATALOGO.jogos)){dados=CATALOGO;dados.jogos=dados.jogos.filter(j=>!j.oculto);montarPlaca();redesenhar()}else{$('aviso').style.display='block';$('contagem').textContent=''}
-</script>
+<dialog id="popup" aria-labelledby="popup-title">
+  <button class="close" type="button" id="dismiss"><svg class="icon"><use href="#close"/></svg></button>
+  <div id="body"></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="jogos.js?v=20261217-catalog"></script>
+<script src="plate.js?v=20261217a"></script>
+<script src="home.js?v=20261217a"></script>
 </body>
 </html>

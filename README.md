@@ -78,7 +78,9 @@ Três passos. A página inicial **não** precisa ser editada.
   "id": "nome-do-jogo",
   "url": "nome-do-jogo/",
   "capa": "capas/nome-do-jogo.webp",
-  "publicado": "2026-08",
+  "publicado": "2026-08-03",
+  "tipo": "estrategia",
+  "idiomaJogo": "lang",
   "nivel": "graduacao",
   "duracao": 10,
   "temas": ["vacinas"],
@@ -86,11 +88,19 @@ Três passos. A página inicial **não** precisa ser editada.
   "pt": {
     "nome": "Nome do Jogo",
     "subtitulo": "Subtítulo curto",
+    "chamada": "Uma frase de até 105 caracteres para o cartão.",
     "resumo": "Duas ou três frases sobre o que o jogo faz.",
     "aprende": [
       "Primeiro objetivo de aprendizagem",
       "Segundo objetivo"
     ]
+  },
+  "en": {
+    "nome": "Game title",
+    "subtitulo": "Short subtitle",
+    "chamada": "One short sentence for the card.",
+    "resumo": "Describe what the player does.",
+    "aprende": ["First objective", "Second objective"]
   }
 }
 ```
@@ -99,7 +109,7 @@ Os valores de `nivel` e `temas` precisam existir nos dicionários `niveis` e
 `temas`, no topo do mesmo arquivo. Para criar um tema novo, some uma linha lá.
 
 **Créditos por papel (opcional).** Quando o jogo tem mais de um autor com papéis
-diferentes, acrescente `creditos` dentro do bloco do idioma. O card passa a
+diferentes, acrescente `creditos` dentro do bloco do idioma. A ficha passa a
 mostrar cada papel com o nome embaixo (no lugar da lista simples de `autores`,
 que continua valendo para a busca). Exemplo do `arena`:
 
@@ -115,22 +125,19 @@ que continua valendo para a busca). Exemplo do `arena`:
 > em branco. Se isso acontecer, abra o console do navegador com F12 — ele
 > aponta a linha exata.
 
-A ordem no array define a posição na placa: o primeiro jogo é o poço `A1`,
-o segundo `A2`, e assim por diante até `H12`. Cabem 96.
+Use o formato AAAA-MM-DD para a data da primeira publicação. Inclua cada jogo ao final da lista. Em um mesmo dia, a última entrada aparece primeiro na ordem padrão. A placa mostra até 96 jogos em posições estáveis. O catálogo não tem esse limite.
 
----
+## Idiomas e filtros
 
-## Como traduzir para inglês
+O seletor PT/EN mantém os filtros. Para compartilhar a página em inglês use `https://immuno.games/?lang=en`. O campo `idiomaJogo` aceita `pt` para um jogo só em português, `interno` para o seletor do próprio jogo, `lang` para jogos que aceitam `?lang=en` ou `?lang=pt` e `flag` para `?en` ou `?pt`.
 
-A estrutura já está pronta. Em cada jogo, ao lado do bloco `"pt"`, acrescente
-um bloco `"en"` com os mesmos campos. O mesmo vale para `temas` e `niveis`:
+O gênero em `tipo` deve aparecer em `tipos`. O primeiro item em `temas` é o assunto do cartão. Todos os assuntos aparecem na ficha e nos filtros. Crie os rótulos em pt e en. Execute `node verification/catalog-test.cjs` antes de publicar.
 
-```json
-"inata": { "pt": "Imunidade inata", "en": "Innate immunity" }
-```
+## Comunidade
 
-Depois, no `index.html`, a constante `IDIOMA` no início do script passa a ler
-o idioma escolhido em vez de ficar fixa em `'pt'`.
+A página consulta a implantação do Apps Script configurada em `home.js`. A integração só devolve os totais por jogo. Sugestões, chaves de curtidas e inscrições ficam na planilha privada. A deduplicação usa a chave derivada pelo navegador ao curtir, com uma segunda transformação no serviço. Redes com IP compartilhado podem ter uma única curtida por jogo.
+
+Mantenha `const CATALOGO =` seguido de JSON estrito, sem comentários internos ou vírgulas finais. O serviço consulta o catálogo a cada cinco minutos. Para um novo ID visível, confere a página do jogo e registra o lançamento. Só os inscritos confirmados recebem os avisos. Se a cota acabar, os envios restantes aguardam a renovação. Preserve IDs ao editar ou reordenar jogos. Para preparar um rascunho, use `"oculto": true`. Oculte o rascunho até a publicação definitiva.
 
 ---
 
