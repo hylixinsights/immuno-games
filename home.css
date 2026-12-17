@@ -180,7 +180,14 @@ textarea{min-height:138px;resize:vertical}
 }
 @media(max-width:385px){
  .logo{font-size:20px}.logo svg{width:25px}.navigation{gap:3px}.langs button{padding:8px 6px}
- .filters select{font-size:12px}.filters label:not(.search):after{right:9px}
+ .filters{grid-template-columns:1.24fr 1fr .79fr;gap:6px}
+ .filters select{font-size:12px;padding-inline:8px 19px}.filters label:not(.search):after{right:9px}
+ .navigation>button{width:30px}.logo svg{margin-right:5px}
+ .langs button{padding-inline:5px}
  .actions{gap:14px}.actions .cta,#surprise{font-size:13px}
+}
+@media(max-width:520px){
+ .filters:has(.active){grid-template-columns:1fr;gap:6px}
+ .filters:has(.active) select{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
