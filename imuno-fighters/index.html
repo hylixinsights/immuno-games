@@ -505,6 +505,12 @@ body.touch.portrait #btns{width:min(44vw,28vh,244px)}
 #b2p{color:var(--cyan)}
 #b2p .ic{height:1.1em;width:1.4em}
 #rSub.online{max-width:25em;color:var(--cyan)}
+#rBtns .btn,#vsChange{min-height:44px}
+@media(max-width:540px){
+  #versus .actions:has(#vsChange:not([hidden])){display:grid;grid-template-columns:auto auto;gap:10px}
+  #vsChange:not([hidden])~#bSkip{grid-row:1;grid-column:1 / -1}
+  #versus .actions:has(#vsChange:not([hidden])) .btn{font-size:clamp(18px,5vw,24px);min-width:0;padding-inline:.9em}
+}
 body.online .tile.taken{filter:none;border-color:var(--red);opacity:1}
 body.online .tile.taken img{filter:brightness(.65)}
 body.online .tile.taken:before{color:#fff;background:var(--red)}
@@ -671,12 +677,16 @@ body.online #vsRound{letter-spacing:.1em}
     </svg>
       <div><small data-t="Arena|Arena"></small><strong id="vsStage"></strong><span id="vsNote"></span></div>
     </div>
-    <div class="actions"><button id="vsExit" class="btn ghost" data-t="Sair|Leave" hidden></button><button id="bSkip" class="btn"><span data-t="Começar|Start fight"></span><svg class="ic"><use href="#go"/></svg></button></div>
+    <div class="actions">
+      <button id="vsExit" class="btn ghost" data-t="Sair|Leave" hidden></button>
+      <button id="vsChange" type="button" class="btn ghost" data-t="Trocar células|Change cells" hidden></button>
+      <button id="bSkip" class="btn"><span data-t="Começar|Start fight"></span><svg class="ic"><use href="#go"/></svg></button>
+    </div>
   </div>
 </section>
 <section id="result" class="screen hidden">
   <div class="modal">
-    <h2 id="rTitle" class="h2"></h2><p id="rSub"></p>
+    <h2 id="rTitle" class="h2"></h2><p id="rSub" role="status" aria-live="polite"></p>
     <div class="win"><img id="rImg" alt=""><blockquote><span id="rQuote"></span><cite id="rWho"></cite></blockquote></div>
     <aside class="fact"><small data-t="No organismo|In the body"></small><p id="rFact"></p></aside>
     <div class="actions" id="rBtns"></div>
@@ -988,7 +998,7 @@ for(const event of ['pageshow','online','focus'])window.addEventListener(event,w
 for(const event of ['visibilitychange','resume'])document.addEventListener(event,wake);
 function invite(code){
  const url=new URL(location.href);
- url.search='';url.hash='sala='+code;return url.href
+ url.search='?v=4';url.hash='sala='+code;return url.href
 }
 function drawQR(el,code){
  if(!el||typeof qrcode!=='function')return;
@@ -2603,12 +2613,13 @@ const net=(()=>{
  const hosted=()=>location.protocol==='https:'||location.protocol==='http:';
  let phase='off',code='',side=0,epoch=0,choices,ready,votes,holds,frozenInputs;
  let sent,received,localFrames,peerFrames,inputs,bank,latch,clock,heard,catchUp,localChecks,peerChecks;
- let pending=false,inviteTimer=0,matched=false;
+ let pending=false,inviteTimer=0,matched=false,voteTimer=0,canReselect=false;
  const self=()=>side===0?'1P':'2P';
  const other=()=>side===0?'2P':'1P';
  function send(type,...args){if(matched)rooms.send(JSON.stringify([epoch,type,...args]));}
  function reset(){
-   clearTimeout(vsTimer);clearTimeout(endTimer);clearTimeout(inviteTimer);
+   clearTimeout(vsTimer);clearTimeout(endTimer);clearTimeout(inviteTimer);clearTimeout(voteTimer);
+   canReselect=false;$('#vsChange').hidden=true;
    matched=false;phase='off';code='';epoch=0;side=0;rooms.leave();G=null;music(false);
    S.mode='cpu';S.turn=0;S.li=0;S.ladder=[];document.body.classList.remove('online');
    $('#netNote').hidden=true;$('#pauseNet').hidden=true;
@@ -2690,7 +2701,7 @@ const net=(()=>{
    if(code===pin)await copy(url||pin,tr('Convite copiado','Invite copied'));
  }
  function startChoice(){
-   phase='choose';choices=[-1,-1];votes=['',''];pending=false;
+   phase='choose';choices=[-1,-1];votes=['',''];pending=false;canReselect=false;
    openSelect(side);textAt('#bBack span',tr('Sair','Leave'));refreshChoice();
  }
  function locked(){return phase==='choose'&&(pending||choices[side]!==-1);}
@@ -2724,16 +2735,18 @@ const net=(()=>{
    if(!side)choose(0,v);
    else{pending=true;refreshChoice();send('choose',v);}
  }
- function versus(){
+ function versus(rematch=false){
    phase='check';ready=[false,false];S.pick=[...choices];$('#bGo').disabled=false;
-   openVersus();clearTimeout(vsTimer);
-   textAt('#vsRound',tr('Duelo online  /  ','Online duel  /  ')+self());
+   openVersus();
+   $('#vsChange').hidden=!rematch||!canReselect;$('#vsChange').disabled=false;
+   textAt('#vsRound',(rematch?tr('Revanche  /  ','Rematch  /  '):tr('Duelo online  /  ','Online duel  /  '))+self());
    textAt(side?'#vsBn small':'#vsAn small',self()+' • '+tr('Você','You'));
    $('#bSkip').disabled=false;textAt('#bSkip span',tr('Estou pronto!','Ready!'));
  }
  function markReady(){
    if(phase!=='check'||ready[side]||document.hidden)return;
-   audioOn();snd('select',true);ready[side]=true;send('ready');
+   audioOn();snd('select',true);ready[side]=true;$('#vsChange').disabled=true;send('ready');
+   if(phase!=='check')return;
    $('#bSkip').disabled=true;textAt('#bSkip span',tr('Aguardando ','Waiting for ')+other());
    if(ready[remote()])begin();
  }
@@ -2745,6 +2758,7 @@ const net=(()=>{
  }
  function begin(){
    if(phase!=='check')return;
+   canReselect=false;
    phase='battle';localFrames=[];peerFrames=[];inputs=[0,0];frozenInputs=[0,0];sent=received=0;
    holds=[false,false];localChecks=new Map();peerChecks=new Map();bank=0;latch=0;clock=0;catchUp=0;heard=performance.now();
    const [a,b]=choices;
@@ -2835,23 +2849,46 @@ const net=(()=>{
    $('#bResume').disabled=!holds[side];textAt('#bResume',holds[side]?tr('Continuar','Resume'):tr('Aguardando ','Waiting for ')+other());
  }
  function vote(v){
-   if(phase!=='over'||votes[side])return;
-   votes[side]=v;send('vote',v);refreshVotes();
+   if(phase!=='over'||(votes[side]&&votes[side]!==v))return;
+   votes[side]=v;send('vote',v,'reselect');refreshVotes();
  }
+ // A confirmação automática só abre a próxima tela. Para lutar, os dois
+ // ainda precisam marcar "Estou pronto". O eco no mesmo epoch evita perder
+ // uma confirmação rápida quando os aparelhos terminam em quadros diferentes.
  function refreshVotes(){
    if(phase!=='over')return;
+   clearTimeout(voteTimer);
+   if(votes[remote()]&&!votes[side]){
+     votes[side]=votes[remote()];send('vote',votes[side],'reselect');
+     if(phase!=='over')return;
+   }
    if(votes.every(Boolean)){
      epoch++;
-     if(votes.includes('change')){S.sel=choices[side];startChoice();}
-     else{votes=['',''];versus();}
+     const change=votes.includes('change');
+     G=null;
+     if(change){S.sel=choices[side];startChoice();}
+     else{votes=['',''];versus(true);}
      return;
    }
    $('#rSub').classList.add('online');
-   textAt('#rSub',votes[side]?tr('Aguardando o adversário','Waiting for your opponent'):
-    votes[remote()]==='change'?tr('O adversário quer trocar de célula.','Your opponent wants to change cells.'):
-    votes[remote()]==='again'?tr('O adversário pediu revanche.','Your opponent wants a rematch.'):
-    tr('Escolham a revanche ou troquem de célula.','Choose a rematch or change cells.'));
-   $$('#rBtns button').forEach((b,i)=>{if(i<2)b.disabled=!!votes[side]||(i===0&&votes[remote()]==='change');});
+   if(!votes[side]){
+     textAt('#rSub',tr('Qualquer jogador pode escolher o próximo duelo.','Either player can choose the next duel.'));
+     return;
+   }
+   const buttons=$$('#rBtns button'),choice=votes[side]==='again'?0:1;
+   buttons[0].disabled=buttons[1].disabled=true;
+   textAt('#rSub',tr('Sincronizando com ','Syncing with ')+other()+'…');
+   voteTimer=setTimeout(()=>{
+     if(phase!=='over')return;
+     textAt('#rSub',tr('Sem resposta. Confira o outro aparelho e tente de novo.','No response. Check the other device and try again.'));
+     buttons[choice].disabled=false;
+   },5000);
+ }
+ function reselect(fromPeer=false){
+   if(phase!=='check'||!canReselect||ready[fromPeer?remote():side])return;
+   if(!fromPeer)send('reselect');
+   if(phase!=='check')return;
+   epoch++;S.sel=choices[side];startChoice();
  }
  function receive(raw){
    if(!matched||raw.length>420)return;
@@ -2867,8 +2904,11 @@ const net=(()=>{
      if(ready[side])begin();else textAt('#vsRound',other()+'  /  '+tr('Pronto!','Ready!'));
    }else if(op==='pause')pause(true,true);
    else if(op==='resume')pause(false,true);
-   else if(op==='vote'&&(phase==='over'||phase==='ending'||(phase==='battle'&&G.phase==='end'))&&['again','change'].includes(x)){
-     if(!votes[remote()])votes[remote()]=x;refreshVotes();
+   else if(op==='reselect')reselect(true);
+   else if(op==='vote'&&(phase==='over'||phase==='ending'||(phase==='battle'&&G.phase==='end'&&G.f.some(f=>f.wins>=2)))&&['again','change'].includes(x)){
+     // Clientes anteriores entendem "vote", mas não a troca na tela de revanche.
+     if(!votes[remote()]){votes[remote()]=x;canReselect=y==='reselect';}
+     refreshVotes();
    }else if(op==='i'&&phase==='battle'){
      if(x!==received||!Array.isArray(y)||!y.length||y.length>6||!y.every(v=>Number.isInteger(v)&&v>=0&&v<256)||peerFrames.length+y.length>30){desync();return;}
      peerFrames.push(...y);received+=y.length;heard=performance.now();
@@ -2877,6 +2917,7 @@ const net=(()=>{
    }
  }
  function initRoom(){
+   $('#vsChange').onclick=()=>reselect();
    $('#bOnline').onclick=()=>{audioOn();snd('select',true);enter();};
    $('#create').onclick=()=>{audioOn();snd('select',true);connect(0);};
    $('#roomInput').oninput=cleanCode;
@@ -2963,7 +3004,9 @@ function openVersus(){
   $('#vsBn').innerHTML='<small>'+(cpu?'CPU':'2P')+'</small>'+b.name;
   textAt('#vsStage',st.name);textAt('#vsNote',st.note);
   for(const id of['#pin','#pinRing']){$(id).setAttribute('cx',st.map[0]);$(id).setAttribute('cy',st.map[1]);}
-  $('#vsExit').hidden=!net.online();$('#vsExit').onclick=goTitle;show('versus');clearTimeout(vsTimer);vsTimer=setTimeout(startFight,5500);
+  $('#vsExit').hidden=!net.online();$('#vsExit').onclick=goTitle;$('#vsChange').hidden=true;
+  show('versus');clearTimeout(vsTimer);
+  if(!net.online())vsTimer=setTimeout(startFight,5500);
 }
 function startFight(){
   if(net.online()){net.markReady();return;}
@@ -2990,11 +3033,11 @@ function openResult(w){
     title=w===net.side?tr('Vitória!','Victory!'):tr('Derrota','Defeat');
     btns.push([tr('Revanche','Rematch'),()=>net.vote('again')],[tr('Trocar células','Change cells'),()=>net.vote('change')]);
   }
-  else{title=tr('Jogador ','Player ')+(w+1)+tr(' venceu!',' wins!');btns.push([tr('Revanche','Rematch'),openVersus],[tr('Trocar células','Change cells'),()=>openSelect(0)]);}
+  else{title=tr('Jogador ','Player ')+(w+1)+tr(' venceu!',' wins!');btns.push([tr('Revanche','Rematch'),()=>{G=null;openVersus();}],[tr('Trocar células','Change cells'),()=>{S.sel=S.pick[0];openSelect(0);}]);}
   btns.push(['Menu',goTitle]);textAt('#rTitle',title);textAt('#rSub',sub);
   $('#rImg').src=win.img;textAt('#rQuote','“'+win.quote+'”');textAt('#rWho',win.name);textAt('#rFact',win.fact);
   const box=$('#rBtns');box.replaceChildren();
-  btns.forEach(([n,cb],i)=>{const b=document.createElement('button');b.className=i?'btn ghost':'btn';b.textContent=n;b.onclick=()=>{audioOn();snd('select',true);cb();};box.appendChild(b);});
+  btns.forEach(([n,cb],i)=>{const b=document.createElement('button');b.type='button';b.className=i?'btn ghost':'btn';b.textContent=n;b.onclick=()=>{if(S.screen!=='result')return;audioOn();snd('select',true);cb();};box.appendChild(b);});
   snd((cpu&&w===1)||(net.online()&&w!==net.side)?'deny':'win',true);show('result');
 }
 function setPause(on){
@@ -3070,7 +3113,17 @@ function bind(){
       if(confirm)startFight();else if(k==='Escape'){if(net.online())goTitle();else openSelect(S.mode==='cpu'?0:1);}
     }else if(sc==='help'&&(confirm||k==='Escape'))show(helpReturn);
     else if(sc==='pause'&&(k==='Escape'||confirm))setPause(false);
-    else if(sc==='result'){if(confirm)$('#rBtns button').click();if(k==='Escape')goTitle();}
+    else if(sc==='result'){
+      const actions=$$('#rBtns button'),buttons=actions.filter(btn=>!btn.disabled);
+      if(confirm)actions.slice(0,-1).find(btn=>!btn.disabled)?.click();
+      if(k==='Escape')goTitle();
+      const delta=({ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1})[k];
+      if(delta&&buttons.length){
+        e.preventDefault();
+        const index=buttons.indexOf(b);
+        buttons[((index<0?0:index)+delta+buttons.length)%buttons.length].focus();
+      }
+    }
   });
   addEventListener('keyup',e=>{keys[e.code]=false;});
   addEventListener('blur',()=>{clearInput();if(!net.online())setPause(true);});
