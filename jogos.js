@@ -910,7 +910,7 @@ const CATALOGO = {
     },
     {
       "id": "imuno-fighters",
-      "url": "imuno-fighters/?v=4",
+      "url": "imuno-fighters/?v=5",
       "capa": "capas/imuno-fighters.webp",
       "publicado": "2026-12-20",
       "tipo": "arcade",
