@@ -907,6 +907,67 @@ const CATALOGO = {
           }
         ]
       }
+    },
+    {
+      "id": "imuno-fighters",
+      "url": "imuno-fighters/",
+      "capa": "capas/imuno-fighters.webp",
+      "publicado": "2026-12-20",
+      "tipo": "arcade",
+      "idiomaJogo": "lang",
+      "nivel": "graduacao",
+      "duracao": 10,
+      "temas": [
+        "inata",
+        "adaptativa",
+        "inflamacao",
+        "anticorpos"
+      ],
+      "autores": [
+        "Helder Nakaya"
+      ],
+      "pt": {
+        "nome": "Imuno Fighters",
+        "subtitulo": "Luta celular em estilo arcade",
+        "chamada": "Oito células imunes, quatro poderes cada. Encare o torneio ou desafie um amigo em um duelo online.",
+        "resumo": "Escolha uma das oito células do sistema imune e enfrente as outras em um torneio de luta arcade. Cada célula tem poderes inspirados em mecanismos imunológicos. Jogue contra a máquina, em dupla no teclado ou em duelo online por código. Os combates são fictícios: no organismo, as células cooperam.",
+        "aprende": [
+          "Reconhecer funções de células da imunidade inata e adaptativa",
+          "Associar habilidades como NETs, fagocitose e perforina aos mecanismos de defesa",
+          "Distinguir as metáforas do combate das funções reais do sistema imune"
+        ],
+        "creditos": [
+          {
+            "papel": "Coordenação",
+            "nome": "Helder Nakaya"
+          },
+          {
+            "papel": "Apoio",
+            "nome": "SBI · Einstein"
+          }
+        ]
+      },
+      "en": {
+        "nome": "Imuno Fighters",
+        "subtitulo": "Arcade-style cellular fighting",
+        "chamada": "Eight immune cells, four powers each. Take on the tournament or challenge a friend to an online duel.",
+        "resumo": "Choose one of eight immune cells and take on the others in an arcade fighting tournament. Each cell has powers inspired by immunological mechanisms. Play against the CPU, share a keyboard, or battle online with a room code. The fights are fictional: immune cells cooperate in the body.",
+        "aprende": [
+          "Recognize the roles of innate and adaptive immune cells",
+          "Connect abilities such as NETs, phagocytosis and perforin to immune defense mechanisms",
+          "Distinguish fighting-game metaphors from real immune cell functions"
+        ],
+        "creditos": [
+          {
+            "papel": "Coordination",
+            "nome": "Helder Nakaya"
+          },
+          {
+            "papel": "Support",
+            "nome": "SBI · Einstein"
+          }
+        ]
+      }
     }
   ]
 };
