@@ -968,6 +968,67 @@ const CATALOGO = {
           }
         ]
       }
+    },
+    {
+      "id": "imuno-kart",
+      "url": "imuno-kart/?v=1.2",
+      "capa": "capas/imuno-kart.webp",
+      "publicado": "2026-12-21",
+      "tipo": "arcade",
+      "idiomaJogo": "lang",
+      "nivel": "medio",
+      "duracao": 17,
+      "temas": [
+        "inata",
+        "adaptativa",
+        "infeccao",
+        "inflamacao"
+      ],
+      "autores": [
+        "Helder Nakaya"
+      ],
+      "pt": {
+        "nome": "Imuno Kart",
+        "subtitulo": "Corrida de células imunes",
+        "chamada": "Desvie das hemácias, atravesse as válvulas da linfa e use a habilidade da sua célula para ultrapassar. Corra a sós ou em dupla.",
+        "resumo": "Corra com uma das seis células imunes em oito pistas, no traçado original ou espelhado. Dispute uma corrida rápida, o Grande Prêmio de quatro etapas ou a Copa de 16. Escolha entre três dificuldades. Em dupla, divida a tela ou convide alguém para uma sala online.",
+        "aprende": [
+          "Relacionar neutrófilos e macrófagos à fagocitose de bactérias",
+          "Reconhecer o papel das células NK e dos linfócitos T CD8 na eliminação de células infectadas",
+          "Explorar o trajeto entre a circulação, o tecido inflamado, os vasos linfáticos e o linfonodo"
+        ],
+        "creditos": [
+          {
+            "papel": "Coordenação",
+            "nome": "Helder Nakaya"
+          },
+          {
+            "papel": "Apoio",
+            "nome": "SBI · Einstein"
+          }
+        ]
+      },
+      "en": {
+        "nome": "Imuno Kart",
+        "subtitulo": "Immune cells on the racetrack",
+        "chamada": "Dodge red blood cells, slip through lymphatic valves and use your cell’s skill to overtake. Race solo or with a friend.",
+        "resumo": "Take one of six immune cells across eight tracks, each with a mirror layout. Try a quick race, the four-stage Grand Prix or the 16-stage Cup. Choose from three difficulty levels. Share a split screen or invite a friend to an online room.",
+        "aprende": [
+          "Learn how neutrophils and macrophages engulf bacteria",
+          "Recognize how NK cells and CD8 T cells eliminate infected cells",
+          "Explore the route through blood, inflamed tissue, lymphatic vessels and a lymph node"
+        ],
+        "creditos": [
+          {
+            "papel": "Coordination",
+            "nome": "Helder Nakaya"
+          },
+          {
+            "papel": "Support",
+            "nome": "SBI · Einstein"
+          }
+        ]
+      }
     }
   ]
 };
