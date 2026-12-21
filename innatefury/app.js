@@ -4,12 +4,15 @@
 const tr=window.FuryI18n.t;
 const $=q=>document.querySelector(q), menu=$('#menu'),sound=$('#soundKey'),arena=$('#arena'),pad=$('#pad');
 const Rooms=window.MareRooms,Art=window.MareDraw,SE=window.SFX;
-const levels=[tr('Easy','Fácil'),'Normal',tr('Hard','Difícil')];
+const {KIDS}=MareGame;
+const levels=[tr('Easy','Fácil'),'Normal',tr('Hard','Difícil'),'Kids'];
+const defaultLevel=new URLSearchParams(location.search).get('difficulty')==='kids'?KIDS:0;
 let difficulty=0,round='',remoteReady='',localReady='',readyTimeout=0;
 let mode='',screen='',paired=false,code='',typed='',game=null,view=null,prev=null;
 let loaded=false,muted=false,paused=false,hidden=document.hidden,active=false;
 let scale=1,clock=0,step=0,sync=0,frames=0,input=0,keys=0,latest=0,lastInput=0,music=-2;
 let remoteMask=0,pendingEvents=[],best=0;
+const render=(state,dt)=>Art.draw(state,mode==='guest'?1:0,dt,difficulty===KIDS);
 const safe=s=>String(s).replace(/[<>&"']/g,a=>'&#'+a.charCodeAt(0)+';');
 const icon=(k,c='')=>'<svg class="'+c+'" aria-hidden="true"><use href="#'+k+'"/></svg>';
 const btn=(act,label,style='',ico='')=>'<button data-go="'+act+'" class="cta '+style+'">'+(ico?icon(ico,'lead'):'')+'<span>'+label+'</span>'+icon('arrow','chev')+'</button>';
@@ -78,7 +81,7 @@ function size(reportReady=true){
  shell.classList.toggle('narrow',extra<24);
  if(scene.width!==w){
    scene.width=w;scene.style.width=w+'px';scene.style.left=-extra+'px';
-   if(loaded&&active&&view)Art.draw(view,mode==='guest'?1:0,0)
+   if(loaded&&active&&view)render(view,0)
  }
  const full=$('#fullKey');
  full.setAttribute('aria-label',fsEl()?tr('Exit full screen','Sair da tela cheia'):canFull?tr('Full screen','Tela cheia'):tr('Fit to screen','Reajustar tela'));
@@ -138,23 +141,28 @@ function home(){
  setScreen('home','<img class="homeLogo" src="logo.svg" alt="Innate Fury"><div class="homeActions">'+actions+'</div>');
 }
 
+function kidsHint(){
+ return '<span id="kidsHint" role="status"'+(difficulty===KIDS?'':' hidden')+'>'+
+   tr('Unlimited lives. Get back up where you fell.','Vidas infinitas. Você volta onde caiu.')+'</span>'
+}
 function chooser(){
- const buttons=levels.map((name,i)=>
+ const buttons=[KIDS,0,1,2].map(i=>
    '<button data-go="level'+i+'" aria-pressed="'+(i===difficulty)+'"><span>'+
-   '<i aria-hidden="true">'+'<b></b>'.repeat(i+1)+'</i>'+name+'</span></button>'
+   '<i aria-hidden="true">'+(i===KIDS?icon('infinity'):'<b></b>'.repeat(i+1))+'</i>'+levels[i]+'</span></button>'
  ).join('');
- return '<div class="levelChoice" role="group" aria-label="'+tr('Difficulty','Dificuldade')+'"><strong>'+tr('Difficulty','Dificuldade')+'</strong>'+buttons+'</div>'
+ return '<div class="levelChoice" role="group" aria-labelledby="difficultyLabel"><div class="levelHeader"><strong id="difficultyLabel">'+tr('Difficulty','Dificuldade')+'</strong>'+kidsHint()+'</div>'+buttons+'</div>'
 }
 function choose(i){
  difficulty=i;
- menu.querySelectorAll('.levelChoice button').forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
+ menu.querySelectorAll('.levelChoice button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.go==='level'+i)));
+ $('#kidsHint').hidden=i!==KIDS;
  const chosen=$('#chosenLevel');
  if(chosen)chosen.textContent=levels[i];
  if(paired)Rooms.remember(i);
  if(mode==='host'&&screen==='lobby')transmit('D'+i);
 }
 function solo(){
- leave();
+ leave();difficulty=defaultLevel;
  let cards='<div class="fighters"><button data-go="lia"><canvas class="pix" width="74" height="73"></canvas>NEO<small>'+tr('Neutrophil · NETs','Neutrófilo · NETs')+'</small></button><button data-go="caio"><canvas class="pix" width="74" height="73"></canvas>MAC<small>'+tr('Macrophage · CXCL8','Macrófago · CXCL8')+'</small></button></div>';
  setScreen('solo',panel(tr('SOLO  •  6 STAGES  •  30 WAVES','SOLO  •  6 FASES  •  30 ONDAS'),tr('Choose your cell','Escolha sua célula'),chooser()+cards,'selectFighter'));
  const ports=menu.querySelectorAll('canvas');
@@ -169,6 +177,7 @@ function help(){
  '<div class="keys">'+keys.map(a=>'<div style="color:'+a[2]+'">'+icon(a[0])+a[1]+'</div>').join('')+'</div>'+
  '<p>'+tr('Hold <strong>Pseudopod</strong> for a combo. Jump and attack in midair. Tap Jump just before landing to leap again. Use the lightning bolt at 100% charge.','Segure <strong>Pseudópode</strong> para combinar golpes. Pule e ataque no ar. Para saltar de novo, toque em pulo pouco antes de cair. Use o raio com 100% de energia.')+'</p>'+
  '<p>'+tr('Tap <strong>Grab</strong>, aim and tap <strong>Throw</strong>. You can hit your teammate too! Pick up health kits and stay near a fallen teammate to revive them.','Toque em <strong>Pegar</strong>, mire e toque em <strong>Lançar</strong>. O arremesso também acerta o parceiro! Pegue kits de cura e fique perto do parceiro caído para reanimá-lo.')+'</p>'+
+ '<p>'+tr('In <strong>Kids</strong>, you always get back up where you fell, with full health and 3 seconds of protection.','No modo <strong>Kids</strong>, você sempre volta onde caiu, com vida cheia e 3 segundos de proteção.')+'</p>'+
  '<p class="tip">'+tr('Arrows or WASD to move · J attack, grab and throw · K sweep<br>Space jump · L special · Esc pause','Setas ou WASD para andar · J golpe, pegar e lançar · K varredura<br>Espaço pula · L especial · Esc pausa')+'</p>'+
  '<div class="pairRow helpLinks">'+btn('guide',tr('Immune guide','Guia imune'),'sea')+btn('signals',tr('Cytokines','Citocinas'))+btn('back',tr('Got it','Entendi'),'sun')+'</div>','help'))
 }
@@ -284,13 +293,13 @@ function waitForHost(){
  }
 }
 function connect(role,n='',saved=null){
- leave();mode=role;code=n;difficulty=saved?.level||0;
+ leave();mode=role;code=n;difficulty=saved?.level??(role==='host'?defaultLevel:0);
  if(role==='host'){
    if(saved)openRoom(true);
    else waiting('host',tr('Creating room','Criando sala'),tr('Connecting both browsers…','Conectando os dois navegadores…'));
  }else if(saved)waitForHost();
  else waiting('join',tr('Joining room','Entrando na sala'),tr('Code','Código')+' &nbsp; <strong>'+code+'</strong>');
- Rooms.connect(role,n,roomEvent,saved);
+ Rooms.connect(role,n,roomEvent,saved,difficulty);
 }
 function lobby(){
  clearMatch();paired=true;
@@ -298,7 +307,7 @@ function lobby(){
    '<div class="team"><div>1P &nbsp; NEO</div><span>+</span><div>2P &nbsp; MAC</div></div>'+
    '<p>'+tr('You play as ','Você joga com ')+'<strong>'+(mode==='host'?'NEO':'MAC')+'</strong>.</p>'+
    (mode==='host'?chooser()+'<p id="pairStatus" class="pairStatus" role="status"></p>'+btn('begin',tr('Start game','Iniciar partida'),'sun'):
-   '<p class="guestLevel">'+tr('Difficulty','Dificuldade')+' <strong id="chosenLevel" aria-live="polite">'+levels[difficulty]+'</strong></p>'+
+   '<p class="guestLevel">'+tr('Difficulty','Dificuldade')+' <strong id="chosenLevel" aria-live="polite">'+levels[difficulty]+'</strong>'+kidsHint()+'</p>'+
    '<p>'+tr('Wait for Player 1 to start the game.','Aguarde o primeiro jogador iniciar a partida.')+'</p>'),'lobby'));
  portraitRoom(tr('Team ready','Dupla pronta'));
  if(mode==='host')transmit('D'+difficulty);
@@ -327,7 +336,7 @@ function backAction(){
 }
 function command(go){
  SE.unlock();if(go!=='audio')SE.play('tap');
- if(/^level[012]$/.test(go)&&(screen==='solo'||(screen==='lobby'&&mode==='host'))){choose(+go[5]);return}
+ if(/^level[0123]$/.test(go)&&(screen==='solo'||(screen==='lobby'&&mode==='host'))){choose(+go[5]);return}
  if(go.startsWith('digit')){editDigit(go.slice(-1));return}
  if(['duo','solo','host','lia','caio','list','join','begin','retry','again','resume'].includes(go))enterFull();
  switch(go){
@@ -423,6 +432,13 @@ function startDuo(){
  const id=crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8,'0');
  prepare(id,difficulty);
  transmit('N'+id+':'+difficulty);
+ // Older guests ignore the Kids start message and stay in the lobby.
+ if(difficulty===KIDS)readyTimeout=setTimeout(()=>{
+   if(screen==='prepare'&&round===id&&!remoteReady){
+     $('#pairStatus').textContent=tr('Reload the game on the second phone to play Kids.','Atualize o jogo no segundo celular para jogar no modo Kids.');
+     transmit('B')
+   }
+ },9000);
 }
 function resetSession(){
  const id=round;
@@ -435,7 +451,7 @@ function begin(choice,stage,base,baseTotal=0){
  resetSession();
  game=mode==='host'?new MareGame.Game(true,0,0,0,difficulty):new MareGame.Game(false,choice,stage,base,difficulty);
  game.total=game.baseTotal=mode==='host'?0:baseTotal;
- publish(true);Art.draw(view,0,0)
+ publish(true);render(view,0)
 }
 function pauseMenu(){
  const restart=mode==='guest'?'':btn('restart',tr('Start over','Reiniciar do zero'));
@@ -504,8 +520,8 @@ function receive(s){
    remoteReady=s.slice(10);syncReady();return
  }
  if(mode==='guest'){
-   if(/^D[012]$/.test(s)&&screen==='lobby'){choose(+s[1]);return}
-   const next=s.match(/^N([a-f0-9]{8}):([012])$/);
+   if(/^D[0123]$/.test(s)&&screen==='lobby'){choose(+s[1]);return}
+   const next=s.match(/^N([a-f0-9]{8}):([0123])$/);
    if(next&&next[1]!==round&&(screen==='lobby'||active)){prepare(next[1],+next[2]);return}
    if(screen==='prepare'&&s==='G'+round){
      resetSession();latest=performance.now();
@@ -534,8 +550,8 @@ function receive(s){
  prev=view&&view[1]===state[1]?smooth(now):null;
  view=state;latest=now;
  track(view[1]+1);Art.effect(ev);
- if(!prev)Art.draw(view,1,0);
- if(view[3]==='won'||view[3]==='lost'){Art.draw(view,1,0);finish()}
+ if(!prev)render(view,0);
+ if(view[3]==='won'||view[3]==='lost'){render(view,0);finish()}
 }
 function smooth(now){
  if(!prev||!view)return view;
@@ -647,7 +663,7 @@ function run(now){
  sync+=dt;
  if(mode==='guest'){
    if(sync>=60){transmit('I'+input);sync=0}
-   if(view)Art.draw(smooth(now),1,dt*.06);
+   if(view)render(smooth(now),dt*.06);
    if(now-latest>4500)setPause(true);
  }else if(game){
    if(remoteMask&&now-lastInput>500){remoteMask=0;game.press(1,0)}
@@ -657,7 +673,7 @@ function run(now){
      game.press(0,input);if(game.two)game.press(1,remoteMask);
      game.step();step-=1000/60;moved=true;
    }
-   if(moved||!frames){publish(false);Art.draw(view,0,dt*.06)}
+   if(moved||!frames){publish(false);render(view,dt*.06)}
  }
  frames++;
 }

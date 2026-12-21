@@ -274,7 +274,7 @@ function warning(p,cam,t,dy=0){
  }
  c.restore()
 }
-function drawFighter(p,cam,t,held,stage,status){
+function drawFighter(p,cam,t,held,stage,status,kids){
  let [id,kind,X,Y,h,dir,frame,hp,max,charge,chain,flash,inv,tell,revive,down,slam]=p;
  let x=Math.round(X-cam),y=Math.round(Y),hero=kind==='p1'||kind==='p2';
  if(!assets[kind]||x< -45||x>525)return;
@@ -304,7 +304,7 @@ function drawFighter(p,cam,t,held,stage,status){
      text(id+'P',x,ty-3,9,co,'center','Barlow',2.1);
    }else{
      rect(u,x-18,y-30,36,5,dark);meter(x-17,y-29,34,3,revive/60,'#62ffd6');
-     text(tr('HELP!','AJUDE!'),x,y-33,10,'#fff','center','Barlow',2.5)
+     text(kids?tr('HEALING!','JÁ VOLTO!'):tr('HELP!','AJUDE!'),x,y-33,10,'#fff','center','Barlow',2.5)
    }
  }else if(hp>0){
    if(kind!=='boss'&&(hp<max||tell)){
@@ -409,7 +409,7 @@ function bossBar(p,stage){
  for(let n=1;n<8;n++)rect(u,205+113*n/8,229,.85,7,'#090a28a0');
  text(Math.ceil(hp*100)+'%',332,236,9.5,'#fff')
 }
-function draw(s,me,delta){
+function draw(s,me,delta,kids=false){
  if(!s)return;
  const [tick,stage,wave,phase,timer,cam,score,total,shake,heroes,enemies,items,objects,shots,status=[],drops=[],boosts=[]]=s;
  const n=stage+1,level=MareGame.levels[stage];
@@ -492,7 +492,7 @@ function draw(s,me,delta){
    if(p.length===9){
      const behind=heroes.some(q=>q[3]<=p[3]&&Math.abs(q[2]-p[2])<26&&Math.abs(q[3]-p[3])<33);
      drawProp(p,x,t,p===target,behind)
-   }else drawFighter(p,x,t,carrying(p),stage,status.find(v=>v[0]===p[0]))
+   }else drawFighter(p,x,t,carrying(p),stage,status.find(v=>v[0]===p[0]),kids)
  }
  for(let a of items)item(a,x,t);
  for(const drop of drops)cytokine(drop,x,t,heroes);
@@ -510,7 +510,10 @@ function draw(s,me,delta){
     poly(u,gold,369+j,88,436+j,88,436+j,81,457+j,100,436+j,119,436+j,112,363+j,112);
     text(tr('GO!','AVANCE'),403+j,105,15,dark);
  }
- if(phase==='fight'&&heroes.some(p=>p[7]===0))text(tr('Stay close to revive your teammate','Fique perto do parceiro para reanimá-lo'),240,253,8,'#fff','center','Ox',2.8);
+ if(phase==='fight'&&heroes.some(p=>p[7]===0)){
+   const hint=kids?tr('Unlimited lives  ·  Automatic revival','Vidas infinitas  ·  Retorno automático'):tr('Stay close to revive your teammate','Fique perto do parceiro para reanimá-lo');
+   text(hint,240,253,8,'#fff','center','Ox',2.8);
+ }
  else if(phase==='fight'&&stage===5&&boss&&boss[13]&&boss[16]===4)text(tr('Triple pulse! Jump as it hits.','Pulso triplo! Pule quando ele chegar.'),240,254,9,'#ffef9b','center','Ox',2.7);
  else if(phase==='fight'&&(shots.length||enemies.some(e=>e[13]&&e[16]>=3)))text(tr('Jump or change lanes!','Pule ou saia da faixa!'),240,254,9.5,'#ffef9b','center','Ox',2.7);
  else if(phase==='fight'&&enemies.some(e=>e[13]&&e[16]))text(tr('Jump or leave the red zone!','Pule ou saia da área vermelha!'),240,253,8,'#fff','center','Ox',2.6);

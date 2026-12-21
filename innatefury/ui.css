@@ -163,11 +163,16 @@ strong{color:var(--b);font-weight:800}
 
 /* The level is chosen on the same screen as the fighter or the start button. */
 .selectFighter,.lobby{width:294px}
-.levelChoice{display:flex;align-items:center;gap:5px;width:100%;margin:4px 0 10px}
+.levelChoice{display:flex;flex-wrap:wrap;align-items:center;gap:5px;width:100%;margin:1px 0 9px}
+.levelHeader{display:flex;width:100%;height:12px;align-items:center;justify-content:space-between}
+#kidsHint{color:#d8beff;font:700 9px/1.2 Ox,sans-serif;text-transform:none;letter-spacing:0}
+.guestLevel #kidsHint{display:block;margin-top:5px}
 .levelChoice strong{font:800 11px/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.5px;color:#f6f8ff;margin-right:3px}
 .levelChoice button{--ink:#62fbe0;flex:1;height:30px;color:#eef5ff;background:#181c40;border:1px solid #848bb6;box-shadow:0 2px #070921;transform:skewX(-7deg);font-size:12px}
-.levelChoice button:nth-of-type(2){--ink:#ffd15d}
-.levelChoice button:nth-of-type(3){--ink:#ff817a}
+.levelChoice button[data-go=level3]{--ink:#c9a4ff}
+.levelChoice button[data-go=level1]{--ink:#ffd15d}
+.levelChoice button[data-go=level2]{--ink:#ff817a}
+.levelChoice i svg{width:16px;transform:skewX(16deg)}
 .levelChoice span,.levelChoice i{display:flex;align-items:center;gap:5px;transform:skewX(7deg)}
 .levelChoice i{gap:1px;color:var(--ink);transform:skewX(-16deg)}
 .levelChoice b{height:10px;width:3px;background:currentColor}
@@ -261,7 +266,8 @@ strong{color:var(--b);font-weight:800}
 .signalRow b{font:800 11px/1.1 Barlow,sans-serif;color:var(--signal)}
 .signalPanel .signalRow p{margin:1px 0 0;font-size:8.2px}
 .helpLinks{max-width:288px}
-.helpLinks .cta{font-size:11px}
+.helpLinks .cta{font-size:10.5px;padding-right:10px}
+.helpLinks .chev{right:5px}
 
 /* The title controls live outside the arena, even in wide phone layouts. */
 .homeLogo{width:195px;top:4px;left:calc(11px - min(24px,var(--wing)*.35))}

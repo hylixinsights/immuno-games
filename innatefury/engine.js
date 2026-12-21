@@ -69,11 +69,13 @@ function reach(x,y,px,py){
  const dx=Math.abs(Math.round(x)-px),dy=Math.abs(Math.round(y)-py);
  return dx<=32&&dy<=17?dx+dy*1.5:Infinity;
 }
-// Keep the telegraphed wind-up readable across difficulties.
+// Keep the original difficulty IDs for room messages and saved records.
+const KIDS=3;
 const tuning=[
- {pace:1.11,damage:1.11,rest:.82,hp:1.06,extraAttackers:0,heal:32},
- {pace:1.23,damage:1.24,rest:.66,hp:1.13,extraAttackers:1,heal:28},
- {pace:1.36,damage:1.42,rest:.46,hp:1.21,extraAttackers:1,heal:24}
+ {pace:1.11,damage:1.11,rest:.82,hp:1.06,extraAttackers:0,heal:32,shotSpeed:1},
+ {pace:1.23,damage:1.24,rest:.66,hp:1.13,extraAttackers:1,heal:28,shotSpeed:1.04},
+ {pace:1.36,damage:1.42,rest:.46,hp:1.21,extraAttackers:1,heal:24,shotSpeed:1.08},
+ {pace:.82,damage:.5,rest:1.35,hp:.72,extraAttackers:-1,heal:48,shotSpeed:.75}
 ];
 const stats={p1:[120,1.99],p2:[134,1.84],e1:[40,.83],e2:[44,1.19],e3:[96,.78],blade:[36,.97],pulse:[40,.87],boss:[340,1.12]};
 const moves={ // preparation, total, reach, damage, recoil, frames
@@ -94,7 +96,8 @@ function unit(kind,x,y,id,slot){
 }
 class Game{
  constructor(two=false,choice=0,stage=0,base=0,difficulty=0){
-   this.difficulty=difficulty===1||difficulty===2?difficulty:0;
+   this.difficulty=Number.isInteger(difficulty)&&tuning[difficulty]?difficulty:0;
+   this.kids=this.difficulty===KIDS;
    this.rules=tuning[this.difficulty];
    this.attackLimit=(two?3:2)+this.rules.extraAttackers;
    this.two=two;this.choice=choice;this.score=this.base=base;this.total=0;this.baseTotal=0;this.id=0;this.events=[];this.shake=0;
@@ -184,7 +187,7 @@ class Game{
    const contact=!hero&&!special&&!projectile;
    if(contact&&b.mark){dmg+=Math.ceil(dmg*.65);b.mark=0;this.fx('opsonin',b.x,b.y-55,0)}
    if(!hero&&a.buffs[0])dmg=Math.round(dmg*1.4);
-   if(hero&&!friendly)dmg=Math.round(dmg*this.rules.damage*(a.fury?1.15:1));
+   if(hero&&(!friendly||this.kids))dmg=Math.round(dmg*this.rules.damage*(a.fury?1.15:1));
    if(hero&&b.buffs[1])dmg=Math.max(1,Math.round(dmg*.60));
    b.hp=Math.max(0,b.hp-dmg);b.flash=6;
    if(b.kind==='boss'&&!b.fury&&b.hp>0&&b.hp<=b.max*.5){
@@ -215,7 +218,7 @@ class Game{
    this.fx(hero?'hurt':special?'smash':m[4]>=15?'kick':'jab',b.x,b.y-31-b.h,sign);
    this.shake=Math.max(this.shake,special?6:hero?3:m[4]>=15?3:1);this.freeze=Math.max(this.freeze,special?4:2);
    if(!b.hp){
-     b.down=1;b.stun=0;b.move='';b.tell=0;b.frame=15;b.v=2.4;b.recoil=sign*2.8;
+     b.down=1;b.stun=0;b.move='';b.tell=0;b.frame=15;b.v=2.4;b.recoil=hero&&this.kids?0:sign*2.8;
      if(!hero){
        this.score+=b.kind==='boss'?1500:b.kind==='e3'?350:200;
        this.count++;this.total++;
@@ -245,7 +248,7 @@ class Game{
  }
  stepShots(){
    this.shots=this.shots.filter(s=>{
-     s.x+=s.dir*s.move.speed*(1+.04*this.difficulty+.018*this.stage);s.age++;
+     s.x+=s.dir*s.move.speed*(this.rules.shotSpeed+.018*this.stage);s.age++;
      const target=this.heroes.find(p=>p.hp&&!p.inv&&p.h<22&&near(p.x,s.x,14)&&near(p.y,s.y,11));
      if(target){
        this.hit(s.source,target,[0,0,0,s.move.damage,12],s);
@@ -363,7 +366,7 @@ class Game{
      if((p.buffer&jump)&&!p.h&&!p.v){p.v=4.6;p.buffer&=~jump;this.fx('jump',p.x,p.y,0)}
      if((action&power)&&p.meter>=100&&!p.h&&!p.v){
         if(p.carry)this.drop(p);
-        this.act(p,'special');p.meter=0;p.inv=42;p.combo=0;p.buffer=0;
+        this.act(p,'special');p.meter=0;p.inv=this.kids?Math.max(42,p.inv):42;p.combo=0;p.buffer=0;
      }else if((p.buffer&punch)&&p.carry){
        this.toss(p);
      }else if((action&kick)||(!p.carry&&(action&punch))){
@@ -443,6 +446,17 @@ class Game{
    if(Math.abs(mx)+Math.abs(my)>.35){e.walk+=e.speed;e.frame=2+Math.floor(e.walk/6)%4}
    else e.frame=(this.tick>>4)&1;
  }
+ recover(p){
+   const q=this.heroes[1-p.slot];
+   if(this.kids)p.revive++;
+   else if(q&&q.hp&&(this.phase==='go'||(near(q.x,p.x,36)&&near(q.y,p.y,20))))p.revive+=this.phase==='go'?4:1;
+   else p.revive=Math.max(0,p.revive-2);
+   if(p.revive<60)return;
+   p.hp=this.kids?p.max:Math.ceil(p.max*.48);
+   p.inv=this.kids?180:110;
+   p.down=p.revive=0;p.frame=17;
+   this.fx('revive',p.x,p.y-22,0)
+ }
  step(){
    if(this.phase==='lost'||this.phase==='won')return;
    if(this.freeze){this.freeze--;return}
@@ -451,6 +465,12 @@ class Game{
    if(this.phase==='clear'){if(--this.timer<=0){if(this.stage===levels.length-1)this.phase='won';else this.begin(this.stage+1)}return}
    if(this.phase==='fall'){for(let p of this.heroes)this.physics(p);if(--this.timer<=0)this.phase='lost';return}
    for(let p of this.heroes)this.player(p);
+   // If nobody is standing, let only the recovery animation advance.
+   // Keep the same wave, enemies, projectiles and pickups in place.
+   if(this.kids&&this.heroes.every(p=>!p.hp)){
+     for(const p of this.heroes)this.recover(p);
+     return
+   }
    for(let e of this.enemies){
      this.enemy(e);
      if(!e.entered&&e.x>=this.cam+16&&e.x<=this.cam+464)e.entered=true;
@@ -462,15 +482,13 @@ class Game{
    this.stepProps();
    this.stepShots();
    this.enemies=this.enemies.filter(e=>e.down<47);
-   if(this.heroes.every(p=>!p.hp)){this.shots=[];this.phase='fall';this.timer=56;return}
+   if(this.heroes.every(p=>!p.hp)){
+     if(!this.kids){this.shots=[];this.phase='fall';this.timer=56}
+     return
+   }
    for(let p of this.heroes){
      p.x=clamp(p.x,this.cam+24,this.cam+456);
-     if(!p.hp){
-       const q=this.heroes[1-p.slot];
-       if(q&&q.hp&&(this.phase==='go'||(near(q.x,p.x,36)&&near(q.y,p.y,20))))p.revive+=this.phase==='go'?4:1;
-       else p.revive=Math.max(0,p.revive-2);
-       if(p.revive>=60){p.hp=Math.ceil(p.max*.48);p.inv=110;p.down=p.revive=0;p.frame=17;this.fx('revive',p.x,p.y-22,0)}
-     }
+     if(!p.hp)this.recover(p);
    }
    for(let item of this.items){
      item.t--;
@@ -487,7 +505,7 @@ class Game{
      const e=this.foe(kind,side===1);e.y=side>0?177:209;
      this.enemies.push(e);
    }
-   if(this.phase==='fight'&&!this.enemies.length){
+   if(this.phase==='fight'&&!this.enemies.length&&(!this.kids||this.heroes.every(p=>p.hp))){
      this.shots=[];
      if(this.wave===waves-1){this.phase='clear';this.timer=123;this.score+=1000;this.fx('win',this.cam+240,108,0)}
      else{this.phase='go';this.wave++;this.timer=0}
@@ -523,5 +541,5 @@ class Game{
        this.heroes.map(p=>p.buffs.slice())];
  }
 }
-g.MareGame={Game,levels,reach,champions,waves,invaders,signals,duration,dangerZone};
+g.MareGame={Game,KIDS,levels,reach,champions,waves,invaders,signals,duration,dangerZone};
 })(typeof window==='object'?window:globalThis);

@@ -21,7 +21,7 @@ function pending(){
  try{
    const r=JSON.parse(sessionStorage.getItem(storageKey));
    if(r&&['host','guest'].includes(r.role)&&/^\d{6}$/.test(r.code)&&/^[a-f0-9]{32}$/.test(r.key)&&
-      [0,1,2].includes(r.level)&&r.until>Date.now()&&r.until<=Date.now()+ROOM_MS)return r;
+      [0,1,2,MareGame.KIDS].includes(r.level)&&r.until>Date.now()&&r.until<=Date.now()+ROOM_MS)return r;
  }catch(_){}
  forget();return null
 }
@@ -56,12 +56,12 @@ function send(msg){
     !msg.startsWith('S[[0,',10)&&!msg.includes('"lost"')&&!msg.includes('"won"'))return;
  try{c.send(msg)}catch(_){s.dropped()}
 }
-function connect(role,number,handler,saved=null){
+function connect(role,number,handler,saved=null,level=0){
  leave();
  const host=role==='host';
  const s=current={role,code:host?(saved?.code||digits()):String(number),key:saved?.key||token(),
    published:!!saved||!host,until:saved?.until||Date.now()+(host?ROOM_MS:JOIN_MS),
-   level:saved?.level||0,peer:null,channel:null,online:false,started:false,retry:0,watch:0,attempts:0};
+   level:saved?.level??level,peer:null,channel:null,online:false,started:false,retry:0,watch:0,attempts:0};
  function fail(msg){
    if(current!==s)return;
    leave();handler('error',msg);
@@ -223,7 +223,7 @@ for(const event of ['pageshow','online','focus'])window.addEventListener(event,w
 for(const event of ['visibilitychange','resume'])document.addEventListener(event,wake);
 function invite(code){
  const url=new URL('./',location.href);
- url.searchParams.set('v','fury4');url.hash='sala='+code;return url.href
+ url.searchParams.set('v','fury5');url.hash='sala='+code;return url.href
 }
 function drawQR(el,code){
  if(!el||typeof qrcode!=='function')return;
