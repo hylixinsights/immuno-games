@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07111A">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>TetrisMHC · Apresente o antígeno</title>
+<title data-en="TetrisMHC · Present the antigen">TetrisMHC · Apresente o antígeno</title>
 <style>
   /* ============ tokens · fluorescência/confocal ============ */
   :root{
@@ -103,14 +103,14 @@
   .modebtn{padding:8px 12px;border:1px solid var(--hair);border-radius:18px;background:var(--chip);color:var(--muted);font:600 11px/1 var(--sans);cursor:pointer}
   .modebtn.active{background:rgba(86,180,233,.15);border-color:rgba(86,180,233,.55);color:var(--accent-ink)}
 
-  .ovcard{max-height:100%;overflow:auto;scrollbar-width:none}
-  .ovcard::-webkit-scrollbar{display:none}
+  .ovcard{min-width:0;max-height:100%;overflow:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--hair2) transparent}
+  #ig-tools{max-width:100%;margin:0 auto 12px}
   .tabs{display:flex;justify-content:center;gap:5px;margin:0 auto 14px;padding:4px;background:rgba(150,196,216,.08);border-radius:22px;width:max-content;max-width:100%}
   .tabbtn{border:0;background:transparent;color:var(--muted);padding:8px 13px;border-radius:18px;font:650 10.5px/1 var(--sans);letter-spacing:.04em;cursor:pointer;touch-action:none}
   .tabbtn.active{background:#10222F;color:var(--ink);box-shadow:0 1px 6px rgba(0,0,0,.45),0 0 0 1px var(--hair2)}
   .startpane[hidden]{display:none}
   .biohero{height:112px;display:grid;place-items:center;margin:2px 0 10px;position:relative}
-  .biohero img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  .biohero img{position:absolute;inset:0;width:min(70%,180px);height:100%;margin:auto;object-fit:contain;
     transform:scale(1.42);pointer-events:none}
   .biohero svg{width:235px;max-width:82%;height:102px;overflow:visible}
   .biohero svg,.overhero svg{background:linear-gradient(180deg,#F3F9FB,#DEEDF2);
@@ -141,7 +141,7 @@
   .creditaff.center{text-align:center;margin-top:7px}
   .logoplate{background:linear-gradient(180deg,#FBFDFE,#E9F1F5);border:1px solid rgba(150,196,216,.35);
     border-radius:12px;display:grid;place-items:center;padding:10px 14px;margin:8px auto 0;width:max-content;max-width:100%}
-  .logoplate img{display:block}
+  .logoplate img{display:block;max-width:100%;object-fit:contain}
   .logoplate.sbi img{height:88px;width:auto}
   .logoplate.einstein img{height:66px;width:auto}
   .logoplate.ctv img{width:220px;max-width:100%;height:auto}
@@ -153,7 +153,7 @@
   .overfact{background:rgba(86,180,233,.09);border:1px solid rgba(86,180,233,.25);border-radius:13px;padding:10px 12px;margin-top:10px;font-size:10.5px;line-height:1.45;color:#B9D6E6;text-align:left}
 
   .overhero{height:118px;display:grid;place-items:center;margin:6px 0 8px;position:relative}
-  .overhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  .overhero img{position:absolute;inset:0;width:min(69%,180px);height:100%;margin:auto;object-fit:contain;
     transform:scale(1.44);pointer-events:none}
   .overhero svg{width:240px;max-width:92%;height:106px;overflow:visible}
   .conceptlist{display:grid;gap:7px;margin-top:10px;text-align:left}
@@ -177,7 +177,11 @@
     background:linear-gradient(180deg,#F3F9FB,#DEEDF2);border-radius:10px}
   .step span{font-size:8px;color:var(--muted);letter-spacing:.03em;line-height:1.25;margin-top:3px;text-align:center}
   .arr{color:#8AA9B8;font-size:13px;flex:0 0 auto;padding:0 1px;transform:translateY(-7px)}
-  @media (max-width:430px){
+  @media (min-width:456px){
+    .step{width:50px}
+    .stepicon{transform:scale(.88)}
+  }
+  @media (max-width:455px){
     .diagram{flex-wrap:wrap;row-gap:8px}
   }
   .helptext{font-size:12px;line-height:1.6;color:var(--soft);margin-top:10px;text-align:left}
@@ -209,6 +213,21 @@
     .floatctl:active,.bigbtn:active{transform:none}
   }
 
+  @media (max-height:670px){
+    #ovStart .tabs{margin-bottom:7px}
+    #ovStart .ovsub{font-size:12.5px;line-height:1.4}
+    #ovStart .modes{margin-top:8px}
+    #btnStart{margin-top:10px}
+  }
+  @media (max-height:460px) and (orientation:landscape){
+    #app{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:42px auto minmax(0,1fr)}
+    #app .stats{align-items:center;gap:10px;padding:0}
+    #app .stat label{font-size:7px}
+    #app .stat b{font-size:12px}
+    #app #caption{grid-column:1/-1;height:31px}
+    #app .scenewrap{grid-column:1/-1}
+    #app .overlay{padding:10px 18px}
+  }
   @media (max-height:600px){
     .topbar{padding-top:6px}
     .stats{gap:18px;padding-bottom:2px}
@@ -221,6 +240,8 @@
     .floatctl.down{width:50px;height:50px;border-radius:25px}.floatctl.down svg{width:24px;height:24px}
   }
 </style>
+<link rel="stylesheet" href="../shared/game-nav.css?v=1">
+<script defer src="../shared/game-nav.js?v=1" data-game="tetrismhc"></script>
 </head>
 <body>
 <div id="app">
@@ -228,38 +249,39 @@
   <div class="topbar">
     <h1>TETRISMHC</h1>
     <div class="topbtns">
-      <button class="iconbtn" id="btnSound" aria-label="Som"></button>
-      <button class="iconbtn" id="btnPause" aria-label="Pausar">
+      <button class="iconbtn" id="btnSound" aria-label="Som" data-label-en="Sound"></button>
+      <button class="iconbtn" id="btnPause" aria-label="Pausar" data-label-en="Pause">
         <svg viewBox="0 0 24 24"><rect x="7" y="5" width="3.4" height="14" rx="1.2"/><rect x="13.6" y="5" width="3.4" height="14" rx="1.2"/></svg>
       </button>
-      <button class="iconbtn" id="btnHelp" aria-label="Ajuda">?</button>
+      <button class="iconbtn" id="btnHelp" aria-label="Ajuda" data-label-en="Help">?</button>
     </div>
   </div>
 
   <div class="stats">
-    <div class="stat"><label>Pontos</label><b id="hudScore">0</b></div>
-    <div class="stat" id="stPep"><label>Peptídeos<br>em MHC II</label><b id="hudPep">0</b></div>
-    <div class="stat"><label>Nível</label><b id="hudLevel">1</b></div>
+    <div class="stat"><label data-en="Score">Pontos</label><b id="hudScore">0</b></div>
+    <div class="stat" id="stPep"><label><span data-en="Peptides">Peptídeos</span><br><span data-en="on MHC II">em MHC II</span></label><b id="hudPep">0</b></div>
+    <div class="stat"><label data-en="Level">Nível</label><b id="hudLevel">1</b></div>
   </div>
 
   <div id="caption"></div>
 
   <div class="scenewrap">
-    <canvas id="scene"></canvas>
+    <canvas id="scene" aria-label="Tabuleiro da célula dendrítica" data-label-en="Dendritic cell game board"></canvas>
 
     <!-- tela inicial -->
     <div class="overlay" id="ovStart">
       <div class="ovcard" style="max-width:410px">
-        <div class="tabs" role="tablist" aria-label="Menu inicial">
-          <button class="tabbtn active" data-start-tab="play">Jogar</button>
+        <div id="ig-tools"></div>
+        <div class="tabs" role="tablist" aria-label="Menu inicial" data-label-en="Main menu">
+          <button class="tabbtn active" data-start-tab="play" data-en="Play">Jogar</button>
           <button class="tabbtn" data-start-tab="tutorial">Tutorial</button>
-          <button class="tabbtn" data-start-tab="supports">Apoios</button>
+          <button class="tabbtn" data-start-tab="supports" data-en="Credits">Apoios</button>
         </div>
 
         <div class="startpane" data-start-pane="play">
-          <div class="eyebrow">Célula dendrítica · MHC II</div>
+          <div class="eyebrow" data-en="Dendritic cell · MHC II">Célula dendrítica · MHC II</div>
           <div class="ovtitle" style="margin-bottom:2px">TetrisMHC</div>
-          <div class="ovsubtitle">Apresente o antígeno</div>
+          <div class="ovsubtitle" data-en="Present the antigen">Apresente o antígeno</div>
           <div class="biohero" aria-hidden="true">
             <img src="./hero_start.png" alt="" onerror="this.hidden=true;var s=this.parentNode.querySelector('svg');if(s)s.hidden=false">
             <svg viewBox="0 0 240 112" hidden>
@@ -284,52 +306,52 @@
               <path d="M141 53l8 5l-8 5" fill="none" stroke="#9db0ba" stroke-width="2"/>
             </svg>
           </div>
-          <div class="ovsub">Organize proteínas capturadas pela célula dendrítica. Ao completar uma faixa, acompanhe o peptídeo até o MHC&nbsp;II e veja se uma célula T CD4 reconhece o antígeno.</div>
-          <div class="modes" aria-label="Dificuldade">
-            <button class="modebtn" data-mode="aprender">Aprender</button>
+          <div class="ovsub" data-en="Arrange the proteins captured by a dendritic cell. Complete a row, follow the peptide to MHC&nbsp;II and see if a CD4 T cell recognizes the antigen.">Organize proteínas capturadas pela célula dendrítica. Ao completar uma faixa, acompanhe o peptídeo até o MHC&nbsp;II e veja se uma célula T CD4 reconhece o antígeno.</div>
+          <div class="modes" aria-label="Dificuldade" data-label-en="Difficulty">
+            <button class="modebtn" data-mode="aprender" data-en="Practice">Aprender</button>
             <button class="modebtn active" data-mode="normal">Normal</button>
-            <button class="modebtn" data-mode="desafio">Desafio</button>
+            <button class="modebtn" data-mode="desafio" data-en="Challenge">Desafio</button>
           </div>
-          <button class="bigbtn" id="btnStart">JOGAR</button>
-          <div class="ovsmall">Quando um peptídeo entra no MHC&nbsp;II e é reconhecido por uma célula T CD4, a fase termina. A próxima começa vazia e mais rápida.</div>
+          <button class="bigbtn" id="btnStart" data-en="PLAY">JOGAR</button>
+          <div class="ovsmall" data-en="When a CD4 T cell recognizes a peptide on MHC&nbsp;II, you advance to the next level. The board clears and the pieces fall faster.">Quando um peptídeo entra no MHC&nbsp;II e é reconhecido por uma célula T CD4, a fase termina. A próxima começa vazia e mais rápida.</div>
           <div class="recordline" id="startRecord" hidden></div>
         </div>
 
         <div class="startpane" data-start-pane="tutorial" hidden>
           <div class="eyebrow">Tutorial</div>
-          <div class="ovtitle" style="font-size:17px">Da célula dendrítica ao linfócito T</div>
+          <div class="ovtitle" style="font-size:17px" data-en="From dendritic cell to T cell">Da célula dendrítica ao linfócito T</div>
           <div class="tutorialcards">
-            <div class="tcard"><b>1. Organize</b><span>Complete uma faixa para representar a digestão do antígeno em vesículas da célula dendrítica.</span></div>
-            <div class="tcard"><b>2. Processe</b><span>Alguns peptídeos conseguem ser carregados em MHC II, mas nem todos entram com sucesso.</span></div>
-            <div class="tcard"><b>3. Apresente</b><span>O complexo MHC II com peptídeo chega à membrana e fica visível para células T CD4.</span></div>
-            <div class="tcard"><b>4. Avance</b><span>Se a célula T CD4 reconhece o peptídeo, a fase é concluída. Se não reconhece, a partida continua.</span></div>
+            <div class="tcard"><b data-en="1. Arrange">1. Organize</b><span data-en="Complete a row to represent antigen digestion inside the vesicles of a dendritic cell.">Complete uma faixa para representar a digestão do antígeno em vesículas da célula dendrítica.</span></div>
+            <div class="tcard"><b data-en="2. Process">2. Processe</b><span data-en="Only some of the resulting peptides bind to MHC II.">Alguns peptídeos conseguem ser carregados em MHC II, mas nem todos entram com sucesso.</span></div>
+            <div class="tcard"><b data-en="3. Present">3. Apresente</b><span data-en="The peptide–MHC II complex reaches the cell surface, where CD4 T cells can inspect it.">O complexo MHC II com peptídeo chega à membrana e fica visível para células T CD4.</span></div>
+            <div class="tcard"><b data-en="4. Advance">4. Avance</b><span data-en="If the CD4 T cell recognizes the peptide, you clear the level. Otherwise, keep playing.">Se a célula T CD4 reconhece o peptídeo, a fase é concluída. Se não reconhece, a partida continua.</span></div>
           </div>
-          <div class="controlhint" aria-label="Controles">
-            <span class="keycap">◀</span><span class="keycap">▶</span><span class="keycap wide">↻ grande</span><span class="keycap">↓</span>
+          <div class="controlhint" aria-label="Controles" data-label-en="Controls">
+            <span class="keycap">◀</span><span class="keycap">▶</span><span class="keycap wide" data-en="↻ rotate">↻ girar</span><span class="keycap">↓</span>
           </div>
-          <div class="ovsmall">Na tela, mover fica nos botões de cima das colunas laterais. Girar fica embaixo à esquerda, e descer fica embaixo à direita. Arrastar para baixo faz a peça descer, e um gesto rápido para baixo faz a queda direta.</div>
-          <div class="overfact"><b>Células dendríticas</b><br>São células apresentadoras de antígeno especializadas na ativação de linfócitos T. Na via mais clássica, exibem peptídeos em MHC II para células T CD4. Elas também podem secretar citocinas, representadas no jogo como bônus que abrem espaço no tabuleiro.</div>
+          <div class="ovsmall" data-en="Use the upper side buttons to move. The lower left button rotates the piece and the lower right moves it down. Drag down to speed up or swipe down quickly to drop the piece.">Na tela, mover fica nos botões de cima das colunas laterais. Girar fica embaixo à esquerda, e descer fica embaixo à direita. Arrastar para baixo faz a peça descer, e um gesto rápido para baixo faz a queda direta.</div>
+          <div class="overfact"><b data-en="Dendritic cells">Células dendríticas</b><br><span data-en="These antigen-presenting cells specialize in activating T cells. In the classical MHC II pathway, they display peptides to CD4 T cells. They can also release cytokines, which appear in the game as bonuses that clear space on the board.">São células apresentadoras de antígeno especializadas na ativação de linfócitos T. Na via mais clássica, exibem peptídeos em MHC II para células T CD4. Elas também podem secretar citocinas, representadas no jogo como bônus que abrem espaço no tabuleiro.</span></div>
         </div>
 
         <div class="startpane" data-start-pane="supports" hidden>
-          <div class="eyebrow">Apoios</div>
-          <div class="ovtitle" style="font-size:17px">Realização e créditos</div>
+          <div class="eyebrow" data-en="Credits">Apoios</div>
+          <div class="ovtitle" style="font-size:17px" data-en="Production and credits">Realização e créditos</div>
           <div class="creditcard">
-            <div class="creditlabel">Uma criação de</div>
+            <div class="creditlabel" data-en="Created by">Uma criação de</div>
             <div class="creditname">Prof. Helder Nakaya</div>
-            <div class="creditaff">Hospital Israelita Albert Einstein · USP</div>
+            <div class="creditaff" data-en="Albert Einstein Hospital · USP">Hospital Israelita Albert Einstein · USP</div>
           </div>
           <div class="creditcard featured">
-            <div class="creditlabel accent">Realização</div>
-            <div class="logoplate sbi"><img src="./logo_sbi.png" alt="SBI — Sociedade Brasileira de Imunologia" onerror="this.parentNode.hidden=true"></div>
-            <div class="creditaff center">Sociedade Brasileira de Imunologia · SBI</div>
+            <div class="creditlabel accent" data-en="Produced by">Realização</div>
+            <div class="logoplate sbi"><img src="./logo_sbi.png" alt="SBI — Sociedade Brasileira de Imunologia" data-alt-en="SBI — Brazilian Society of Immunology" onerror="this.parentNode.hidden=true"></div>
+            <div class="creditaff center" data-en="Brazilian Society of Immunology · SBI">Sociedade Brasileira de Imunologia · SBI</div>
           </div>
           <div class="creditcard">
-            <div class="creditlabel">Apoio institucional</div>
-            <div class="logoplate einstein"><img src="./logo_einstein.png" alt="Instituto Israelita de Ensino e Pesquisa Albert Einstein" onerror="this.parentNode.hidden=true;this.parentNode.nextElementSibling.hidden=false"></div>
-            <div class="creditaff center" hidden>Instituto Israelita de Ensino e Pesquisa Albert Einstein</div>
-            <div class="logoplate ctv"><img src="./logo_ctvacinas.png" alt="CT Vacinas — Centro de Tecnologia de Vacinas" onerror="this.parentNode.hidden=true;this.parentNode.nextElementSibling.hidden=false"></div>
-            <div class="creditaff center" hidden>CT Vacinas · Centro de Tecnologia de Vacinas</div>
+            <div class="creditlabel" data-en="Institutional support">Apoio institucional</div>
+            <div class="logoplate einstein"><img src="./logo_einstein.png" alt="Instituto Israelita de Ensino e Pesquisa Albert Einstein" data-alt-en="Albert Einstein Institute for Education and Research" onerror="this.parentNode.hidden=true;this.parentNode.nextElementSibling.hidden=false"></div>
+            <div class="creditaff center" hidden data-en="Albert Einstein Institute for Education and Research">Instituto Israelita de Ensino e Pesquisa Albert Einstein</div>
+            <div class="logoplate ctv"><img src="./logo_ctvacinas.png" alt="CT Vacinas — Centro de Tecnologia de Vacinas" data-alt-en="CT Vacinas — Vaccine Technology Center" onerror="this.parentNode.hidden=true;this.parentNode.nextElementSibling.hidden=false"></div>
+            <div class="creditaff center" hidden data-en="CT Vacinas · Vaccine Technology Center">CT Vacinas · Centro de Tecnologia de Vacinas</div>
           </div>
         </div>
       </div>
@@ -338,26 +360,26 @@
     <!-- pausa -->
     <div class="overlay" id="ovPause" hidden>
       <div class="ovcard">
-        <div class="ovtitle">Pausado</div>
-        <button class="bigbtn" id="btnResume">Continuar</button>
-        <button class="ghostbtn" id="btnHelpPause">Como isso funciona?</button>
-        <div class="controlhint" style="margin-top:16px" aria-label="Controles">
-          <span class="keycap">◀</span><span class="keycap">▶</span><span class="keycap wide">↻ girar</span><span class="keycap">↓</span>
+        <div class="ovtitle" data-en="Paused">Pausado</div>
+        <button class="bigbtn" id="btnResume" data-en="Resume">Continuar</button>
+        <button class="ghostbtn" id="btnHelpPause" data-en="How does this work?">Como isso funciona?</button>
+        <div class="controlhint" style="margin-top:16px" aria-label="Controles" data-label-en="Controls">
+          <span class="keycap">◀</span><span class="keycap">▶</span><span class="keycap wide" data-en="↻ rotate">↻ girar</span><span class="keycap">↓</span>
         </div>
-        <div class="ovsmall">Arraste no campo para mover e descer · gesto rápido para baixo solta a peça · P pausa · M som</div>
+        <div class="ovsmall" data-en="Drag to move the piece sideways or down. Swipe down quickly to drop it. Press P to pause or M to toggle sound.">Arraste no campo para mover e descer · gesto rápido para baixo solta a peça · P pausa · M som</div>
       </div>
     </div>
 
     <!-- fim da partida -->
     <div class="overlay" id="ovOver" hidden>
       <div class="ovcard" style="max-width:392px">
-        <div class="eyebrow">Célula dendrítica · MHC II</div>
-        <div class="ovtitle">Apresentação interrompida</div>
-        <div class="ovsub">O acúmulo de antígenos chegou ao topo antes do próximo reconhecimento por célula T.</div>
+        <div class="eyebrow" data-en="Dendritic cell · MHC II">Célula dendrítica · MHC II</div>
+        <div class="ovtitle" data-en="Antigen presentation stopped">Apresentação interrompida</div>
+        <div class="ovsub" data-en="Antigens reached the top of the board before another T cell recognized a peptide.">O acúmulo de antígenos chegou ao topo antes do próximo reconhecimento por célula T.</div>
         <div class="scoregrid">
-          <div class="scorebox primary"><b id="ovPepCount">0</b><span>peptídeos</span></div>
-          <div class="scorebox"><b id="ovLevelCount">1</b><span>nível</span></div>
-          <div class="scorebox"><b id="ovScoreCount">0</b><span>pontos</span></div>
+          <div class="scorebox primary"><b id="ovPepCount">0</b><span data-en="peptides">peptídeos</span></div>
+          <div class="scorebox"><b id="ovLevelCount">1</b><span data-en="level">nível</span></div>
+          <div class="scorebox"><b id="ovScoreCount">0</b><span data-en="points">pontos</span></div>
         </div>
         <div class="overhero" aria-hidden="true">
           <img src="./hero_game_over.png" alt="" onerror="this.hidden=true;var s=this.parentNode.querySelector('svg');if(s)s.hidden=false">
@@ -388,15 +410,16 @@
             <path d="M198 27l-50 50" stroke="#d55e00" stroke-width="5" stroke-linecap="round"/>
           </svg>
         </div>
-        <div class="overfact">Se não há apresentação eficaz de antígeno em MHC II, a célula T CD4 não é ativada. Sem esse reconhecimento, a resposta adaptativa perde coordenação.</div>
+        <div class="overfact" data-en="Without effective antigen presentation on MHC II, the CD4 T cell stays inactive. The adaptive immune response loses a key source of coordination.">Se não há apresentação eficaz de antígeno em MHC II, a célula T CD4 não é ativada. Sem esse reconhecimento, a resposta adaptativa perde coordenação.</div>
         <div class="conceptlist">
-          <div class="conceptitem"><div class="conceptdot">1</div><div><b>Sem ativação de T CD4</b><span>Não há sinal forte pelo TCR, então a célula T não entra em expansão clonal.</span></div></div>
-          <div class="conceptitem"><div class="conceptdot">2</div><div><b>Menos citocinas</b><span>Sem reconhecimento, cai a produção de IL 2 e outros sinais que reforçam a resposta imune.</span></div></div>
-          <div class="conceptitem"><div class="conceptdot">3</div><div><b>Menos ajuda imune</b><span>Sem T helper ativa, há menos ajuda para linfócitos B, macrófagos e memória imunológica.</span></div></div>
+          <div class="conceptitem"><div class="conceptdot">1</div><div><b data-en="No CD4 T cell activation">Sem ativação de T CD4</b><span data-en="Without a strong signal through the T cell receptor (TCR), the T cell does not undergo clonal expansion.">Não há sinal forte pelo TCR, então a célula T não entra em expansão clonal.</span></div></div>
+          <div class="conceptitem"><div class="conceptdot">2</div><div><b data-en="Fewer cytokines">Menos citocinas</b><span data-en="Without recognition, the T cell produces less IL-2 and fewer of the signals that strengthen the immune response.">Sem reconhecimento, cai a produção de IL 2 e outros sinais que reforçam a resposta imune.</span></div></div>
+          <div class="conceptitem"><div class="conceptdot">3</div><div><b data-en="Less help from T cells">Menos ajuda imune</b><span data-en="Without active helper T cells, B cells and macrophages receive less support, and immune memory can suffer.">Sem T helper ativa, há menos ajuda para linfócitos B, macrófagos e memória imunológica.</span></div></div>
         </div>
-        <button class="bigbtn" id="btnAgain">Jogar novamente</button>
-        <button class="ghostbtn" id="btnShareOver">Compartilhar no Instagram</button>
-        <button class="ghostbtn" id="btnHelpOver">Rever tutorial</button>
+        <button class="bigbtn" id="btnAgain" data-en="Play again">Jogar novamente</button>
+        <button class="ghostbtn" id="btnShareOver" data-en="Share on Instagram">Compartilhar no Instagram</button>
+        <button class="ghostbtn" id="btnHelpOver" data-en="Review tutorial">Rever tutorial</button>
+        <button class="ghostbtn" id="btnMenu" data-en="Main menu">Menu inicial</button>
         <div class="recordline" id="overRecord"></div>
       </div>
     </div>
@@ -404,21 +427,21 @@
     <!-- compartilhar -->
     <div class="overlay" id="ovShare" hidden>
       <div class="ovcard" style="max-width:390px">
-        <div class="eyebrow">Compartilhar</div>
-        <div class="ovtitle" style="font-size:17px">Seu resultado para Instagram</div>
-        <div class="ovsub">Gere um card vertical com sua pontuação. Em celulares compatíveis, o botão de compartilhar pode abrir o Instagram diretamente.</div>
-        <canvas id="shareCanvas" class="sharecanvas" width="1080" height="1920" aria-label="Card de compartilhamento"></canvas>
-        <button class="bigbtn" id="btnShareNow">Compartilhar agora</button>
-        <button class="ghostbtn" id="btnDownloadShare">Baixar imagem</button>
-        <button class="ghostbtn" id="btnCloseShare">Voltar</button>
-        <div class="sharehint">Se o Instagram não abrir automaticamente, baixe a imagem e publique nos Stories ou no feed.</div>
+        <div class="eyebrow" data-en="Share">Compartilhar</div>
+        <div class="ovtitle" style="font-size:17px" data-en="Your score for Instagram">Seu resultado para Instagram</div>
+        <div class="ovsub" data-en="Share a portrait card with your score. On compatible phones, the share button can open Instagram directly.">Gere um card vertical com sua pontuação. Em celulares compatíveis, o botão de compartilhar pode abrir o Instagram diretamente.</div>
+        <canvas id="shareCanvas" class="sharecanvas" width="1080" height="1920" aria-label="Card de compartilhamento" data-label-en="Score card"></canvas>
+        <button class="bigbtn" id="btnShareNow" data-en="Share now">Compartilhar agora</button>
+        <button class="ghostbtn" id="btnDownloadShare" data-en="Download image">Baixar imagem</button>
+        <button class="ghostbtn" id="btnCloseShare" data-en="Back">Voltar</button>
+        <div class="sharehint" data-en="If Instagram does not open, download the image and post it to your Stories or feed.">Se o Instagram não abrir automaticamente, baixe a imagem e publique nos Stories ou no feed.</div>
       </div>
     </div>
 
     <!-- como isso funciona -->
     <div class="overlay" id="ovHelp" hidden>
       <div class="ovcard">
-        <div class="ovtitle" style="font-size:16px">Célula dendrítica e MHC II</div>
+        <div class="ovtitle" style="font-size:16px" data-en="Dendritic cells and MHC II">Célula dendrítica e MHC II</div>
 
         <div class="diagram">
           <div class="step">
@@ -426,7 +449,7 @@
               <rect x="8" y="16" width="8" height="8" rx="2"/><rect x="16" y="16" width="8" height="8" rx="2"/>
               <rect x="24" y="16" width="8" height="8" rx="2"/><rect x="16" y="8" width="8" height="8" rx="2"/>
             </g><g fill="#8f3f00" opacity=".45"><circle cx="12" cy="20" r="1"/><circle cx="20" cy="12" r="1"/><circle cx="28" cy="20" r="1"/><circle cx="20" cy="20" r="1"/></g></svg></div>
-            <span>Antígeno externo</span>
+            <span data-en="External antigen">Antígeno externo</span>
           </div>
           <div class="arr">→</div>
           <div class="step">
@@ -434,13 +457,13 @@
               <rect x="10" y="6" width="20" height="7" rx="3.5"/><rect x="10" y="13.5" width="20" height="7" rx="3.5"/>
               <rect x="10" y="21" width="20" height="7" rx="3.5"/><rect x="10" y="28.5" width="20" height="7" rx="3.5"/>
             </g></svg></div>
-            <span>Endossomo</span>
+            <span data-en="Endosome">Endossomo</span>
           </div>
           <div class="arr">→</div>
           <div class="step">
             <div class="stepicon"><img src="./peptide_tutorial.png" alt="" data-meta="tutPeptide" onerror="this.hidden=true;var s=this.parentNode.querySelector('svg');if(s)s.hidden=false"><svg hidden viewBox="0 0 40 40"><rect x="9" y="16.5" width="22" height="7" rx="3.5" fill="#D55E00" stroke="#8f3f00" stroke-width="1.4"/>
             <g fill="#8f3f00" opacity=".5"><circle cx="15" cy="20" r="1.1"/><circle cx="20" cy="20" r="1.1"/><circle cx="25" cy="20" r="1.1"/></g></svg></div>
-            <span>Peptídeo</span>
+            <span data-en="Peptide">Peptídeo</span>
           </div>
           <div class="arr">→</div>
           <div class="step">
@@ -456,7 +479,7 @@
           <div class="step">
             <div class="stepicon"><img src="./membrane_tutorial.png" alt="" data-meta="tutMembrane" onerror="this.hidden=true;var s=this.parentNode.querySelector('svg');if(s)s.hidden=false"><svg hidden viewBox="0 0 40 40"><g stroke="#5b6d7a" stroke-width="2"><line x1="4" y1="16" x2="36" y2="16"/><line x1="4" y1="24" x2="36" y2="24"/></g>
             <g fill="#5b6d7a" opacity=".55"><circle cx="8" cy="16" r="1.3"/><circle cx="14" cy="16" r="1.3"/><circle cx="20" cy="16" r="1.3"/><circle cx="26" cy="16" r="1.3"/><circle cx="32" cy="16" r="1.3"/><circle cx="8" cy="24" r="1.3"/><circle cx="14" cy="24" r="1.3"/><circle cx="20" cy="24" r="1.3"/><circle cx="26" cy="24" r="1.3"/><circle cx="32" cy="24" r="1.3"/></g></svg></div>
-            <span>Membrana celular</span>
+            <span data-en="Cell membrane">Membrana celular</span>
           </div>
           <div class="arr">→</div>
           <div class="step">
@@ -465,22 +488,22 @@
               <circle cx="18.5" cy="16.5" r="7.2" fill="#c9bfe4"/>
               <g stroke="#7a6aae" stroke-width="1.8" stroke-linecap="round"><line x1="15" y1="30" x2="15" y2="34"/><line x1="20" y1="30.8" x2="20" y2="35"/><line x1="25" y1="30" x2="25" y2="34"/></g>
             </svg></div>
-            <span>Célula T CD4</span>
+            <span data-en="CD4 T cell">Célula T CD4</span>
           </div>
         </div>
 
-        <div class="helptext">Nesta representação, o tabuleiro é um compartimento da célula dendrítica onde antígenos capturados são digeridos. Alguns peptídeos entram em moléculas de MHC&nbsp;II e o complexo segue para a membrana. Na superfície, linfócitos T CD4 podem ou não reconhecer o peptídeo apresentado.</div>
-        <div class="helpnote">Células dendríticas são apresentadoras de antígeno especializadas. Nesta versão do jogo, o foco principal é a apresentação em MHC II para células T CD4.</div>
-        <div class="helpnote">O jogo simplifica a digestão em endossomos, o carregamento do MHC II e o encontro com a célula T. Apenas uma fração dos peptídeos gerados chega a ser apresentada, e o reconhecimento também pode falhar.</div>
-        <div class="helpnote">Controles: botões laterais em duas colunas, com mover em cima e girar ou descer embaixo. Arraste para baixo para acelerar, e um gesto rápido para baixo faz a queda direta.</div>
-        <button class="bigbtn" id="btnCloseHelp" style="margin-top:14px">Fechar</button>
+        <div class="helptext" data-en="The board represents a compartment inside a dendritic cell where captured antigens are digested. Some of the resulting peptides bind to MHC&nbsp;II. The complex travels to the cell surface, where a CD4 T cell may recognize the peptide.">Nesta representação, o tabuleiro é um compartimento da célula dendrítica onde antígenos capturados são digeridos. Alguns peptídeos entram em moléculas de MHC&nbsp;II e o complexo segue para a membrana. Na superfície, linfócitos T CD4 podem ou não reconhecer o peptídeo apresentado.</div>
+        <div class="helpnote" data-en="Dendritic cells specialize in presenting antigens. This game focuses on how they present peptides to CD4 T cells via MHC II.">Células dendríticas são apresentadoras de antígeno especializadas. Nesta versão do jogo, o foco principal é a apresentação em MHC II para células T CD4.</div>
+        <div class="helpnote" data-en="The game simplifies digestion in endosomes, MHC II loading and the interaction with a T cell. Only a fraction of the peptides are presented. Even then, the T cell may fail to recognize them.">O jogo simplifica a digestão em endossomos, o carregamento do MHC II e o encontro com a célula T. Apenas uma fração dos peptídeos gerados chega a ser apresentada, e o reconhecimento também pode falhar.</div>
+        <div class="helpnote" data-en="Use the upper side buttons to move and the lower ones to rotate or move down. Drag down to speed up or swipe down quickly to drop the piece.">Controles: botões laterais em duas colunas, com mover em cima e girar ou descer embaixo. Arraste para baixo para acelerar, e um gesto rápido para baixo faz a queda direta.</div>
+        <button class="bigbtn" id="btnCloseHelp" style="margin-top:14px" data-en="Close">Fechar</button>
       </div>
     </div>
     <div class="control-layer" id="controlLayer">
-      <button class="floatctl side" id="btnLeft" aria-label="Esquerda"><svg viewBox="0 0 24 24"><path d="M15.5 4.5 7.5 12l8 7.5z"/></svg></button>
-      <button class="floatctl side" id="btnRight" aria-label="Direita"><svg viewBox="0 0 24 24"><path d="M8.5 4.5 16.5 12l-8 7.5z"/></svg></button>
-      <button class="floatctl rotate" id="btnCW" aria-label="Girar"><svg viewBox="0 0 24 24" fill="none"><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path fill="currentColor" d="M20.8 2.6v5.6h-5.6z"/></svg></button>
-      <button class="floatctl down" id="btnDrop" aria-label="Descer"><svg viewBox="0 0 24 24"><path d="M4.5 8.5 12 16.5l7.5-8z"/></svg></button>
+      <button class="floatctl side" id="btnLeft" aria-label="Esquerda" data-label-en="Left"><svg viewBox="0 0 24 24"><path d="M15.5 4.5 7.5 12l8 7.5z"/></svg></button>
+      <button class="floatctl side" id="btnRight" aria-label="Direita" data-label-en="Right"><svg viewBox="0 0 24 24"><path d="M8.5 4.5 16.5 12l-8 7.5z"/></svg></button>
+      <button class="floatctl rotate" id="btnCW" aria-label="Girar" data-label-en="Rotate"><svg viewBox="0 0 24 24" fill="none"><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path fill="currentColor" d="M20.8 2.6v5.6h-5.6z"/></svg></button>
+      <button class="floatctl down" id="btnDrop" aria-label="Descer" data-label-en="Move down"><svg viewBox="0 0 24 24"><path d="M4.5 8.5 12 16.5l7.5-8z"/></svg></button>
     </div>
   </div>
 
@@ -488,6 +511,17 @@
 
 <script>
 'use strict';
+
+// O idioma é definido antes de desenhar o tabuleiro e o cartão de resultado.
+const mhcEnglish = new URLSearchParams(location.search).get('lang') === 'en';
+const mhcText = (pt, en) => mhcEnglish ? en : pt;
+if (mhcEnglish) {
+  document.documentElement.lang = 'en';
+  document.querySelectorAll('[data-en]').forEach(el => el.textContent = el.dataset.en);
+  document.querySelectorAll('[data-label-en]').forEach(el => el.setAttribute('aria-label', el.dataset.labelEn));
+  document.querySelectorAll('[data-alt-en]').forEach(el => el.alt = el.dataset.altEn);
+}
+
 /* =====================================================================
    TETRISMHC · APRESENTE O ANTÍGENO (v10) — jogo educacional de blocos sobre
    processamento de antígeno e apresentação de peptídeos via MHC II.
@@ -564,7 +598,7 @@ let pGesture=null;
 
 // elementos biológicos animados
 let fragments=[];            // peptídeos se dispersando
-let pepFliers=[];            // peptídeo selecionado viajando ao MHC III
+let pepFliers=[];            // peptídeo selecionado viajando ao MHC II
 let cxFliers=[];             // complexo MHC II + peptídeo indo à membrana
 let complexes=[];            // complexos ancorados na membrana
 let cytokines=[];            // citocinas bônus fofinhas
@@ -576,6 +610,11 @@ let tcell=null;
 const seen={firstClear:false,loaded:false,presented:false,tcell:false};
 
 /* ------------------------- persistência ------------------------- */
+function recordText(){
+  const points = mhcText(bestScore===1?'ponto':'pontos', bestScore===1?'point':'points');
+  const peps = mhcText(bestPep===1?'peptídeo':'peptídeos', bestPep===1?'peptide':'peptides');
+  return mhcText('Recorde: ', 'Best: ')+bestScore+' '+points+' · '+bestPep+' '+peps;
+}
 function loadRecords(){
   try{
     bestScore=parseInt(localStorage.getItem('proteassoma-best-score'),10)||0;
@@ -610,7 +649,7 @@ function resize(){
   const sideReserve=Math.max(64,Math.min(86,L.W*0.17));
   const bottomReserve=10;
   const availW=L.W-18-sideReserve*2, availH=L.H-(L.memY+topGap)-bottomReserve;
-  L.cell=Math.max(11,Math.min(34,Math.floor(Math.min(availW/COLS,availH/ROWS))));
+  L.cell=Math.max(6,Math.min(34,Math.floor(Math.min(availW/COLS,availH/ROWS))));
   L.bx=Math.round((L.W-L.cell*COLS)/2);
   L.by=Math.round(L.memY+topGap+Math.max(0,(availH-L.cell*ROWS)/2));
   L.stationX=Math.round(L.W*0.82);
@@ -629,7 +668,7 @@ function positionControls(){
   const downBox=small?50:56;
   const leftX=Math.max(6,L.bx-sideBox-10);
   const rightX=Math.min(L.W-sideBox-6,L.bx+bw+10);
-  const topY=Math.max(L.memY+18,Math.min(L.by+bh-sideBox*2-18,L.by+bh*0.56));
+  const topY=Math.max(L.memY+18,Math.min(L.by+bh-sideBox*2-18,L.by+bh*0.56,L.H-2*sideBox-32));
   const bottomY=topY+sideBox+12;
   $('btnLeft').style.left=leftX+'px';
   $('btnLeft').style.top=topY+'px';
@@ -903,7 +942,7 @@ function buildBackground(){
 
   // rótulos de aquisição
   g.fillStyle='rgba(178,208,224,.42)';g.font='600 7px '+FONT_M;
-  g.fillText('ESPAÇO EXTRACELULAR',10,L.memY-8);
+  g.fillText(mhcText('ESPAÇO EXTRACELULAR','EXTRACELLULAR SPACE'),10,L.memY-8);
   
 
   // compartimento de processamento (tabuleiro)
@@ -943,7 +982,7 @@ function buildBackground(){
   g.beginPath();g.moveTo(14,L.H-19);g.lineTo(14,L.H-13);g.moveTo(48,L.H-19);g.lineTo(48,L.H-13);g.stroke();
   g.fillStyle='rgba(178,208,224,.5)';g.font='600 7px '+FONT_M;
   g.fillText('10 µm',54,L.H-13.5);
-  g.fillText('CÉLULA DENDRÍTICA · ENDOSSOMO',14,L.H-26);
+  g.fillText(mhcText('CÉLULA DENDRÍTICA · ENDOSSOMO','DENDRITIC CELL · ENDOSOME'),14,L.H-26);
 }
 
 /* sprites das peças: cada resíduo é um fluoróforo esférico com halo de emissão */
@@ -1084,10 +1123,10 @@ function lockMs(){
   return Math.max(280,(620-(level-1)*28)*DIFFICULTIES[difficulty].lock);
 }
 function levelMessage(lv){
-  if(lv===3)return 'Mais antígenos chegaram à célula dendrítica.';
-  if(lv===6)return 'O compartimento de processamento ficou mais cheio.';
-  if(lv===9)return 'Alta carga antigênica: processe tudo mais rápido.';
-  return 'Nível '+lv;
+  if(lv===3)return mhcText('Mais antígenos chegaram à célula dendrítica.','More antigens have reached the dendritic cell.');
+  if(lv===6)return mhcText('O compartimento de processamento ficou mais cheio.','The processing compartment is filling up.');
+  if(lv===9)return mhcText('Alta carga antigênica: processe tudo mais rápido.','Antigens are piling up. Process them faster!');
+  return mhcText('Nível ','Level ')+lv;
 }
 function presentationChance(){
   return difficulty==='aprender'?0.78:(difficulty==='desafio'?0.58:0.68);
@@ -1150,8 +1189,8 @@ function lockPiece(){
     const n=full.length, mult=LINE_BONUS[n], pts=100*mult*level;
     score+=pts;
     if(n>=2){
-      const nome=n===2?'Faixa dupla':n===3?'Faixa tripla':'Processamento máximo!';
-      showMsg(nome+' · bônus ×'+mult+' · +'+pts,2600,true);
+      const nome=n===2?mhcText('Faixa dupla','Double row'):n===3?mhcText('Faixa tripla','Triple row'):mhcText('Processamento máximo!','Maximum processing!');
+      showMsg(nome+mhcText(' · bônus ×',' · bonus ×')+mult+' · +'+pts,2600,true);
       sfxBonus(n);
       const el=$('hudScore');el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');
     }
@@ -1167,7 +1206,7 @@ function finishClear(){
   while(board.length<ROWS)board.unshift(Array(COLS).fill(0));
   lines+=clearRows.length;
   clearRows=[];state='processing';acc=0;
-  showMsg('Acompanhe o peptídeo até o MHC II.',2200);
+  showMsg(mhcText('Acompanhe o peptídeo até o MHC II.','Follow the peptide to MHC II.'),2200);
 }
 function advancePhase(){
   level++;
@@ -1179,7 +1218,7 @@ function advancePhase(){
   cytokines=[];cytokineClock=0;
   state='playing';spawnNext();
   spawnCytokineBurst(1);
-  showMsg('Nível '+level+' · MHC II reconhecido por T CD4 · velocidade aumentou.',2600,true);
+  showMsg(mhcText('Nível ','Level ')+level+mhcText(' · MHC II reconhecido por T CD4 · velocidade aumentou.',' · CD4 T cell recognition · speed increased.'),2600,true);
 }
 function resumeAfterAttempt(){
   fragments=[];pepFliers=[];cxFliers=[];complexes=[];tcell=null;
@@ -1204,7 +1243,7 @@ function requestStart(){
   if(startPending)return;
   startPending=true;
   let waited=false;
-  const warn=setTimeout(()=>{waited=true;showMsg('Preparando as imagens do jogo…',1600);},380);
+  const warn=setTimeout(()=>{waited=true;showMsg(mhcText('Preparando as imagens do jogo…','Loading game images…'),1600);},380);
   const go=()=>{
     if(!startPending)return;
     startPending=false;clearTimeout(warn);
@@ -1224,7 +1263,7 @@ function startGame(){
   spawnNext();
   showOverlay(null);
   musicReset();
-  if(!seen.firstClear)showMsg('Complete uma faixa para iniciar o processamento do antígeno.',3600);
+  if(!seen.firstClear)showMsg(mhcText('Complete uma faixa para iniciar o processamento do antígeno.','Complete a row to start processing the antigen.'),3600);
 }
 function gameOver(){
   state='over';cur=null;
@@ -1236,7 +1275,7 @@ function gameOver(){
   $('ovPepCount').textContent=peptides;
   $('ovLevelCount').textContent=level;
   $('ovScoreCount').textContent=score;
-  $('overRecord').textContent='Recorde: '+bestScore+' pontos · '+bestPep+' peptídeos';
+  $('overRecord').textContent=recordText();
   showOverlay('ovOver');
 }
 function togglePause(){
@@ -1319,7 +1358,7 @@ function renderShareCard(forceProcedural,canvasOverride){
   g.shadowBlur=0;
   g.font='700 27px '+M;
   g.fillStyle='#79C4EE';
-  g.fillText('APRESENTE O ANTÍGENO · MHC II · T CD4',W/2,174);
+  g.fillText(mhcText('APRESENTE O ANTÍGENO · MHC II · T CD4','PRESENT THE ANTIGEN · MHC II · CD4 T CELL'),W/2,174);
 
   if(!useImg){
   // membrana: bicamada lipídica
@@ -1359,30 +1398,30 @@ function renderShareCard(forceProcedural,canvasOverride){
 
   // painel de pontuação
   g.fillStyle='rgba(13,29,42,.92)'; rr(88,820,W-176,770,34); g.fill(); g.strokeStyle='rgba(86,180,233,.3)'; g.lineWidth=3; g.stroke();
-  g.fillStyle='#DFEFF7'; g.font='600 34px '+Sf; g.fillText('Minha pontuação',W/2,896);
+  g.fillStyle='#DFEFF7'; g.font='600 34px '+Sf; g.fillText(mhcText('Minha pontuação','My score'),W/2,896);
   const statBox=(x,y,w,h,val,label,color)=>{g.fillStyle='rgba(150,196,216,.07)'; rr(x,y,w,h,24); g.fill(); g.strokeStyle='rgba(150,196,216,.2)'; g.lineWidth=2; g.stroke(); g.fillStyle=color||'#EAF4FA'; g.font='700 76px '+Sf; g.fillText(String(val),x+w/2,y+92); g.fillStyle='#8AA3B1'; g.font='600 22px '+M; g.fillText(label,x+w/2,y+128);};
-  statBox(120,950,260,160,score,'PONTOS','#7FD0F5');
-  statBox(410,950,260,160,level,'NÍVEL');
-  statBox(700,950,260,160,peptides,'PEPTÍDEOS');
+  statBox(120,950,260,160,score,mhcText('PONTOS','POINTS'),'#7FD0F5');
+  statBox(410,950,260,160,level,mhcText('NÍVEL','LEVEL'));
+  statBox(700,950,260,160,peptides,mhcText('PEPTÍDEOS','PEPTIDES'));
 
   g.fillStyle='#BBD2DE'; g.font='600 28px '+Sf;
   g.textAlign='left';
-  g.fillText('O que eu aprendi',136,1190);
+  g.fillText(mhcText('O que eu aprendi','What I learned'),136,1190);
   g.font='500 26px '+Sf;
   g.fillStyle='#9FB9C6';
   const lines=[
-    'Sem apresentação em MHC II, a célula T CD4 não é ativada.',
-    'Sem T helper ativa, há menos IL 2, menos expansão clonal,',
-    'e menos ajuda para linfócitos B e macrófagos.'
+    mhcText('O MHC II apresenta peptídeos aos linfócitos T CD4.','MHC II presents peptides to CD4 T cells.'),
+    mhcText('A IL-2 favorece a expansão clonal das células T.','IL-2 promotes clonal expansion of T cells.'),
+    mhcText('Células T auxiliares ajudam células B e macrófagos.','Helper T cells support B cells and macrophages.')
   ];
-  lines.forEach((ln,i)=>g.fillText('• '+ln,136,1245+i*46));
+  lines.forEach((ln,i)=>g.fillText('• '+ln,136,1245+i*46,W-272));
 
   g.textAlign='center';
   g.fillStyle='#79C4EE'; g.font='700 30px '+Sf;
-  g.fillText('imuno.games',W/2,1756);
+  g.fillText('immuno.games',W/2,1756);
   g.fillStyle='#7E97A4'; g.font='600 22px '+M;
-  g.fillText('CRIAÇÃO PROF. HELDER NAKAYA · REALIZAÇÃO SBI',W/2,1800);
-  g.fillText('APOIO EINSTEIN · CT VACINAS',W/2,1836);
+  g.fillText(mhcText('CRIAÇÃO PROF. HELDER NAKAYA · REALIZAÇÃO SBI','CREATED BY PROF. HELDER NAKAYA · PRODUCED BY SBI'),W/2,1800);
+  g.fillText(mhcText('APOIO EINSTEIN · CT VACINAS','SUPPORTED BY EINSTEIN · CT VACINAS'),W/2,1836);
 }
 function shareCanvasToBlob(){
   const c=$('shareCanvas');
@@ -1408,14 +1447,14 @@ function shareCanvasToBlob(){
 async function shareResult(){
   const blob=await shareCanvasToBlob();
   if(!blob)return;
-  const file=new File([blob],'imuno_games_tetrismhc.png',{type:'image/png'});
-  const shareData={title:'TetrisMHC · Imuno Games',text:'Minha pontuação em TetrisMHC, no Imuno Games.',files:[file]};
+  const file=new File([blob],'immuno_games_tetrismhc.png',{type:'image/png'});
+  const shareData={title:'TetrisMHC · immuno.games',text:mhcText('Minha pontuação no TetrisMHC em immuno.games.','My TetrisMHC score on immuno.games.'),files:[file]};
   try{
     if(navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))){
       await navigator.share(shareData);
     }else{
       downloadShareImage();
-      showMsg('Imagem pronta. Publique no Instagram pelo seu celular.',2600,true);
+      showMsg(mhcText('Imagem pronta. Publique no Instagram pelo seu celular.','Image ready. Post it on Instagram from your phone.'),2600,true);
     }
   }catch(err){}
 }
@@ -1424,7 +1463,7 @@ async function downloadShareImage(){
   if(!blob)return;
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
-  a.href=url; a.download='imuno_games_tetrismhc.png';
+  a.href=url; a.download='immuno_games_tetrismhc.png';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),800);
 }
@@ -1471,18 +1510,18 @@ function prepareBio(rows){
   pepFliers.push({p0,c,p1,t:0,dur:720*f,delay:FLASH_MS+120,color});
   if(!seen.firstClear){
     seen.firstClear=true;
-    showMsg('O antígeno foi digerido em peptídeos.',3200);
+    showMsg(mhcText('O antígeno foi digerido em peptídeos.','The antigen was broken down into peptides.'),3200);
   }
 }
 
-/* estação MHC I ao lado do tabuleiro */
+/* estação MHC II ao lado do tabuleiro */
 const station={mode:'ready',alpha:1,pep:null,snap:0,buffer:[],outcome:null};
 function stationReceive(color){
   const ok=Math.random()<presentationChance();
   if(station.mode==='ready'){
     station.mode='loaded';station.pep=color;station.snap=0;station.outcome=ok?'present':'fail';
     sfxDock();
-    if(!seen.loaded){seen.loaded=true;showMsg('Alguns peptídeos conseguem entrar no MHC II.',3200);}
+    if(!seen.loaded){seen.loaded=true;showMsg(mhcText('Alguns peptídeos conseguem entrar no MHC II.','Some peptides can bind to MHC II.'),3200);}
   }else station.buffer.push(color);
 }
 function stationUpdate(dt){
@@ -1507,10 +1546,10 @@ function startNoPresentation(color){
   tcell={x:L.W+36,y:L.memY-28,tx:-40,mode:'pass',phase:Math.random()*6};
   phaseTransition={t:0,dur:1450,kind:'unpresented',x:L.W*0.5,color};
   state='presenting';
-  showMsg('Nem todo peptídeo entra no MHC II. Esta tentativa falhou.',2100);
+  showMsg(mhcText('Nem todo peptídeo entra no MHC II. Esta tentativa falhou.','Not all peptides bind to MHC II. This one failed.'),2100);
 }
 
-/* complexo MHC I + peptídeo indo até a membrana */
+/* complexo MHC II + peptídeo indo até a membrana */
 function slotX(i){
   const usable=Math.max(1,Math.floor((L.W-48)/L.slotGap));
   const k=i%usable;
@@ -1537,11 +1576,11 @@ function dockComplex(fl){
   if(recognized){
     tcell={x:L.W+40,y:L.memY-30,tx:anchored.x,mode:'inspect',state:'entering',phase:Math.random()*6};
     phaseTransition={t:0,dur:3200,kind:'recognized',x:anchored.x,color:anchored.color};
-    showMsg('MHC II apresentou o peptídeo e a célula T CD4 reconheceu.',2600,true);
+    showMsg(mhcText('MHC II apresentou o peptídeo e a célula T CD4 reconheceu.','The CD4 T cell recognized the peptide on MHC II.'),2600,true);
   }else{
     tcell={x:L.W+40,y:L.memY-30,tx:-42,mode:'pass',state:'glide',phase:Math.random()*6};
     phaseTransition={t:0,dur:1550,kind:'missed',x:anchored.x,color:anchored.color};
-    showMsg('Peptídeo apresentado, mas esta célula T passou sem reconhecer.',2200);
+    showMsg(mhcText('Peptídeo apresentado, mas esta célula T passou sem reconhecer.','The T cell passed by without recognizing the peptide.'),2200);
   }
 }
 function tcellUpdate(dt){
@@ -1559,11 +1598,11 @@ function tcellUpdate(dt){
 
 function cytokineInfo(label){
   return {
-    'IL 2':{spawn:'IL 2 apareceu. Se chegar ao fundo, fortalece a expansão clonal e libera uma faixa.',apply:'IL 2 promove expansão clonal de células T. Uma faixa foi liberada.'},
-    'IL 12':{spawn:'IL 12 apareceu. Se chegar ao fundo, favorece uma resposta Th1 e libera uma faixa.',apply:'IL 12 favorece diferenciação Th1. Uma faixa foi liberada.'},
-    'IFNγ':{spawn:'IFNγ apareceu. Se chegar ao fundo, aumenta ativação antimicrobiana e libera uma faixa.',apply:'IFNγ ativa mecanismos efetores. Uma faixa foi liberada.'},
-    'TNFα':{spawn:'TNFα apareceu. Se chegar ao fundo, aumenta inflamação local e abre espaço.',apply:'TNFα aumentou a inflamação local. Uma faixa foi liberada.'}
-  }[label] || {spawn:label+' apareceu.',apply:label+' ativada.'};
+    'IL 2':{spawn:mhcText('IL 2 apareceu. Se chegar ao fundo, fortalece a expansão clonal e libera uma faixa.','IL-2 promotes clonal expansion. It clears a row when it reaches the bottom.'),apply:mhcText('IL 2 promove expansão clonal de células T. Uma faixa foi liberada.','IL-2 promotes T cell expansion. One row cleared.')},
+    'IL 12':{spawn:mhcText('IL 12 apareceu. Se chegar ao fundo, favorece uma resposta Th1 e libera uma faixa.','IL-12 promotes a Th1 response. It clears a row when it reaches the bottom.'),apply:mhcText('IL 12 favorece diferenciação Th1. Uma faixa foi liberada.','IL-12 promotes Th1 differentiation. One row cleared.')},
+    'IFNγ':{spawn:mhcText('IFNγ apareceu. Se chegar ao fundo, aumenta ativação antimicrobiana e libera uma faixa.','IFNγ boosts antimicrobial activity. It clears a row when it reaches the bottom.'),apply:mhcText('IFNγ ativa mecanismos efetores. Uma faixa foi liberada.','IFNγ activates effector mechanisms. One row cleared.')},
+    'TNFα':{spawn:mhcText('TNFα apareceu. Se chegar ao fundo, aumenta inflamação local e abre espaço.','TNFα increases local inflammation. It clears a row when it reaches the bottom.'),apply:mhcText('TNFα aumentou a inflamação local. Uma faixa foi liberada.','TNFα increased local inflammation. One row cleared.')}
+  }[label] || {spawn:label+mhcText(' apareceu.',' appeared.'),apply:label+mhcText(' ativada.',' activated.')};
 }
 function spawnCytokine(label,offset){
   const pool=['IL 2','IL 12','IFNγ','TNFα'];
@@ -1594,7 +1633,7 @@ function applyCytokineBonus(cy){
     sfxBonus(2);
   }else{
     score+=60;
-    showMsg(cy.label+' chegou cedo demais e virou bônus de pontos.',1800);
+    showMsg(cy.label+mhcText(' chegou cedo demais e virou bônus de pontos.',' arrived early. You earned bonus points.'),1800);
   }
 }
 /* ------------------------- desenho ------------------------- */
@@ -1693,7 +1732,7 @@ function drawTCell(g){
     g.fillStyle='rgba(15,29,42,.95)';g.strokeStyle='rgba(154,212,245,.4)';g.lineWidth=1;
     roundRect(g,x-r*0.9,y-r-18,54,18,9);g.fill();g.stroke();
     g.fillStyle='#CFE6F5';g.font='700 9px '+FONT_S;g.textAlign='center';
-    g.fillText('Reconheci',x+27-r*0.9,y-r-6);
+    g.fillText(mhcText('Reconheci','A match!'),x+27-r*0.9,y-r-6);
     g.restore();
   }
 }
@@ -1727,7 +1766,7 @@ function drawNextPreview(g){
     drawBeadSprite(g,t,ox+x*s,oy+y*s,s*0.92);
   }
   g.save();g.fillStyle='rgba(178,208,224,.55)';g.font='600 7px '+FONT_M;g.textAlign='center';
-  g.fillText('PRÓXIMA',Math.max(46,L.W*0.18),L.stationY+34);
+  g.fillText(mhcText('PRÓXIMA','NEXT'),Math.max(46,L.W*0.18),L.stationY+34);
   g.restore();
 }
 
@@ -1856,7 +1895,7 @@ function render(dt){
   // estação de carregamento de MHC II, separada dos complexos de superfície
   stationUpdate(bioDt);
   ctx.save();ctx.fillStyle='rgba(178,208,224,.55)';ctx.font='600 7px '+FONT_M;ctx.textAlign='center';
-  ctx.fillText('CARREGAMENTO MHC II',L.stationX,L.stationY+34);ctx.restore();
+  ctx.fillText(mhcText('CARREGAMENTO MHC II','MHC II LOADING'),L.stationX,L.stationY+34);ctx.restore();
   let stScale=1.15;
   if(station.mode==='loaded'&&station.snap<160)stScale=1.15+0.12*Math.sin(station.snap/160*Math.PI);
   drawMHC(ctx,L.stationX,L.stationY,stScale,station.mode==='loaded'?station.pep:null,station.alpha);
@@ -1904,17 +1943,17 @@ function render(dt){
     ctx.fillStyle='rgba(9,21,31,.94)';roundRect(ctx,bx,by,bw,bh,14);ctx.fill();
     ctx.strokeStyle='rgba(86,180,233,.4)';ctx.lineWidth=1;roundRect(ctx,bx,by,bw,bh,14);ctx.stroke();
     ctx.fillStyle=recognized?'#5EE0B8':'#F0A468';ctx.textAlign='center';ctx.font='700 10.5px '+FONT_M;
-    const t1=phaseTransition.kind==='recognized'?'RECONHECIMENTO POR T CD4':(phaseTransition.kind==='missed'?'SEM RECONHECIMENTO DA CÉLULA T':'FALHA NO CARREGAMENTO DO MHC II');
+    const t1=phaseTransition.kind==='recognized'?mhcText('RECONHECIMENTO POR T CD4','CD4 T CELL RECOGNITION'):(phaseTransition.kind==='missed'?mhcText('SEM RECONHECIMENTO DA CÉLULA T','NO T CELL RECOGNITION'):mhcText('FALHA NO CARREGAMENTO DO MHC II','MHC II LOADING FAILED'));
     ctx.fillText(t1,L.W/2,by+18);
     ctx.fillStyle='#A9C3D2';ctx.font='500 9px '+FONT_S;
     if(phaseTransition.kind==='recognized'){
-      ctx.fillText('TCR reconheceu MHC II com peptídeo.',L.W/2,by+35);
-      ctx.fillText('CD40L e coestimulação reforçam a célula dendrítica.',L.W/2,by+49);
-      ctx.fillText('IL 2 e expansão clonal iniciam a resposta adaptativa.',L.W/2,by+63);
+      ctx.fillText(mhcText('TCR reconheceu MHC II com peptídeo.','The TCR recognized the peptide–MHC II complex.'),L.W/2,by+35);
+      ctx.fillText(mhcText('CD40L e coestimulação reforçam a célula dendrítica.','CD40L signaling boosts dendritic cell activity.'),L.W/2,by+49);
+      ctx.fillText(mhcText('IL 2 e expansão clonal iniciam a resposta adaptativa.','IL-2 supports clonal expansion of activated T cells.'),L.W/2,by+63);
     }else if(phaseTransition.kind==='missed'){
-      ctx.fillText('O peptídeo foi mostrado, mas este TCR não encaixou.',L.W/2,by+36);
+      ctx.fillText(mhcText('O peptídeo foi mostrado, mas este TCR não encaixou.','This TCR did not recognize the presented peptide.'),L.W/2,by+36);
     }else{
-      ctx.fillText('Este peptídeo não estabilizou o MHC II.',L.W/2,by+36);
+      ctx.fillText(mhcText('Este peptídeo não estabilizou o MHC II.','This peptide did not stabilize MHC II.'),L.W/2,by+36);
     }
     if(heroH){
       drawAsset(ctx,'heroRecog',L.W/2,by+78+heroH/2,bw-26,heroH,1);
@@ -2009,7 +2048,14 @@ function bindRepeat(el,fn,first,rate){
   el.addEventListener('pointerup',stop);
   el.addEventListener('pointercancel',stop);
 }
-function bindTap(el,fn){el.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();fn();});}
+function bindTap(el,fn){
+  if(el.closest('.ovcard')){
+    el.addEventListener('click',()=>{initAudio();fn();});
+    return;
+  }
+  el.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();fn();});
+  el.addEventListener('click',e=>{if(e.detail===0){initAudio();fn();}});
+}
 bindRepeat($('btnLeft'),()=>playerMove(-1));
 bindRepeat($('btnRight'),()=>playerMove(1));
 bindTap($('btnCW'),()=>tryRotate(1));
@@ -2017,6 +2063,14 @@ bindRepeat($('btnDrop'),()=>softStep(),90,42);
 bindTap($('btnPause'),()=>{if(['playing','clearing','processing','presenting','paused'].includes(state))togglePause();});
 bindTap($('btnStart'),()=>requestStart());
 bindTap($('btnAgain'),()=>requestStart());
+bindTap($('btnMenu'),()=>{
+  state='idle';
+  $('startRecord').textContent=recordText();
+  $('startRecord').hidden=!(bestScore||bestPep);
+  setStartTab('play');
+  showOverlay('ovStart');
+  $('ovStart').querySelector('.ovcard').scrollTop=0;
+});
 bindTap($('btnShareOver'),()=>openShare());
 bindTap($('btnShareNow'),()=>shareResult());
 bindTap($('btnDownloadShare'),()=>downloadShareImage());
@@ -2031,11 +2085,10 @@ function setStartTab(name){
   document.querySelectorAll('[data-start-pane]').forEach(p=>p.hidden=p.dataset.startPane!==name);
 }
 document.querySelectorAll('[data-start-tab]').forEach(btn=>{
-  btn.addEventListener('pointerdown',e=>{e.preventDefault();setStartTab(btn.dataset.startTab);});
+  btn.addEventListener('click',()=>setStartTab(btn.dataset.startTab));
 });
 document.querySelectorAll('.modebtn').forEach(btn=>{
-  btn.addEventListener('pointerdown',e=>{
-    e.preventDefault();
+  btn.addEventListener('click',()=>{
     difficulty=btn.dataset.mode;
     document.querySelectorAll('.modebtn').forEach(b=>b.classList.toggle('active',b===btn));
   });
@@ -2051,6 +2104,8 @@ function startRepeat(id,fn,first,rate){
 }
 function stopRepeat(id){if(kr[id]){clearTimeout(kr[id].t);clearInterval(kr[id].iv);delete kr[id];}}
 window.addEventListener('keydown',e=>{
+  if (e.defaultPrevented || e.target.closest?.('#ig-tools,dialog') || document.querySelector('dialog[open]')) return;
+  if (e.code==='Space' && e.target.closest?.('button') && !['playing','clearing','processing','presenting'].includes(state)) return;
   if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].includes(e.code))e.preventDefault();
   if(e.repeat)return;
   initAudio();
@@ -2174,7 +2229,7 @@ bindTap($('btnSound'),toggleMute);
   resize();
   if(bestScore>0||bestPep>0){
     const el=$('startRecord');
-    el.textContent='Recorde: '+bestScore+' pontos · '+bestPep+' peptídeos';
+    el.textContent=recordText();
     el.hidden=false;
   }
   requestAnimationFrame(t=>{lastT=t;requestAnimationFrame(loop);});

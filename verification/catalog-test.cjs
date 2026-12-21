@@ -52,7 +52,10 @@ set('busca','NONEXISTENT');assert.deepEqual(displayed(),[]);
 click({reset:''});set('busca','inflamassoma');assert.ok(displayed().includes('alarme-nlrp3'));
 click({reset:''});assert.ok($('grade').innerHTML.includes('alarme-nlrp3/?en'));
 assert.ok($('grade').innerHTML.includes('impossible-save/?v=7&amp;lang=en'));
-assert.ok($('grade').innerHTML.includes('Play in Portuguese'));
+assert.ok(!$('grade').innerHTML.includes('Play in Portuguese'));
+for (const g of games.filter(g=>g.idiomaJogo==='lang')) {
+  assert.ok($('grade').innerHTML.includes(g.url.replaceAll('&','&amp;')+(g.url.includes('?')?'&amp;':'?')+'lang=en'),g.id);
+}
 for (const lang of ['pt','en']) {
   click({lang});
   for (const g of games) {

@@ -115,7 +115,7 @@ const CATALOGO = {
       "capa": "capas/imunotropa.webp",
       "publicado": "2026-07-29",
       "tipo": "acao",
-      "idiomaJogo": "pt",
+      "idiomaJogo": "lang",
       "nivel": "graduacao",
       "duracao": 15,
       "temas": [
@@ -155,7 +155,7 @@ const CATALOGO = {
       "capa": "capas/imunidade-coletiva.webp",
       "publicado": "2026-08-03",
       "tipo": "estrategia",
-      "idiomaJogo": "pt",
+      "idiomaJogo": "lang",
       "nivel": "medio",
       "duracao": 10,
       "temas": [
@@ -194,7 +194,7 @@ const CATALOGO = {
       "capa": "capas/tetrismhc.webp",
       "publicado": "2026-08-09",
       "tipo": "quebra-cabeca",
-      "idiomaJogo": "pt",
+      "idiomaJogo": "lang",
       "nivel": "graduacao",
       "duracao": 10,
       "temas": [
@@ -233,7 +233,7 @@ const CATALOGO = {
       "capa": "capas/arena.webp",
       "publicado": "2026-09-28",
       "tipo": "estrategia",
-      "idiomaJogo": "pt",
+      "idiomaJogo": "lang",
       "nivel": "graduacao",
       "duracao": 25,
       "temas": [
@@ -296,7 +296,7 @@ const CATALOGO = {
       "capa": "capas/immunorun.webp",
       "publicado": "2026-10-04",
       "tipo": "arcade",
-      "idiomaJogo": "pt",
+      "idiomaJogo": "lang",
       "nivel": "graduacao",
       "duracao": 8,
       "temas": [
@@ -359,7 +359,7 @@ const CATALOGO = {
       "capa": "capas/lumina.webp",
       "publicado": "2026-10-05",
       "tipo": "simulacao",
-      "idiomaJogo": "pt",
+      "idiomaJogo": "lang",
       "nivel": "medio",
       "duracao": 12,
       "temas": [
@@ -397,7 +397,7 @@ const CATALOGO = {
       "capa": "capas/hypha.webp",
       "publicado": "2026-10-26",
       "tipo": "aventura",
-      "idiomaJogo": "interno",
+      "idiomaJogo": "lang",
       "nivel": "graduacao",
       "duracao": 15,
       "temas": [
@@ -562,7 +562,7 @@ const CATALOGO = {
       "capa": "capas/coccichain.webp",
       "publicado": "2026-11-15",
       "tipo": "arcade",
-      "idiomaJogo": "interno",
+      "idiomaJogo": "lang",
       "nivel": "graduacao",
       "duracao": 10,
       "temas": [
@@ -605,7 +605,7 @@ const CATALOGO = {
       "capa": "capas/monocraft.webp",
       "publicado": "2026-11-16",
       "tipo": "aventura",
-      "idiomaJogo": "interno",
+      "idiomaJogo": "lang",
       "nivel": "graduacao",
       "duracao": 20,
       "temas": [

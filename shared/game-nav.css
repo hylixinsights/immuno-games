@@ -1,0 +1,40 @@
+#ig-tools {
+  --ig-bg:#142039; --ig-line:#405475; --ig-fg:#edf5ff; --ig-accent:#8cead7; --ig-ink:#112439;
+  display:flex; align-items:stretch; justify-content:center; gap:5px;
+  width:min(100%,330px); margin-inline:auto; padding:0; box-sizing:border-box; flex:none;
+  pointer-events:auto; position:relative; z-index:2; letter-spacing:0; text-shadow:none;
+}
+#ig-tools[hidden], #ig-tools:empty {display:none}
+#ig-tools[data-game="tetrismhc"]{--ig-bg:#102331;--ig-line:#365366;--ig-accent:#82d3fa}
+#ig-tools[data-game="arena"],#ig-tools[data-game="immunorun"]{--ig-bg:#1b1932;--ig-accent:#cfbcff;--ig-line:#544a71}
+#ig-tools[data-game="imunidade-coletiva"]{--ig-bg:#fff;--ig-line:#c6d3e6;--ig-fg:#20375a;--ig-accent:#23519f;--ig-ink:#fff}
+#ig-tools[data-game="lumina"],#ig-tools[data-game="hypha"]{
+  --ig-bg:#fffdf5;--ig-line:#bdcec0;--ig-fg:#173d34;--ig-ink:white;--ig-accent:#185344;margin:15px auto
+}
+#ig-tools[data-game="hypha"]{width:min(250px,100%)}
+#ig-tools[data-game="immunorun"]{margin:0 auto 6px}
+#ig-tools a,#ig-tools>span{
+  font:700 13px/1.05 system-ui,sans-serif; text-transform:none;letter-spacing:0;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--ig-fg);background:var(--ig-bg);border-radius:10px; text-decoration:none;
+  border:1px solid var(--ig-line); box-sizing:border-box;white-space:nowrap; margin:0;
+}
+#ig-tools>a{min-height:38px;padding:0 6px;gap:5px;flex:1 1 auto}
+#ig-tools svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ig-tools>span{padding:2px;gap:2px}
+#ig-tools>span a{font-size:12px;width:36px;height:32px;border:0;border-radius:7px}
+#ig-tools a[aria-current],#ig-tools a:hover,#ig-tools a:focus-visible{background:var(--ig-accent);color:var(--ig-ink)}
+#ig-tools a:focus-visible{outline:2px solid var(--ig-accent);outline-offset:2px}
+@media(max-width:380px){
+  #ig-tools>a{font-size:12px;padding:0 4px;gap:3px}
+  #ig-tools>span a{width:32px}
+  #ig-tools .ig-experts svg{display:none}
+}
+@media(max-height:520px) and (min-width:740px){
+  #edPanel{position:relative}
+  #ig-tools[data-game="immunorun"]{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:280px}
+  #edPanel:has(#ig-tools:not([hidden])) .ed-brand small{display:none}
+}
+@media (orientation:portrait) and (pointer:coarse){
+  #arena-tools{z-index:21;top:max(20px,env(safe-area-inset-top))!important;left:50%!important;transform:translateX(-50%);width:min(330px,94vw)}
+}

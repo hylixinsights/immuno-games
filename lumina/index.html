@@ -15,17 +15,20 @@
   <meta property="og:image:alt" content="Nema, Pulsar e Sinapse em um laboratório iluminado.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23102e30'/%3E%3Cpath d='M23 5 11 23h10l-4 12 14-20H20z' fill='%23c4efba'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
-  <script src="game.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261221">
+  <script src="game.js?v=20261221" defer></script>
+<link rel="stylesheet" href="../shared/game-nav.css?v=1">
+<script defer src="../shared/game-nav.js?v=1" data-game="lumina"></script>
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="../index.html">immuno<span>.games</span></a>
+  <a class="brand" data-ig-home href="../index.html">immuno<span>.games</span></a>
   <nav aria-label="Navegação principal"><button class="nav active" id="nav-missions">Missões</button><button class="nav" id="nav-notebook">Caderno de descobertas <span id="discovery-count">0</span></button></nav>
   <span class="edition">UM JOGO DE OPTOGENÉTICA</span>
 </header>
 <main>
 <section id="home" class="page">
+  <div id="ig-tools"></div>
   <div class="hero">
     <div class="hero-copy"><div class="eyebrow"><span class="spark">✳</span> LÚMINA / MISSÕES DE LUZ</div><h1>Pequenas luzes.<br><em>Grandes descobertas.</em></h1><p>Uma célula. Um pulso de luz. Um mundo de possibilidades. Entre no laboratório e descubra a optogenética jogando.</p><div class="hero-actions"><button class="primary" id="begin">Começar a explorar <span>↗</span></button><span class="session-note">6 missões curtas<br>Mouse, toque ou teclado</span></div><div class="hero-bottom"><span class="mini-pulse"></span> A ciência acontece quando você experimenta.</div></div>
     <div class="hero-art"><img src="assets/laboratorio.webp" alt="Personagens de um laboratório em miniatura: um verme verde em uma placa, um coração coral e um neurônio lilás, iluminados por um pequeno projetor."><div class="art-label"><span class="status-dot"></span> LABORATÓRIO VIVO <small>Conheça Nema, Pulsar e Sinapse.</small></div><span class="art-index">EXP. 001—006</span></div>

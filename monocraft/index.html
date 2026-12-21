@@ -5246,6 +5246,8 @@ var Q = r => document.querySelector(r),
     } catch {}
   },
   xt = es("final-language", "en");
+const requestedLanguage = new URLSearchParams(location.search).get('lang');
+if (['pt','en'].includes(requestedLanguage)) xt = requestedLanguage;
 wc[xt] || (xt = "en");
 var Ou = "normal",
   oe = null,
@@ -5310,6 +5312,14 @@ function Ic(r) {
 }
 
 function Oa() {
+  if (new URLSearchParams(location.search).has('lang')) {
+    try {
+    const url = new URL(location.href);
+    url.searchParams.set('lang', xt);
+    history.replaceState(history.state,'',url);
+  } catch {}
+   }
+  document.querySelectorAll('a.portal').forEach(a => a.href = '../index.html?lang=' + xt + '#jogos');
   document.documentElement.lang = xt === "pt" ? "pt-BR" : "en", Yi("[data-i18n]").forEach(e => {
       e.innerHTML = ke(e.dataset.i18n)
     }), Yi("[data-i18n-aria]").forEach(e => e.setAttribute("aria-label", ke(e.dataset.i18nAria))), document.title = ke(
