@@ -1029,6 +1029,68 @@ const CATALOGO = {
           }
         ]
       }
+    },
+    {
+      "id": "dj-rag",
+      "url": "dj-rag/",
+      "capa": "capas/dj-rag.webp",
+      "publicado": "2026-12-21",
+      "tipo": "quebra-cabeca",
+      "idiomaJogo": "lang",
+      "nivel": "graduacao",
+      "duracao": 8,
+      "temas": [
+        "adaptativa",
+        "anticorpos",
+        "autoimunidade"
+      ],
+      "autores": [
+        "Helder Nakaya"
+      ],
+      "pt": {
+        "nome": "DJ RAG",
+        "subtitulo": "Recombinação V(D)J no ritmo da música",
+        "chamada": "Misture V, D e J no ritmo da batida. Quais antígenos suas células B vão reconhecer na pista?",
+        "resumo": "Cada receptor de célula B vira uma faixa. Combine segmentos de DNA, sele a junção no tempo certo e tente resgatar células autorreativas trocando a cadeia leve. Quando a pista abrir, aposte em qual faixa vai reconhecer o primeiro antígeno.",
+        "aprende": [
+          "Aplicar a regra 12/23 ao rearranjo da cadeia pesada das imunoglobulinas",
+          "Relacionar a adição de bases pela TdT à diversidade das junções e à fase de leitura",
+          "Distinguir uma segunda tentativa na cadeia pesada da edição da cadeia leve",
+          "Entender por que o repertório se forma antes do encontro com o antígeno"
+        ],
+        "creditos": [
+          {
+            "papel": "Concepção e coordenação",
+            "nome": "Helder Nakaya"
+          },
+          {
+            "papel": "Apoio",
+            "nome": "SBI · Einstein"
+          }
+        ]
+      },
+      "en": {
+        "nome": "DJ RAG",
+        "subtitulo": "V(D)J recombination to the beat",
+        "chamada": "Mix V, D and J to the beat. Which antigens will your B cells recognise on the dance floor?",
+        "resumo": "Each B-cell receptor becomes a track. Combine DNA segments, seal the junction on the beat and try to rescue self-reactive cells by changing the light chain. When the doors open, predict which track will recognise the first antigen.",
+        "aprende": [
+          "Apply the 12/23 rule to immunoglobulin heavy-chain rearrangement",
+          "Connect the bases added by TdT to junctional diversity and reading frame",
+          "Distinguish a second heavy-chain attempt from light-chain editing",
+          "Understand why the repertoire forms before an encounter with an antigen"
+        ],
+        "creditos": [
+          {
+            "papel": "Concept and coordination",
+            "nome": "Helder Nakaya"
+          },
+          {
+            "papel": "Supported by",
+            "nome": "SBI · Einstein"
+          }
+        ]
+      }
     }
   ]
 };

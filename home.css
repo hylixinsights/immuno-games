@@ -72,6 +72,9 @@ select{appearance:none;padding-right:35px}
 .cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% var(--y,45%);transform:scale(var(--zoom,1));transition:transform .3s}
 .cover:hover img{transform:scale(calc(var(--zoom,1) + .035))}
 .cover:focus-visible{outline-offset:-4px}
+#jogo-dj-rag .cover img{object-position:0 0;transform:none;transition:filter .3s}
+#jogo-dj-rag .cover:hover img{filter:brightness(1.07)}
+@media(max-width:520px){#jogo-dj-rag .cover{aspect-ratio:1.5}}
 #jogo-flappy{--y:34%}#jogo-innatefury{--y:44%}#jogo-monocraft{--y:42%}#jogo-arena{--y:63.5%}
 #jogo-immunorun,#jogo-imunotropa,#jogo-hypha{--y:54%}
 #jogo-cell-fate{--y:0%}#jogo-coccichain{--y:64%;--zoom:1.33}
