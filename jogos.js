@@ -1091,6 +1091,66 @@ const CATALOGO = {
           }
         ]
       }
+    },
+    {
+      "id": "segundo-folego",
+      "url": "segundo-folego/",
+      "capa": "capas/segundo-folego.webp",
+      "publicado": "2026-12-21",
+      "tipo": "estrategia",
+      "idiomaJogo": "lang",
+      "nivel": "graduacao",
+      "duracao": 5,
+      "temas": [
+        "tumor",
+        "adaptativa",
+        "infeccao"
+      ],
+      "autores": [
+        "Helder Nakaya"
+      ],
+      "pt": {
+        "nome": "Segundo Fôlego",
+        "subtitulo": "Exaustão de células T",
+        "chamada": "Até quando vale insistir no ataque? Guie as células T, alterne os alvos e saiba quando soltar.",
+        "resumo": "Leve suas células T CD8+ de uma infecção aguda ao interior de um tumor. Ataques prolongados podem levar à exaustão. Na última fase, use a biópsia simulada para escolher uma estratégia de imunoterapia e repita o caso para comparar os resultados.",
+        "aprende": [
+          "Distinguir estímulo passageiro e perda persistente de função nas células T",
+          "Entender como as progenitoras TCF1+ ajudam a sustentar a resposta",
+          "Comparar o bloqueio de PD-1 e CTLA-4 com a terapia com linfócitos infiltrantes de tumor (TILs)"
+        ],
+        "creditos": [
+          {
+            "papel": "Criação e coordenação",
+            "nome": "Helder Nakaya"
+          },
+          {
+            "papel": "Apoio",
+            "nome": "SBI · Einstein"
+          }
+        ]
+      },
+      "en": {
+        "nome": "Second Wind",
+        "subtitulo": "T cell exhaustion",
+        "chamada": "How long should you keep attacking? Lead your T cells, switch targets and time your release.",
+        "resumo": "Guide CD8+ T cells from an acute infection into a tumor. Prolonged attacks can lead to exhaustion. In the final phase, use a simulated biopsy to choose an immunotherapy strategy, then replay the case to compare outcomes.",
+        "aprende": [
+          "Distinguish brief stimulation from lasting loss of T cell function",
+          "Explore how TCF1+ progenitors help sustain an immune response",
+          "Compare PD-1 and CTLA-4 blockade with tumor-infiltrating lymphocyte (TIL) therapy"
+        ],
+        "creditos": [
+          {
+            "papel": "Game design and coordination",
+            "nome": "Helder Nakaya"
+          },
+          {
+            "papel": "Support",
+            "nome": "SBI · Einstein"
+          }
+        ]
+      }
     }
   ]
 };
