@@ -58,6 +58,7 @@ header h2{flex:1;font-size:22px;white-space:nowrap;overflow:hidden;text-overflow
   <button class="ic" id="bSound" aria-pressed="true"></button>
 </header>
 <section id="bars">
+  <div id="learnTop"><span id="learnName"></span><button id="skipLearn"></button></div>
   <div class="bar" id="loadBar"><span></span><span class="numbers" id="counts"></span><i><b></b></i></div>
   <div class="bar" id="tissue"><span></span><span class="numbers" id="integrity"></span><i><b></b></i></div>
   <div id="clock"></div>
@@ -69,7 +70,8 @@ header h2{flex:1;font-size:22px;white-space:nowrap;overflow:hidden;text-overflow
 #toast{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);background:var(--cream);color:var(--ink);padding:7px 12px;border-radius:10px;font-size:14px;line-height:1.3;font-weight:700;text-align:center;pointer-events:none;transition:opacity .2s;opacity:0;box-shadow:0 3px 0 #0004}
 #toast.on{opacity:1}#toast.warn{background:var(--coral-d);color:#fff}
 </style>
-<main id="stage" tabindex="0"><canvas id="cv"></canvas><div id="toast" role="status"></div></main>
+<main id="stage" tabindex="0"><canvas id="cv"></canvas>
+<div id="learnCue" role="status" aria-atomic="true"><strong id="instruction"></strong><span id="micro"></span></div><div id="toast" role="status"></div></main>
 <style>
 #console{padding:6px 14px max(8px,env(safe-area-inset-bottom));display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 12px;align-items:center}
 #face{width:84px;height:84px;display:block}
@@ -108,6 +110,10 @@ header{display:flex;grid-column:2}#stage{grid-column:1;grid-row:1/4;border-radiu
   <div id="panel"><div class="four" id="fns"></div><div class="four" id="rcs"></div></div>
   <div id="guidance"><span id="nCells"></span><span id="action" role="status"></span><span id="rhythm"></span></div>
   <div id="tools"></div>
+  <div id="learnPanel"><ol id="learnTrack"></ol>
+    <div id="learnKeys"></div>
+    <div id="afterLearn" hidden><button id="playNow" class="cta"></button><button id="repeatLearn" class="ghost"></button></div>
+  </div>
 </section>
 <style>
 #home{position:fixed;inset:0;background:var(--wine);color:var(--cream);z-index:5;overflow:hidden}
@@ -273,13 +279,117 @@ header h2{line-height:1.2}
  #sheet .scholar h4{font-size:18px}
  #sheet .scholar nav{gap:0 12px}
 }
+/* Compact front page. The interactive lesson replaces the list of gestures. */
+#home .in .row{grid-template-columns:1fr 1fr;gap:8px}
+#home .in .row button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
+#home .in .row #hLearn{font-size:17px;background:#9cf4dc;color:#103c36;box-shadow:none;font-weight:800}
+#home .in .row #hLearn:hover{background:#c2fff0}
+#hLearn svg{width:24px;height:24px;overflow:visible;flex:none}
+#home .in .row #hSci,#home .in .row #hExperts{min-height:44px;font-size:14px}
+#home .in #hSub{margin-bottom:2px}
+@media (max-height:560px) and (orientation:landscape) and (min-width:560px){
+ #home #levels{grid-row:1/4}
+ #home .in .row{gap:6px}
+ #home .in .row button,#home .in .row #hSci,#home .in .row #hExperts{min-height:42px}
+ #home .in .row #hLearn{font-size:15px}
+}
+@media (max-width:359px),(max-height:560px) and (max-width:670px){
+ #home .in .row #hSci,#home .in .row #hExperts{font-size:13px}
+}
+/* Practice controls have their own space so they never obscure either cluster. */
+#learnTop,#learnPanel,#learnCue{display:none}
+#app.practicing #bars{display:flex;padding:4px 10px;gap:5px;justify-content:space-between}
+#app.practicing #loadBar,#app.practicing #tissue,#app.practicing #clock,
+#app.practicing #panel,#app.practicing #guidance,#app.practicing #face,
+#app.practicing #tools,#app.practicing #toast{display:none}
+#app.practicing #learnTop{display:flex;align-items:center;flex:auto;justify-content:space-between;gap:6px}
+#learnName{display:inline-flex;align-items:center;gap:7px;font:700 20px/1 "Familjen Grotesk",sans-serif}
+#learnName:before{content:'';display:block;border:3px solid #126959;box-shadow:inset 0 0 0 3px var(--cream);background:var(--gold);border-radius:50%;width:15px;height:15px}
+#skipLearn{min-height:42px;font-size:14px;border-radius:12px;color:#15534b;background:#dfefe6;padding:6px 13px;line-height:1.2}
+#skipLearn:hover{background:#c2eddc}
+#app.practicing #console{display:flex;flex-direction:column;gap:15px;align-items:stretch;padding:16px 18px max(16px,env(safe-area-inset-bottom))}
+#app.practicing #stim{justify-content:center;gap:12px}
+#app.practicing #stim i{height:13px;border-radius:7px}
+#app.practicing #learnPanel{display:grid;gap:14px}
+#learnTrack{display:flex;align-items:center;gap:6px;list-style:none;margin:0;padding:0}
+#learnTrack li{border-radius:11px;display:flex;align-items:center;justify-content:center;gap:5px;background:#ebeadd;color:#4c635b;min-height:44px;flex:1;font-size:14px;font-weight:800}
+#learnTrack li b{border-radius:50%;display:grid;place-items:center;background:#fffaf0;height:21px;width:21px;font-size:12px}
+#learnTrack li.active{background:var(--ink);color:#fffae4}
+#learnTrack li.active b{background:var(--gold);color:#2b0b22}
+#learnTrack li.passed,#learnPanel[data-cue=release] li.active{background:#a0efdb;color:#0b4c40}
+#learnTrack li.passed b{background:#115342;color:white}
+#afterLearn{display:flex;gap:8px}
+#afterLearn .cta{flex:1;min-height:48px;padding:6px 10px}
+#afterLearn .ghost{padding:6px 10px}
+#app.practicing #learnCue{position:absolute;display:grid;text-align:center;align-content:center;justify-items:center;gap:7px;pointer-events:none;inset:0 0 auto;padding:0 8px;height:36%;background:linear-gradient(#20061df0,#2b0b22bb 55%,#2b0b2200);color:#fff9e8;text-wrap:balance}
+#learnCue strong{font:700 clamp(27px,6vw,40px)/1.04 'Familjen Grotesk',sans-serif;letter-spacing:-.025em;text-shadow:0 2px 5px var(--wine)}
+#learnCue span{font-size:clamp(14px,3.7vw,17px);font-weight:700;max-width:34ch;line-height:1.3;color:#ffdf97;text-shadow:0 1px 4px var(--wine)}
+#learnCue.accent strong,#learnCue.accent span{color:#92ffe7}
+#learnCue.accent strong{color:#b0ffef}
+@media(min-width:820px),(orientation:landscape) and (max-height:560px){
+ #app.practicing header{display:none}
+ #app.practicing #bars{padding:2px 1px}
+ #app.practicing #console{padding:9px 0 0;gap:16px}
+ #app.practicing #face{display:block;height:min(21vh,154px);width:min(21vh,154px);margin:0 auto}
+ #learnTrack{flex-direction:column;align-items:stretch;gap:7px}
+ #learnTrack li{justify-content:start;min-height:50px;padding:6px 15px;gap:11px;font-size:17px}
+ #learnTrack li b{width:27px;height:27px;font-size:15px}
+}
+@media(max-height:600px) and (orientation:landscape){
+ #app.practicing #face{display:none}
+ #app.practicing #console{gap:12px}
+ #learnTrack li{font-size:15px;min-height:37px;padding:3px 9px}
+ #app.practicing #learnPanel{gap:8px}
+ #app.practicing #learnCue{gap:3px;height:31%}
+ #learnCue strong{font-size:clamp(21px,6.5vh,28px)}
+ #learnCue span{font-size:13px}
+ #learnName{font-size:17px;gap:4px}
+ #skipLearn{padding:4px 8px;font-size:13px}
+ #afterLearn button,#afterLearn .cta{min-height:42px;font-size:14px}
+}
+@media(max-width:365px),(orientation:landscape) and (max-width:610px){
+ #app.practicing #console{padding:9px 8px 10px;gap:10px}
+ #learnTrack li{font-size:13px;gap:4px}
+ #learnName:before{display:none}
+ #learnTrack{gap:4px}
+ #learnCue strong{font-size:24px}
+ #learnCue span{font-size:13px}
+ #afterLearn button,#afterLearn .cta{font-size:15px}
+}
+@media(max-height:340px) and (orientation:landscape){
+ #app.practicing #console{padding:4px 0;gap:6px}
+ #learnTrack li{min-height:32px}
+ #learnTrack li b{width:22px;height:22px}
+ #learnTrack{gap:4px}
+ #app.practicing #learnCue{height:30%}
+ #learnCue strong{font-size:21px}
+}
+/* Short level briefings, with the full science still available. */
+#sheet .brief{display:flex;align-items:center;gap:12px;line-height:1.35;font-weight:700}
+.brief .specimen{display:inline-flex;position:relative;flex:none;width:34px;height:34px;border-radius:48% 55% 40% 53%;background:#a2c93e;border:2px solid #78a91a;box-shadow:inset 0 0 0 3px #d3ea8c;align-items:center;justify-content:center}
+.brief .specimen:before{content:'';width:12px;height:12px;background:#37591e;border-radius:46% 60% 45% 55%}
+.brief .specimen.rose{background:#f84c70;border:2px solid #176cac;box-shadow:inset 0 0 0 2px #a9ddff}
+.brief .specimen.rose:before{background:#710a35}
+#sheet details.guideMore{font-size:15px;color:var(--soft)}
+#sheet details.guideMore summary{font-weight:800;color:#156050;cursor:pointer;min-height:40px;line-height:1.3;padding:10px 0}
+#sheet details.guideMore[open]>*+*{margin:5px 0 10px}
+#app #tools button.pointHere:not(:disabled){box-shadow:inset 0 0 0 3px #ffe187,0 0 0 2px #0b6254;animation:signal 1.25s ease-in-out infinite alternate}
+@keyframes signal{to{box-shadow:inset 0 0 0 3px #b1ffed,0 0 0 3px #168d7a}}
+#sheet .tryIt{display:block;background:#d8f2e7;border-radius:12px;min-height:44px;text-align:left;padding:9px 14px;color:#14493f}
+#learnKeys{display:none}
+@media(min-width:820px) and (min-height:610px) and (pointer:fine){
+ #app.practicing #learnKeys{display:flex;gap:20px;align-items:center;justify-content:center;border-top:1px solid #d7ddce;padding-top:16px;font-size:14px;font-weight:700}
+ #learnKeys div{display:grid;gap:8px;justify-items:center}
+ #learnKeys kbd{display:inline-flex;justify-content:center;min-width:84px;background:white;border-radius:8px;padding:5px 11px;font:800 15px/1.2 Manrope,sans-serif;border:1px solid #91a9a1;box-shadow:0 3px 0 #aac4b7}
+ #learnKeys kbd.pressed{background:#ffe5a1;border-color:#88702c;box-shadow:0 1px 0 #a68432;transform:translateY(2px)}
+}
 </style>
 </div>
 <section id="home"><canvas id="hv" aria-hidden="true"></canvas>
   <a class="top" id="hBack" href="https://immuno.games/">← immuno.games</a>
   <button class="top" id="hLang">EN</button>
-  <div class="in"><h1 id="hTitle">Segundo Fôlego</h1><p id="hSub"></p><ul id="hHow"></ul>
-  <div class="row"><button class="cta" id="hPlay"></button><button class="ghost" id="hSci"></button><button class="ghost" id="hExperts"></button></div>
+  <div class="in"><h1 id="hTitle">Segundo Fôlego</h1><p id="hSub"></p>
+  <div class="row"><button class="cta" id="hPlay"></button><button id="hLearn" class="ghost"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 16V7a2 2 0 0 1 4 0v6a2 2 0 0 1 4 0v1q3-2 4 1q3 0 3 3l-2 6H11l-6-7q-1-3 2-2zM5 10a6.8 6.8 0 1 1 12-5"/></svg><span id="learnLabel"></span></button><button class="ghost" id="hSci"></button><button class="ghost" id="hExperts"></button></div>
   <div id="levels"></div></div>
 </section>
 <section id="sheet" hidden role="dialog" aria-modal="true"><article id="card" tabindex="-1"></article></section>
@@ -790,7 +900,7 @@ class View {
     }
   }
   text(txt, x, y, px, fill, weight = 800) { const g = this.g; g.font = `${weight} ${px * this.u}px Manrope,sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4 * this.u; g.strokeStyle = '#2b0b22'; g.strokeText(txt, x, y); g.fillStyle = fill; g.fillText(txt, x, y); }
-  draw(dt, inp, time, coach) {
+  draw(dt, inp, time) {
     const { g, sim, s } = this; if (!sim || !this.base) return;
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.base, 0, 0);
     this.shake *= Math.pow(.002, dt); const k = calm ? 0 : this.shake; g.setTransform(s, 0, 0, s, this.ox + Math.sin(time * 71) * k * s, this.oy + Math.cos(time * 83) * k * s);
@@ -818,7 +928,7 @@ class View {
       g.restore();
     }
     /* nicho */
-    if (!this.cover) {
+    if (!this.cover && !practice) {
       const u = this.u; g.textAlign = 'center';
       if (sim.culture > 0) {
         const p = 1 - sim.culture / 6, bw = 150; g.lineCap = 'round'; g.lineWidth = 9; g.strokeStyle = 'rgba(165,230,219,.25)'; g.beginPath(); g.moveTo(W / 2 - bw / 2, NICHE_Y + 34); g.lineTo(W / 2 + bw / 2, NICHE_Y + 34); g.stroke(); g.strokeStyle = '#7df0e0'; g.beginPath(); g.moveTo(W / 2 - bw / 2, NICHE_Y + 34); g.lineTo(W / 2 - bw / 2 + bw * p, NICHE_Y + 34); g.stroke();
@@ -826,9 +936,8 @@ class View {
       } else { let n = 0, inside = 0; for (const c of sim.T) if (!c.dead) { n++; if (c.y > NICHE_Y - 4) inside++; } const a = .5 * (1 - inside / Math.max(1, n)); if (a > .03) { g.font = `700 ${15 * u}px Manrope,sans-serif`; g.fillStyle = `rgba(165,230,219,${a})`; g.fillText(T.niche, W / 2, NICHE_Y + 34); } }
       g.textAlign = 'right'; g.font = `700 ${13 * u}px Manrope,sans-serif`; g.fillStyle = '#a5e6db'; g.fillText(T.reserveL, W - 20 - 7 * 23 - 13, H - 11);
     }
-    for (let i = 0; i < 8; i++) { const x = W - 20 - i * 23, y = H - 15; if (i < sim.pex) this.put(x, y + (calm ? 0 : Math.sin(time * 2 + i) * 1.2), this.sprite(0, true), .94); else { g.strokeStyle = 'rgba(165,230,219,.4)'; g.lineWidth = 1.2; g.setLineDash([2.5, 3]); g.beginPath(); g.arc(x, y, 6.5, 0, 6.3); g.stroke(); g.setLineDash([]); } }
-    /* primeira jogada: mostra onde segurar */
-    if (coach) { const p = calm ? .5 : (time * 1.1) % 1; g.strokeStyle = '#fff3d6'; g.lineWidth = 3; g.globalAlpha = 1 - p; g.beginPath(); g.arc(coach.x, coach.y, 20 + p * 34, 0, 6.3); g.stroke(); g.globalAlpha = 1; g.beginPath(); g.arc(coach.x, coach.y, 18, 0, 6.3); g.stroke(); this.text(coach.label, coach.x, coach.y + 64, 16, '#fff3d6'); }
+    if(this.cover || !practice)for (let i = 0; i < 8; i++) { const x = W - 20 - i * 23, y = H - 15; if (i < sim.pex) this.put(x, y + (calm ? 0 : Math.sin(time * 2 + i) * 1.2), this.sprite(0, true), .94); else { g.strokeStyle = 'rgba(165,230,219,.4)'; g.lineWidth = 1.2; g.setLineDash([2.5, 3]); g.beginPath(); g.arc(x, y, 6.5, 0, 6.3); g.stroke(); g.setLineDash([]); } }
+
     /* alcance e estímulo em volta do dedo */
     if ((inp.down || inp.aim) && !sim.over && sim.culture <= 0) {
       const y = Math.min(inp.y, NICHE_Y - 10), m = sim.mean.s, hot = m > OVERSTIM, ready = !hot && m >= CUE;
@@ -839,7 +948,7 @@ class View {
       if (inp.down) {
         g.strokeStyle = 'rgba(117,255,223,.73)'; g.lineWidth = 2.2; g.beginPath(); g.arc(inp.x,y,66,-1.571+CUE*6.283,-1.571+OVERSTIM*6.283);g.stroke();
         g.lineWidth = 5.5; g.lineCap='round'; g.strokeStyle = tone; g.beginPath(); g.arc(inp.x,y,66,-1.571,-1.571+6.283*Math.max(.005,m));g.stroke();
-        if ((ready || hot) && !this.cover) this.text(hot ? T.release : T.ready,clamp(inp.x,60*this.u,W-60*this.u), y>106 ? y-76 : y+91,16,hot ? '#ffc2b1' : '#8cffe9');
+        if ((ready || hot) && !this.cover && !practice) this.text(hot ? T.release : T.ready,clamp(inp.x,60*this.u,W-60*this.u), y>106 ? y-76 : y+91,16,hot ? '#ffc2b1' : '#8cffe9');
       } else {
         g.strokeStyle = '#fff6cf'; g.lineWidth=2;g.beginPath();g.moveTo(inp.x-9,y);g.lineTo(inp.x+9,y);g.moveTo(inp.x,y-9);g.lineTo(inp.x,y+9);g.stroke();
       }
@@ -858,6 +967,10 @@ class View {
       if (p.ring) { g.strokeStyle = p.col; g.lineWidth = 2.4 * a; g.beginPath(); g.arc(p.x, p.y, p.ring * (1 - a * a) + 4, 0, 6.3); g.stroke(); } else { g.fillStyle = p.col; g.beginPath(); g.arc(p.x, p.y, p.r * (.4 + .6 * a), 0, 6.3); g.fill(); }
     }
     g.globalAlpha = 1; this.parts = this.parts.filter(p => p.l > 0);
+    if(!this.cover && state==='play'){
+      if(practice)drawExercise(g,time);
+      else drawGuide(g,time);
+    }
   }
 }
 /* ---------- som: cada instrumento é uma função da célula T ---------- */
@@ -913,11 +1026,374 @@ const speaker = on => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 const DOTS = ['#ffcd40', '#3fd6c4', '#ff5b42'];
 const dots = (list, cls) => `<ul class="${cls}">${list.map((h, i) => `<li style="--c:${DOTS[i % 3]}">${h}</li>`).join('')}</ul>`;
 
+/* A safe rehearsal uses a separate copy of the acute-infection simulation.
+   A guide in the real campaign only reads its state. */
+const LESSON = {
+  pt:{
+    learn:'Tutorial', title:'Treino', skip:'Pular', steps:['Segure','Arraste','Solte'], replay:'Repetir', play:'Jogar agora', return:'Voltar ao jogo',
+    hold:['Segure no verde','Suas células T douradas vão atacar.'],
+    holdKey:['Segure Espaço','Use as setas para mirar no verde.'],
+    off:['Mire no círculo','Segure sobre as células verdes.'],
+    more:['Continue segurando','Suas CD8+ estão a caminho.'],
+    drag:['Arraste sem soltar','Leve as células T até o outro foco.'],
+    dragKey:['Vá para a direita →','Mantenha Espaço pressionado.'],
+    lost:['Tente outra vez','Segure aqui e arraste sem soltar.'],
+    charge:['Continue segurando','Espere o anel ficar turquesa.'],
+    early:['Quase! Segure de novo','Espere o sinal para soltar.'],
+    release:['Solte agora!','Anel turquesa. Hora de pausar.'],
+    releaseKey:['Solte Espaço!','Anel turquesa. Hora de pausar.'],
+    wait:['Aguarde um instante','O estímulo está caindo.'],
+    done:['Boa pausa!','O estímulo caiu. Repita o ritmo no jogo.'],
+    saved:'Treinar e voltar à partida', keyboard:['Espaço','Ataque','Mira'],
+    keyhelp:'Setas para mirar. Segure e solte Espaço para atacar e pausar o ataque.',
+    again:'Segure aqui', move:'Arraste até aqui', change:'Mude de foco', on:'Segure aqui', tumor:'Ataque aqui', longer:'Segure até o turquesa', first:'Elimine as células verdes', 
+    reserve:'Reserva liberada · chame 4 reforços', mixed:'Contorno azul? Mude de foco.',
+    optionPD:'Opção do jogo · Anti-PD-1', optionTIL:'Opção do jogo · TILs',
+    start:['Ataque as verdes. Solte no turquesa.','Uma boa pausa libera a Reserva.','Ataque as rosas. Apareceu azul? Troque de foco.','Escolha até duas intervenções.'],
+    info:'Entenda esta fase', compare:'Como funcionam as terapias?', guideOff:'Dicas visuais desligadas', guideOn:'Dicas visuais ligadas',
+    coachKey:'Segure Espaço', pauseTry:'Treinar os gestos'
+  },
+  en:{
+    learn:'How to play', title:'Practice', skip:'Skip', steps:['Hold','Drag','Release'], replay:'Practice again', play:'Play now', return:'Back to game',
+    hold:['Hold on green','Your gold T cells will attack.'],
+    holdKey:['Hold Space','Aim at the green cells with the arrows.'],
+    off:['Aim at the circle','Hold on the green cells.'],
+    more:['Keep holding','Your T cells are on their way.'],
+    drag:['Drag without letting go','Lead your T cells to the other cluster.'],
+    dragKey:['Move right →','Keep holding Space.'],
+    lost:['Try again','Hold here and drag without letting go.'],
+    charge:['Keep holding','Wait for the ring to turn teal.'],
+    early:['Almost! Hold again','Wait for the signal to release.'],
+    release:['Let go now!','Teal ring. Time for a break.'],
+    releaseKey:['Release Space!','Teal ring. Time for a break.'],
+    wait:['Wait a moment','Stimulation is falling.'],
+    done:['Great timing!','Stimulation dropped. Keep that rhythm in the game.'],
+    saved:'Practice and return to this game',keyboard:['Space','Attack','Aim'],
+    keyhelp:'Aim with the arrows. Hold Space to attack, then release to rest.',
+    again:'Hold here',move:'Drag here',change:'Switch targets', on:'Hold here',tumor:'Attack here',longer:'Hold until teal',first:'Clear the green cells',
+    reserve:'Reserve unlocked · call in 4 T cells', mixed:'Blue outline? Switch targets.',
+    optionPD:'Game option · Anti-PD-1', optionTIL:'Game option · TILs',
+    start:['Attack green cells. Release on teal.','A well-timed release unlocks Reserve.','Attack pink cells. See blue? Switch targets.','Choose up to two interventions.'],
+    info:'About this phase', compare:'How do the therapies work?', guideOff:'Visual hints off', guideOn:'Visual hints on',
+    coachKey:'Hold Space',pauseTry:'Practice the controls'
+  }
+};
+const LTX=()=>LESSON[lang];
+let practice=null, suspended=null, learned=store.get('tutorial_v1',false)===true,
+    showHelp=store.get('visual_cues',true)!==false, preferredControl=matchMedia('(pointer:coarse)').matches?'touch':'mouse';
+const A={x:100,y:220}, B={x:288,y:220};
+function practiceLabels(){
+  const l=LTX();
+  $('learnLabel').textContent=l.learn;
+  $('learnName').textContent=l.title;
+  $('skipLearn').textContent=l.skip;
+  $('playNow').textContent=suspended?l.return:l.play;
+  $('repeatLearn').textContent=l.replay;
+  if(practice) {
+    $('phase').textContent=l.title;
+    $('stage').setAttribute('aria-label',l.title+' · '+l.keyhelp);
+    renderLesson(true);
+  }
+}
+function renderLesson(force=false){
+  const p=practice, l=LTX();
+  const mode=preferredControl==='keys' && l[p.cue+'Key'] ? p.cue+'Key':p.cue;
+  const key=[lang,p.step,mode].join();
+  if(!force && p.drawn===key) return;
+  p.drawn=key;
+  $('learnPanel').dataset.cue=p.cue;
+  $('learnPanel').dataset.step=String(Math.min(p.step+1,3));
+  $('instruction').textContent=l[mode][0];
+  $('micro').textContent=l[mode][1];
+  $('learnCue').classList.toggle('accent',['release','wait','done'].includes(p.cue));
+  $('learnTrack').innerHTML=l.steps.map((s,i)=>{
+    const passed=i<p.step, active=i===p.step;
+    return '<li class="'+(passed?'passed':active?'active':'')+'"'+(active?' aria-current="step"':'')+'><b>'+(passed?'✓':i+1)+'</b>'+s+'</li>';
+  }).join('');
+  $('learnKeys').innerHTML='<div><kbd class="'+(['more','drag','charge'].includes(p.cue)?'pressed':'')+'">'+l.keyboard[0]+'</kbd>'+l.keyboard[1]+'</div>'+
+    '<div><kbd class="'+(p.cue==='drag'?'pressed':'')+'">'+(p.cue==='drag'?'→':'← ↑ ↓ →')+'</kbd>'+l.keyboard[2]+'</div>';
+  $('learnKeys').hidden=p.step===3;
+  $('afterLearn').hidden=p.step!==3;
+  $('skipLearn').hidden=p.step===3;
+}
+function resetExercise(step=0,cue='hold'){
+  // Same travel, engagement, TCR threshold and release event as in the campaign.
+  // Isolated clusters cannot spread and premature attempts never consume them.
+  sim=new Sim(0,731);
+  sim.L={...sim.L,spread:0,dmg:.12};
+  for(const c of sim.cells) sim.turn(c,K.HEALTHY);
+  for(const target of [A,B]){
+    const group=sim.cells.slice().sort((a,b)=>dist(a,target)-dist(b,target)).slice(0,9);
+    for(const c of group) sim.turn(c,K.INFECTED,1);
+  }
+  sim.t=.55; sim.measure(); sim.ev.length=0;
+  practice={step,cue,held:0,dragTime:0,age:0,charged:false,release:false,live:false};
+  acc=0; hudT=0; toastT=0; endAt=0; field.shake=0; face.e=0;
+  inp.x=step===2?B.x:A.x;inp.y=A.y;
+  field.setSim(sim);renderLesson(true);
+}
+function beginPractice(fromRound=false) {
+  if(fromRound && !practice) {
+    suspended={sim,level,patient,carry,caseInfo,seen,touched,guide,acc,aimX:inp.x,aimY:inp.y};
+  }
+  Snd.init(); clearInput(); $('home').hidden=true; $('app').classList.add('practicing');
+  $('toast').className=''; level=0;
+  resetExercise(); state='play'; closeSheet(); applyLang(); field.resize();
+}
+function leavePractice(){
+  practice=null;
+  $('app').classList.remove('practicing');
+  $('afterLearn').hidden=true;
+  if(location.hash==='#tutorial'){
+    try{ history.replaceState(history.state,'',location.pathname+location.search); }catch{}
+  }
+  clearInput();
+}
+function startPlaying(){
+  Snd.init();closeSheet();state='play';field.resize();
+  if(showHelp && level===0)hint('first',false,false);
+  if(showHelp && level===3) hint(sim.initialPool>=3?'optionPD':'optionTIL',false,false);
+  else if(level===3) hint('dose', false, false);
+}
+function finishPractice(){
+  learned=true;store.set('tutorial_v1',true);
+  leavePractice();
+  if(suspended){
+    const old=suspended; suspended=null;
+    ({sim,level,patient,carry,caseInfo,seen,touched,guide,acc}=old);
+    inp.x=old.aimX;inp.y=old.aimY;face.e=sim.mean.e;
+    field.setSim(sim);field.shake=0;hudT=0;toastT=0;applyLang();
+    closeSheet();state='play';field.resize();
+  }else{
+    level=Math.max(0,stars.findIndex(s=>!s));
+    if(level!==0){intro(level);return;}
+    newSim();startPlaying();
+  }
+}
+function haltExercise(){
+  if(!practice || practice.step===3)return;
+  const step=practice.step===2?2:0;
+  clearInput();resetExercise(step,step?'early':'hold');
+}
+function endGesture(){
+  if(!practice || state!=='play'||practice.step===3||practice.release)return;
+  if(practice.charged){
+    practice.release=true;practice.cue='wait';renderLesson();
+  }else if(practice.live){
+    const step=practice.step===2?2:0;
+    resetExercise(step,step?'early':'lost');
+  }else {practice.cue='off';renderLesson();}
+}
+function exerciseFrame(dt){
+  const p=practice;
+  p.age+=dt;
+  if(p.step===3){
+    if(p.age<1.5) {
+      sim.step(dt,{down:false,x:B.x,y:B.y});
+      sim.ev.length=0;
+    }
+    return;
+  }
+  if(!inp.down && !p.release) { renderLesson();return; }
+  const a=dist(inp,A),b=dist(inp,B);
+  if(!p.step){
+    if(a<=69){p.live=true;p.held+=dt;p.cue='more';}
+    else if(!p.live){p.cue='off';renderLesson();return;}
+    if(p.held>=.76 || (p.live && inp.x>A.x+45)){
+      p.step=1;p.cue='drag';p.age=0;Snd.fx('kill');
+    }
+  }
+  if(p.step===1){
+    p.dragTime+=dt;
+    if(b<=65 && inp.down){ p.step=2; p.live=true;p.cue='charge';p.age=0;Snd.fx('kill'); }
+    else if(p.dragTime>.85){renderLesson();return;}
+  }
+  if(p.step===2 && !p.release){
+    if(p.charged){p.cue='release';renderLesson();return;}
+    if(b>72){p.cue='off';renderLesson();return;}
+    p.live=true;p.cue='charge';
+  }
+  // Snap within the practice rings so a finger near the edge also gets a full cycle.
+  const rally=p.step===0?A:p.step===1?inp:B;
+  acc+=dt;
+  while(acc>=1/60){
+    sim.step(1/60,{down:!p.release,x:rally.x,y:rally.y});acc-=1/60;
+    if(p.step===2 && !p.release && sim.mean.s>=CUE) {
+      p.charged=true;p.cue='release';p.age=0;acc=0;Snd.fx('rest');break;
+    }
+  }
+  const events=sim.ev.splice(0);
+  field.events(events.filter(v=>v.type!=='rest'));
+  if(events.some(v=>v.type==='kill'))Snd.fx('kill');
+  if(p.release && events.some(v=>v.type==='rest' && v.good)){
+    p.cue='done';p.step=3;p.age=0;learned=true;store.set('tutorial_v1',true);clearInput();
+    Snd.fx('win');field.burst(B.x,B.y,'#adffeb',22);field.ring(B.x,B.y,'#80ffe6',85);
+    renderLesson();$('playNow').focus({preventScroll:true});
+  }
+  renderLesson();
+}
+function practicePause(){
+  const l=LTX();
+  sheet('<p class="eye">'+l.title+'</p><h2>'+T.paused+'</h2><p>'+l.keyhelp+'</p>'+
+    '<div class="row"><button class="ghost" data-a="snd">'+T.sound+' · '+(Snd.on?T.on:T.off)+'</button><button class="ghost" data-a="lang">'+T.otherName+'</button></div>'+
+    '<div class="row act"><button class="cta" data-a="go">'+T.resume+'</button><button class="ghost" data-a="menu">'+T.menu+'</button></div>',
+    a=>{
+      if(a==='go'){closeSheet();state='play';if(practice.step===3)$('playNow').focus({preventScroll:true});}
+      if(a==='snd'){Snd.toggle();applyLang();practicePause();}
+      if(a==='lang') switchLang();
+      if(a==='menu')goHome();
+    },practicePause);
+}
+/* One pointer illustration for hold, drag and lift. The tip lands at the physical touch point. */
+const fingerPath = new Path2D('M0 22V5a5 5 0 1 1 10 0v12c2-4 9-4 10 1v2c2-4 9-3 10 2v2c3-3 9-2 9 4v10c0 7-4 10-5 15H7c0-4-4-8-8-12l-10-11c-3-5 3-10 7-6l4 4z');
+function handAt(g,x,y,s,power=1,flip=false){
+  g.save();g.translate(x,y);g.scale(flip?-s:s,s);g.translate(-5,0);
+  g.lineJoin='round';g.globalAlpha=power;g.fillStyle='#fffae8';g.strokeStyle='#2b0b22';g.lineWidth=3.6;
+  g.stroke(fingerPath);g.fill(fingerPath);
+  g.fillStyle='#52debf';g.beginPath();if(g.roundRect)g.roundRect(3,47,34,10,4);else g.rect(3,47,34,10);g.fill();g.lineWidth=2.8;g.stroke();
+  g.fillStyle='#12302a';g.beginPath();g.arc(30,52,1.7,0,7);g.fill();g.restore();
+}
+function ringAt(g,x,y,r,t,col,u){
+  const wave=calm?.5:(t*.9)%1;
+  g.save();g.strokeStyle='#220720b3';g.lineWidth=5*u;g.beginPath();g.arc(x,y,r,0,7);g.stroke();
+  g.strokeStyle=col;g.lineWidth=2.4*u;g.stroke();
+  g.globalAlpha=.72*(1-wave);g.lineWidth=2*u;g.beginPath();g.arc(x,y,r+wave*16*u,0,7);g.stroke();g.restore();
+}
+function pathTo(g,a,b,t,u,arc=0){
+  const dx=b.x-a.x, dy=b.y-a.y;
+  if(Math.hypot(dx,dy)<35*u)return;
+  const x=(a.x+b.x)*.5,y=(a.y+b.y)*.5-arc;
+  g.save();g.lineCap='round';g.lineJoin='round';g.lineWidth=6*u;g.strokeStyle='#24061dd9';
+  g.beginPath();g.moveTo(a.x,a.y);g.quadraticCurveTo(x,y,b.x,b.y);g.stroke();
+  g.setLineDash([5*u,8*u]);g.lineDashOffset=calm?0:-t*28*u;g.strokeStyle='#ffebb8';g.lineWidth=3*u;g.stroke();
+  g.setLineDash([]);g.translate(b.x,b.y);g.rotate(Math.atan2(b.y-y,b.x-x));
+  g.beginPath();g.moveTo(-10*u,-7*u);g.lineTo(0,0);g.lineTo(-10*u,7*u);g.lineWidth=4*u;g.stroke();g.restore();
+}
+function drawExercise(g,t){
+  const p=practice,u=field.u,drag=p.step===1,focus=p.step===0?A:B,ready=p.charged;
+  const size=clamp(1/u,.60,.91)*u, offset=preferredControl==='touch'?Math.min(36*u,26):0;
+  const wave=calm?.5:(Math.sin(t*5)+1)/2;
+  g.save();
+  // Keep the new focus bright while toning down the rest of the tissue.
+  if(p.step!==3){
+    g.fillStyle='rgba(23,3,26,.44)';g.beginPath();
+    g.rect(-field.ox/field.s-5,-field.oy/field.s-5,field.w/field.s+10,NICHE_Y+field.oy/field.s+3);
+    for(const pt of drag?[A,B]:[focus]){g.moveTo(pt.x+73,pt.y);g.arc(pt.x,pt.y,73,0,Math.PI*2);}
+    g.fill('evenodd');
+  }
+  if(p.step===3){
+    g.translate(B.x,B.y);const z=(calm?1:clamp(p.age*4))*(1+(calm?0:.14*Math.sin(Math.min(1,p.age*2.5)*Math.PI)));
+    g.scale(z,z);g.fillStyle='#80f7d9';g.strokeStyle='#103c34';g.lineWidth=4;
+    g.beginPath();g.arc(0,0,40,0,7);g.fill();g.stroke();
+    g.lineWidth=8;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(-17,0);g.lineTo(-4,13);g.lineTo(18,-12);g.stroke();
+    g.restore();return;
+  }
+  if(drag){
+    ringAt(g,B.x,B.y,59,t,'#ffe6a0',u);
+    pathTo(g,{x:A.x+30,y:A.y-5},{x:B.x-35,y:B.y-5},t,u,46);
+    const q=calm?.57:smooth(.12,.81,(p.age%1.7)/1.7);
+    if(preferredControl!=='keys')handAt(g,A.x+(B.x-A.x)*q,A.y+offset-11*Math.sin(q*Math.PI),size,.95,true);
+  }else if(ready){
+    ringAt(g,B.x,B.y,70,t,'#70ffe1',u);
+    if(!p.release && preferredControl!=='keys'){
+      const lift=calm?.6:smooth(.08,.85,p.age*1.42%1);
+      handAt(g,B.x+9*lift,B.y+offset-35*lift,size*(.87+.26*lift),1-.45*lift,true);
+      g.strokeStyle='#8cffe9';g.lineWidth=3*u;g.lineCap='round';g.beginPath();
+      g.moveTo(B.x+39,B.y-16);g.lineTo(B.x+39,B.y-47);g.moveTo(B.x+30,B.y-37);g.lineTo(B.x+39,B.y-47);g.lineTo(B.x+48,B.y-37);g.stroke();
+    }
+  }else if(!inp.down || p.cue==='off'){
+    ringAt(g,focus.x,focus.y,58,t,'#fff2b5',u);
+    if(inp.down)pathTo(g,inp,focus,t,u);
+    if(preferredControl!=='keys')handAt(g,focus.x,focus.y+offset-10*wave,size*(.86+.14*wave),.98,focus===B);
+  }else if(!p.step){
+    g.lineWidth=6;g.lineCap='round';g.strokeStyle='#ffdf75';g.beginPath();g.arc(A.x,A.y,61,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(p.held/.76));g.stroke();
+  }
+  g.restore();
+}
+/* Point to a live cluster following a missed gesture, an idle stretch or a shield.
+   All guide timers run only when the game is active. */
+function freshGuide(){return {idle:0,miss:0,contact:false,check:0,shield:0,prompt:0,hadDown:false,short:0,pick:null};}
+let guide=freshGuide();
+function setToolCue(key){
+  for(const b of $('tools').children){
+    const on=!b.disabled && b.dataset.t===key;
+    if(on!==b.classList.contains('pointHere'))b.classList.toggle('pointHere',on);
+  }
+}
+function updateGuide(dt){
+  const g=guide;
+  if(!showHelp || sim.over || sim.culture>0){
+    g.pick=null;g.mark=null;g.idle=0;g.prompt=0;g.shield=0;g.miss=0;
+    if(g.tool){setToolCue(null);g.tool=null;}
+    return;
+  }
+  if(inp.down){
+    g.idle=0;g.hadDown=true;
+    if(sim.nearAg){g.contact=true;g.miss=0;}
+    else g.miss+=dt;
+  }else{
+    g.idle+=dt;g.miss=0;
+    if(g.hadDown && !sim.goodRests && sim.mean.s<READY && sim.holdT<.01)g.short++;
+    g.hadDown=false;
+  }
+  g.prompt=Math.max(0,g.prompt-dt);
+  const goal=level===3 && !sim.used.length && sim.t<8 ? (sim.initialPool>=3?'pd1':'til') :
+    g.prompt>0 && sim.canReserve && !sim.recruits.reserve ? 'reserve' : null;
+  if(goal!==g.tool){g.tool=goal;setToolCue(goal);}
+  if((g.check-=dt)>0)return;
+  g.check=.13;
+  const tum=sim.L.kind===K.TUMOR, ready=inp.down && sim.mean.s>=CUE;
+  const shield=tum && !sim.active.pd1 && inp.down && sim.cells.some(c=>c.k===K.TUMOR && c.hit>0 && c.pd>.3 && dist(c,inp)<74);
+  g.shield=shield?g.shield+.13:0;
+  const switchNow=g.shield>.6;
+  const need=inp.down ? g.miss>.52 || switchNow :
+    !touched || g.idle>(!g.contact?.4:!sim.goodRests && g.short>=2?1.2:3.2);
+  if(!need || ready || sim.restAt){g.mark=null;g.pick=null;return;}
+  const valid=c=>c && c.k===sim.L.kind && (!switchNow || (c.pd<=.3 && dist(c,inp)>95));
+  if(!valid(g.pick)){
+    let best=-Infinity;
+    g.pick=null;
+    for(const c of sim.cells)if(valid(c)){
+      const score=c.nb.filter(n=>n.k===sim.L.kind).length*2-(sim.active.pd1?0:c.pd*5)
+        -.003*(touched ? dist(c,inp):dist(c,{x:sim.L.seeds[0][0],y:sim.L.seeds[0][1]}));
+      if(score>best){best=score;g.pick=c;}
+    }
+  }
+  g.mark=g.pick?{c:g.pick,type:switchNow?'change':inp.down?'move':preferredControl==='keys'?'coachKey':touched?'again':tum?'tumor':'on'}:null;
+}
+function drawGuide(g,t){
+  const m=guide.mark,u=field.u;
+  if(!showHelp || !m || m.c.k!==sim.L.kind || sim.over || sim.culture>0 || (inp.down && sim.mean.s>=CUE))return;
+  const a=m.c, wave=calm?.5:.5+.5*Math.sin(5*t);
+  g.save();
+  ringAt(g,a.x,a.y,26,t,'#fff2c0',u);
+  if(inp.down)pathTo(g,inp,a,t,u);
+  const placeBelow=a.y<86 || (toastT>0 && a.y-55*u+field.oy/field.s<56*u && $('toast').dataset.side==='top');
+  const remind=!inp.down && !sim.goodRests && guide.short>=2 && guide.contact;
+  const pad=(remind?95:72)*u;
+  const tx=clamp(a.x,pad-field.ox/field.s,W+field.ox/field.s-pad);
+  const ty=placeBelow?a.y+70+14*u:a.y-34-10*u;
+  field.text(LTX()[remind?'longer':m.type],tx,ty,15,remind?'#a6ffef':'#fff6cd');
+  if(remind){
+    const cycle=calm?1:clamp((t%2.2)/1.65);
+    g.lineCap='round';g.lineWidth=5*u;g.strokeStyle='#2b0b22';g.beginPath();g.arc(a.x,a.y,34,0,Math.PI*2);g.stroke();
+    g.lineWidth=3*u;g.strokeStyle=cycle===1?'#68ffdf':'#ffd651';
+    g.beginPath();g.arc(a.x,a.y,34,-Math.PI/2,-Math.PI/2+cycle*CUE*2*Math.PI);g.stroke();
+  }
+  if(!inp.down && preferredControl!=='keys' && (remind || !guide.contact || guide.idle>5)){
+    const offset=preferredControl==='touch'?Math.min(36*u,26):0;
+    handAt(g,a.x,a.y+offset-7*wave,clamp(.61/u,.41,.68)*u,.91,a.x>W/2);
+  }
+  g.restore();
+}
+
 function applyLang() {
   T = TX[lang]; document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en'; document.title = T.title; store.set('lang', lang);
   for (const b of [$('bLang'), $('hLang')]) { b.textContent = T.other; b.setAttribute('aria-label', T.otherLabel); }
   $('bPause').setAttribute('aria-label', T.pause); $('bSound').setAttribute('aria-label', T.sound); $('bSound').innerHTML = speaker(Snd.on); $('bSound').setAttribute('aria-pressed', Snd.on);
-  $('hTitle').textContent = T.title; $('hSub').textContent = T.sub; $('hHow').innerHTML = T.how.map((h, i) => `<li style="--c:${DOTS[i]}">${h}</li>`).join(''); $('hPlay').textContent = T.play; $('hSci').textContent = T.sci; $('hExperts').textContent = T.experts;
+  $('hTitle').textContent = T.title; $('hSub').textContent = T.sub;
+  $('hPlay').textContent = T.play; $('hSci').textContent = T.sci; $('hExperts').textContent = T.experts;
+  Object.assign(T.hint,{first:LTX().first,unlock:LTX().reserve,shield:LTX().mixed,optionPD:LTX().optionPD,optionTIL:LTX().optionTIL});
   $('hBack').href = 'https://immuno.games/?lang=' + lang + '#jogo-segundo-folego';
   $('sheet').setAttribute('aria-label', T.title); $('stage').setAttribute('aria-label', T.stageL);
   $('levels').innerHTML = T.lv.map((l, i) => `<button data-l="${i}"><span>${i + 1}. ${l.n}</span>${starSvg(stars[i] || 0)}</button>`).join('');
@@ -925,6 +1401,7 @@ function applyLang() {
   $('fns').innerHTML = T.fn.map(f => `<div class="fn"><i><b></b></i>${f}</div>`).join('');
   $('rcs').innerHTML = BRAKES.map(b => `<div class="rc" style="--c:${b[1]}">${b[0]}</div>`).join('');
   if (sim) { $('phase').textContent = T.lv[level].n; $('loadBar').firstElementChild.textContent = sim.L.kind === K.TUMOR ? T.loadT : T.loadV; tools(true); hud(); }
+  practiceLabels();
 }
 function switchLang() {
   lang = lang === 'pt' ? 'en' : 'pt';
@@ -957,6 +1434,7 @@ function tools(force) {
     else sub = used ? T.used : sim.doses < 1 ? T.noDose : T.toolSub[t];
     b.disabled = !!sim.over || (t === 'reserve' ? !sim.canReserve : used || sim.doses < 1 || sim.culture > 0); b.classList.toggle('live', live); b.innerHTML = `${T.tools[t]}<small>${sub}</small>`;
   });
+  if (!practice && showHelp && guide.tool) setToolCue(guide.tool);
   const d = $('doses'); d.hidden = !L.doses;
   if (L.doses) { d.innerHTML = `${T.dosesL}${Array.from({ length: L.doses }, (_, i) => `<i class="${i < sim.doses ? 'on' : ''}"></i>`).join('')}`; d.setAttribute('aria-label', T.doses(sim.doses)); }
 }
@@ -1010,9 +1488,17 @@ function intro(l) {
 }
 function introSheet() {
   const l = level, L = T.lv[l];
-  sheet(`<p class="eye">${T.phase(l + 1)}</p><h2>${L.n}</h2><p>${L.d}</p>${L.b ? dots(L.b, 'how') : ''}${l === 3 ? biopsy(patient) + '<dl class="therapy">' + T.th.map(t => `<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('') + '</dl><p class="dim">'+T.clinical+'</p>' : '<p class="goal">'+L.g+'</p>'}<div class="row act"><button class="cta" data-a="go">${T.start}</button>${l === 3 ? `<button class="ghost" data-a="pt">${T.newPt}</button>` : ''}<button class="ghost" data-a="menu">${T.menu}</button></div>`,
+  const more = l===3 ? '<dl class="therapy">'+T.th.map(t=>`<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('')+'</dl>' : '<p>'+L.d+'</p>'+dots(L.b,'how');
+  const short = l===3
+    ? '<p>'+L.d+'</p>'+biopsy(patient)+'<p class="dim">'+T.clinical+'</p>'
+    : `<p class="brief"><i aria-hidden="true" class="specimen ${l===2?'rose':''}"></i>${LTX().start[l]}</p><p class="goal">${L.g}</p>`;
+  sheet(`<p class="eye">${T.phase(l + 1)}</p><h2>${L.n}</h2>${short}
+      <details class="guideMore"><summary>${l===3?LTX().compare:LTX().info}</summary>${more}</details>
+      ${l===0?'<button class="tryIt" data-a="tutorial">↗ '+LTX().pauseTry+'</button>':''}
+      <div class="row act"><button class="cta" data-a="go">${T.start}</button>${l === 3 ? `<button class="ghost" data-a="pt">${T.newPt}</button>` : ''}<button class="ghost" data-a="menu">${T.menu}</button></div>`,
     a => {
-      if (a === 'go') { Snd.init(); closeSheet(); state = 'play'; if (l === 3) hint('dose', false, false); }
+      if (a === 'go') startPlaying();
+      if (a === 'tutorial') beginPractice(true);
       if (a === 'menu') goHome();
       if (a === 'pt') { patient = randomPatient(patient.pex < 3); intro(3); }
     }, introSheet);
@@ -1022,12 +1508,15 @@ function clearInput() {
   inp.down = inp.key = inp.aim = false; inp.id = null;
 }
 function newSim() {
+  guide=freshGuide();
   clearInput(); touched = false; seen = {}; acc = 0; hudT = 0;
   inp.x = LEVELS[level].seeds[0][0]; inp.y = LEVELS[level].seeds[0][1];
   if (level===3 && !caseHistory.has(patient)) caseHistory.set(patient,{seed:++seed});
   caseInfo = level===3 ? caseHistory.get(patient) : null;
   sim = new Sim(level, caseInfo ? caseInfo.seed : ++seed, level === 3 ? patient : null); field.setSim(sim); field.shake = 0; face.e = sim.mean.e; endAt = 0; toastT = 0; $('toast').className = ''; applyLang(); }
-function goHome() { closeSheet(); state = 'home'; $('home').hidden = false; syncFocus(); $('hPlay').focus({preventScroll:true}); applyLang(); newDemo(); home.resize(); }
+function goHome() {
+  if(practice){leavePractice();if(suspended){patient=suspended.patient;carry=suspended.carry;caseInfo=suspended.caseInfo;}suspended=null;}
+  closeSheet(); state = 'home'; $('home').hidden = false; syncFocus(); $('hPlay').focus({preventScroll:true}); applyLang(); newDemo(); home.resize(); }
 function newDemo() { demo.sim = new Sim(2, ++seed); demo.st = {}; demo.p = null; demo.turn = 0; demo.acc = 0; home.setSim(demo.sim); }
 
 function result() {
@@ -1214,8 +1703,17 @@ function science() {
 }
 function pause() { if (state === 'play' && !sim.over) pauseSheet(); }
 function pauseSheet() {
-  sheet(`<p class="eye">${T.phase(level + 1)} · ${T.lv[level].n}</p><h2>${T.paused}</h2><p class="goal">${T.lv[level].g}</p><p>${T.explain}</p>${level===3 ? '<dl class="therapy">'+T.th.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')+'</dl>' : ''}<p class="dim">${T.keys}</p><div class="row"><button class="ghost" data-a="snd">${T.sound}: ${Snd.on ? T.on : T.off}</button><button class="ghost" data-a="lang">${T.otherName}</button></div><div class="row act"><button class="cta" data-a="go">${T.resume}</button><button class="ghost" data-a="again">${T.again}</button><button class="ghost" data-a="menu">${T.menu}</button></div>`,
-    a => { if (a === 'go') { closeSheet(); state = 'play'; } if (a === 'again') intro(level); if (a === 'menu') goHome(); if (a === 'snd') { Snd.toggle(); applyLang(); pauseSheet(); } if (a === 'lang') switchLang(); }, pauseSheet);
+  if(practice){haltExercise();practicePause();return;}
+  // Losing focus while holding must not earn a well-timed release.
+  sim.wasDown=false;
+  sheet(`<p class="eye">${T.phase(level + 1)} · ${T.lv[level].n}</p><h2>${T.paused}</h2><p class="goal">${T.lv[level].g}</p><p>${T.explain}</p>${level===3 ? '<dl class="therapy">'+T.th.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')+'</dl>' : ''}<p class="dim">${T.keys}</p>
+    <button class="tryIt" data-a="tutorial">↗ ${LTX().saved}</button>
+    <button class="tryIt" data-a="visual" aria-pressed="${showHelp}">${showHelp?'✓ '+LTX().guideOn:'○ '+LTX().guideOff}</button>
+    <div class="row"><button class="ghost" data-a="snd">${T.sound}: ${Snd.on ? T.on : T.off}</button><button class="ghost" data-a="lang">${T.otherName}</button></div><div class="row act"><button class="cta" data-a="go">${T.resume}</button><button class="ghost" data-a="again">${T.again}</button><button class="ghost" data-a="menu">${T.menu}</button></div>`,
+    a => {
+      if(a==='tutorial'){beginPractice(true);return;}
+      if(a==='visual'){showHelp=!showHelp;store.set('visual_cues',showHelp);setToolCue(null);guide.check=0;pauseSheet();return;}
+      if (a === 'go') { closeSheet(); state = 'play'; } if (a === 'again') intro(level); if (a === 'menu') goHome(); if (a === 'snd') { Snd.toggle(); applyLang(); pauseSheet(); } if (a === 'lang') switchLang(); }, pauseSheet);
 }
 
 const face = { blink: 0, e: 0 };
@@ -1248,16 +1746,16 @@ function hud() {
 function react(list) {
   for (const v of list) {
     if (v.type === 'kill') Snd.fx('kill'); if (v.type === 'terminal') { Snd.fx('terminal'); hint('terminal', true); }
-    if (v.type === 'rest' && v.good) { Snd.fx('rest'); if (sim.goodRests === 1 && (level===1 || level===2)) hint('unlock',false,false); }
+    if (v.type === 'rest' && v.good) { Snd.fx('rest'); if (sim.goodRests===1 && (level===1 || level===2) && sim.canReserve){guide.prompt=6;hint('unlock',false,false);} }
     if (v.type === 'born' && level > 0 && sim.t > 6) hint('born'); if (v.type === 'drained') hint('drained', true); if (v.type === 'latent' && sim.t > 6) hint('latent'); if (v.type === 'damage' && v.irae) hint('irae', true);
     if (v.type==='til') clearInput();
     if (v.type === 'pd1') { Snd.fx('dose'); hint(v.burst >= 15 ? 'pd1good' : 'pd1poor', v.burst < 15, false); } if (['ctla4', 'til', 'infused', 'reserve'].includes(v.type)) { Snd.fx('dose'); hint(v.type, false, false); }
     if (v.type === 'over') { $('toast').className = ''; toastT = 0; Snd.fx(v.win ? 'win' : 'lose'); endAt = 2.4; inp.down = false; }
   }
   if (sim.over) return;
-  if (!sim.active.pd1 && sim.L.kind === K.TUMOR && sim.t > 5 && sim.cells.some(c => c.hit > 0 && c.pd > .6)) hint('shield'); if (!sim.over && sim.load > sim.L.limit * .82) hint('load', true); if (sim.L.kind === K.INFECTED && sim.tissue < .85) hint('scar');
+  if (!sim.active.pd1 && sim.L.kind === K.TUMOR && sim.t > 5 && sim.cells.some(c => c.hit > 0 && c.pd > .3)) hint('shield'); if (!sim.over && sim.load > sim.L.limit * .82) hint('load', true); if (sim.L.kind === K.INFECTED && sim.tissue < .85) hint('scar');
 }
-const coachMark = () => touched || state !== 'play' || sim.over || sim.culture > 0 ? null : { x: sim.L.seeds[0][0], y: sim.L.seeds[0][1], label: T.coach };
+
 let lastT = 0, acc = 0, hudT = 0;
 function frame(now) {
   const dt = Math.min(.05, (now - lastT) / 1000 || 0), time = now / 1000; lastT = now; requestAnimationFrame(frame);
@@ -1274,12 +1772,19 @@ function frame(now) {
   if (state === 'play') {
     const kx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0), ky = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0);
     if (kx || ky || keys[' ']) { touched = inp.key = inp.aim = true; inp.down = !!keys[' ']; inp.x = clamp(inp.x + kx * 230 * dt, 0, W); inp.y = clamp(inp.y + ky * 230 * dt, 0, NICHE_Y - 10); } else if (inp.key) inp.down = inp.key = false;
-    acc += dt; while (acc >= 1 / 60) { sim.step(1 / 60, inp); acc -= 1 / 60; }
-    const ev = sim.ev.splice(0); field.events(ev); react(ev); if (endAt && (endAt -= dt) <= 0) { endAt = 0; state = 'sheet'; result(); }
+    if(practice){
+      exerciseFrame(dt);
+    }else{
+      acc += dt; while (acc >= 1 / 60) { sim.step(1 / 60, inp); acc -= 1 / 60; }
+      const ev = sim.ev.splice(0); field.events(ev); react(ev);updateGuide(dt);
+      if (endAt && (endAt -= dt) <= 0) { endAt = 0; state = 'sheet'; result(); }
+    }
   }
   if (toastT > 0) positionHint();
   if (toastT > 0 && state === 'play' && (toastT -= dt) <= 0) $('toast').className = '';
-  field.draw(dt, inp, time, coachMark()); if ((hudT -= dt) <= 0) { hudT = .08; hud(); Snd.mood(sim.mean, state === 'play' && !sim.over); } drawFace(dt, time);
+  const drawInput=practice && (practice.release || practice.step===3) ? {down:false} :
+    practice && (practice.charged || (practice.step===2 && inp.down && dist(inp,B)<=72)) ? {down:true,x:B.x,y:B.y} : inp;
+  field.draw(dt, drawInput, time); if ((hudT -= dt) <= 0) { hudT = .08; hud(); Snd.mood(sim.mean, state === 'play' && !sim.over); } drawFace(dt, time);
 }
 /* controles: no toque, o ponto de ataque fica acima do dedo para não ser coberto */
 const st = $('stage');
@@ -1291,12 +1796,20 @@ function move(ev) {
 }
 st.addEventListener('pointerdown', ev => {
   if (state !== 'play' || sim.over || ev.button !== 0 || inp.id != null || sim.culture>0) return;
+  if(practice && (practice.release||practice.step===3))return;
+  preferredControl=ev.pointerType==='touch'?'touch':'mouse';
   ev.preventDefault(); clearInput(); st.setPointerCapture?.(ev.pointerId);
   st.focus({ preventScroll: true }); inp.id = ev.pointerId; touched = inp.down = true; move(ev); Snd.init();
+  if(practice && !practice.step && dist(inp,A)<=69)practice.live=true;
 });
 st.addEventListener('pointermove', ev => { if (inp.down && ev.pointerId === inp.id) move(ev); });
 for (const n of ['pointerup', 'pointercancel','lostpointercapture']) st.addEventListener(n, ev => {
-  if (ev.pointerId === inp.id) { inp.down = false; inp.id = null; }
+  if (ev.pointerId === inp.id) {
+    inp.down=false;inp.id=null;
+    if(n==='pointerup')endGesture();
+    else if(practice)haltExercise();
+    else sim.wasDown=false;
+  }
 });
 st.addEventListener('contextmenu', ev => ev.preventDefault());
 addEventListener('keydown', ev => {
@@ -1311,17 +1824,28 @@ addEventListener('keydown', ev => {
   }
   if (state !== 'play' || sim.over) return;
   if (k === 'Escape' || k === 'p') { if (!ev.repeat) pause(); return; }
+  if(practice && (practice.release||practice.step===3))return;
   if (/^[1-4]$/.test(k) && sim.L.tools[k - 1]) { if (!ev.repeat && sim.use(sim.L.tools[k - 1]) && sim.culture > 0) clearInput(); tools(); return; }
   if (/^Arrow|^[wasd ]$/.test(k) && !(k === ' ' && ev.target.tagName === 'BUTTON') && inp.id == null && sim.culture<=0) {
-    ev.preventDefault(); st.focus({preventScroll:true}); keys[k] = true;
+    preferredControl='keys';ev.preventDefault(); st.focus({preventScroll:true}); keys[k] = true;
   }
 });
-addEventListener('keyup', ev => { delete keys[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key]; });
+addEventListener('keyup', ev => {
+  if(ev.key===' ' && keys[' '] && practice && inp.id==null){inp.down=false;endGesture();}
+  delete keys[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key];
+});
 addEventListener('blur', () => { clearInput(); pause(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); Snd.ctx?.suspend(); } else if (Snd.on) Snd.ctx?.resume(); });
 $('tools').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b && state === 'play') { if (sim.use(b.dataset.t) && sim.culture > 0) clearInput(); tools(); } });
 $('levels').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) { Snd.init(); carry = null; intro(+b.dataset.l); } });
-$('hPlay').onclick = () => { Snd.init(); intro(Math.max(0, stars.findIndex(s => !s))); }; $('hSci').onclick = science; $('hExperts').onclick = experts; $('bPause').onclick = pause;
+$('hLearn').onclick=()=>beginPractice();
+$('skipLearn').onclick=$('playNow').onclick=finishPractice;
+$('repeatLearn').onclick=()=>beginPractice();
+$('hPlay').onclick = () => {
+  if(!learned && !stars.some(Boolean)){beginPractice();return;}
+  Snd.init(); intro(Math.max(0, stars.findIndex(s => !s)));
+};
+ $('hSci').onclick = science; $('hExperts').onclick = experts; $('bPause').onclick = pause;
 $('bSound').onclick = () => { Snd.toggle(); applyLang(); };
 $('bLang').onclick = $('hLang').onclick = switchLang;
 const ro = new ResizeObserver(() => { field.resize(); home.resize(); if (sim?.over && !$('sheet').hidden && $('chart')) chart(sim.L.kind===K.INFECTED); }); ro.observe(st); ro.observe($('home'));
@@ -1329,6 +1853,7 @@ Snd.on = store.get('sound', true);
 applyLang(); newDemo(); requestAnimationFrame(frame);
 function openExpertLink() {
   if (state === 'home' && location.hash === '#experts') experts();
+  if (state === 'home' && location.hash === '#tutorial') beginPractice();
 }
 addEventListener('hashchange', openExpertLink);
 openExpertLink();
