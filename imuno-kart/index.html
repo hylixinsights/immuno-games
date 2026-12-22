@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <!-- Imuno-Kart v1.2 RECONSTRUIDA / RECONSTRUCTED: base v1.1, patch set recovered from the documented v2 successor; not the lost original. v2 multiplayer protocol retained. -->
-<meta name="imuno-kart-build" content="1.2-reconstructed; engine-v2">
+<meta name="imuno-kart-build" content="1.3-kids; engine-v3">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Imuno Kart</title>
@@ -720,6 +720,50 @@ body.split #raceWait:not(:empty){left:25%;width:40%;max-width:290px;padding:7px;
 #hud .notice.show{opacity:1}
 #pilot.glow,#pilot2.glow,#pilot.pop,#pilot2.pop{border-color:var(--plasma);box-shadow:0 0 12px #ffd23f80}
 @media (max-height:500px),(max-width:600px){#pilotToast1,#pilotToast2{top:calc(var(--st) + 74px);padding:4px 7px;font-size:13px}}
+
+/* Kids mode, single-thumb steering and finish celebration */
+#title .home{gap:min(4.6vh,4vw)}
+#title .choices{gap:clamp(8px,1.6vh,18px)}
+.startmenu.kidStart{--hi:#a2ffc5;--lo:#55e79c;--depth:#1c8d53;--edge:#d8ffe7}
+@media(max-aspect-ratio:6/5){#title .home{gap:2vh}.startmenu{height:clamp(40px,6vh,58px)}}
+@media(min-aspect-ratio:6/5) and (max-height:510px){#title .home{gap:2.5vh}.brand{font-size:13.5vh}.startmenu{height:9vh;min-height:29px;font-size:4.2vh}}
+#kidsInfo{font-size:15px;color:#c7f8ff;margin:0;line-height:1.25}
+#single .kidChoice,#tracks .kidChoice{order:-1;color:#93f4bb}
+#single .kidChoice[aria-pressed=true],#tracks .kidChoice[aria-pressed=true]{background:#72e6a6;color:#102725;box-shadow:0 2px 0 #327b58}
+#single #kidsInfo{grid-column:1/-1}
+.joy{display:none}
+#hud .drivePad .steer{display:none!important}
+#drStatus{font:800 12px/1 var(--ui);white-space:nowrap}
+#driftChip.ready{border-color:#ffd23f;box-shadow:0 0 14px #ffd23f66}
+@media(any-pointer:coarse),(hover:none){
+ #hud .drivePad .joy{--axis:0;display:flex;position:relative;align-items:center;justify-content:space-between;flex:0 1 min(36vw,180px);width:min(36vw,180px);height:var(--size);min-width:92px;pointer-events:auto;touch-action:none;border:2px solid #e4d8ff8c;background:#170b2acc;border-radius:100px;box-shadow:inset 0 0 14px #0006;padding:0 8px;box-sizing:border-box}
+ .joyRail{position:absolute;left:16%;right:16%;height:4px;top:calc(50% - 2px);background:#c8bbed66;border-radius:8px}
+ .joyArrow{font:800 27px/1 var(--ui);z-index:1;color:#e7e1fa}
+ .joyKnob{position:absolute;left:50%;top:50%;width:clamp(40px,10vw,61px);height:clamp(40px,10vw,61px);border:2px solid #fff3c4;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff2a5,#ffcc42 55%,#b66f1b);color:#34243e;font:800 25px/1 var(--ui);display:grid;place-items:center;box-shadow:0 3px 10px #0008;transform:translate(calc(-50% + var(--axis)*min(10vw,48px)),-50%);z-index:2;pointer-events:none}
+ .joy:focus-visible{outline:3px solid var(--cyto)}
+ body.split #hud .drivePad .joy{min-width:64px;flex:1;max-width:145px}
+ body.split .joyKnob{width:clamp(30px,6vw,48px);height:clamp(30px,6vw,48px);transform:translate(calc(-50% + var(--axis)*min(5vw,30px)),-50%)}
+ body.kids #hud .drivePad :is(.driftBtn,.brakeBtn){display:none!important}
+ body.kids #hud .drivePad{justify-content:space-between}
+ @media(max-width:560px){body.split #hud .drivePad .joy{grid-column:1/-1;grid-row:2;max-width:none;width:100%;height:var(--size)}body.split.kids #hud .drivePad{display:flex}body.split.kids #hud .drivePad .joy{min-width:65px}}
+}
+.winHero{position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:14px 12px 12px;border-radius:20px;border:1px solid #ffd23f9c;background:radial-gradient(ellipse at 50% 0,#69502e 0,#2d1b46 45%,#181125 100%);box-shadow:inset 0 0 40px #ffd23f12;grid-column:1/-1}
+#winIcon{display:grid;place-items:center;margin:0 auto 6px;width:64px;height:64px;border-radius:50%;background:#ffd23f;color:#35213d;box-shadow:0 0 32px #ffd23f80;animation:winPop .8s cubic-bezier(.2,1.5,.4,1) both}
+#winIcon svg{width:39px;height:39px;stroke-width:2}
+#winHero h2{color:#fff3b5;margin:7px 0;font-size:clamp(24px,5vw,40px);position:relative}
+#winHero p{margin:5px 0;color:#e8dbff;font-size:15px}
+.winStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0;position:relative}
+.winStats>div{border:1px solid #fff2;border-radius:12px;background:#160b2b99;padding:8px 4px;display:grid;gap:3px}
+.winStats strong{font:800 clamp(23px,5vw,36px)/1 var(--ui);color:var(--plasma)}
+.winStats span{font:600 13px/1.1 var(--ui);color:#e7defa}
+.winBurst{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.winBurst span{position:absolute;top:-20px;left:var(--left);width:8px;height:12px;background:var(--color);animation:winFall 3.8s var(--delay) ease-in both;border-radius:2px}
+@keyframes winFall{to{transform:translate(var(--dx),380px) rotate(750deg);opacity:.15}}
+@keyframes winPop{from{transform:scale(.25) rotate(-15deg);opacity:.15}to{transform:scale(1);opacity:1}}
+#podium .row{flex-wrap:wrap}#podium .row button{flex:1 1 auto;min-width:95px}
+#shareStatus:empty{display:none}
+@media(prefers-reduced-motion:reduce){#winIcon,.winBurst span{animation:none!important}.winBurst{display:none}}
+@media(min-width:560px) and (max-height:610px){.winHero{padding:7px 10px}.winStats{margin:5px 0}.winStats strong{font-size:23px}#winIcon{width:37px;height:37px;float:left}#winIcon svg{width:25px;height:25px}#winHero h2{font-size:23px}#winHero p{font-size:12px}.winStats>div{padding:4px}}
 </style>
 </head>
 <body>
@@ -747,6 +791,7 @@ body.split #raceWait:not(:empty){left:25%;width:40%;max-width:290px;padding:7px;
   <div class="choices">
     <button class="startmenu" id="solo"><i data-icon="solo"></i><span data-t="solo"></span><i data-icon="next"></i></button>
     <button class="startmenu dual" id="duo"><i data-icon="duo"></i><span data-t="duo"></span><i data-icon="next"></i></button>
+    <button class="startmenu kidStart" id="kidStart"><i data-icon="star"></i><span data-t="kidsMode"></span><i data-icon="next"></i></button>
   </div>
  </div>
  <footer>
@@ -758,7 +803,8 @@ body.split #raceWait:not(:empty){left:25%;width:40%;max-width:290px;padding:7px;
 <section id="single" class="screen modal">
  <div class="sheet compact">
   <p class="eyebrow" data-t="solo"></p><h2 data-t="mode"></h2>
-  <div class="picker" role="group" data-choice="level"><button data-t="easy" type="button"></button><button data-t="normal" type="button"></button><button data-t="hard" type="button"></button></div>
+  <div class="picker" role="group" data-choice="level"><button data-t="easy" type="button"></button><button data-t="normal" type="button"></button><button data-t="hard" type="button"></button><button class="kidChoice" data-t="kids" type="button"></button></div>
+  <p id="kidsInfo" data-t="kidsInfo" hidden></p>
   <button class="option" id="continueCup" hidden><i data-icon="flag"></i><span><b data-t="continueCup"></b><small></small></span><i data-icon="next"></i></button>
   <button class="option" id="bFree"><i data-icon="flag"></i><span><b data-t="btn.free"></b><small data-t="quickSub"></small></span><i data-icon="next"></i></button>
   <button class="option" id="bGp"><i data-icon="cup"></i><span><b data-t="btn.gp"></b><small data-t="btn.gp.s"></small></span><i data-icon="next"></i></button>
@@ -844,7 +890,7 @@ body.split #raceWait:not(:empty){left:25%;width:40%;max-width:290px;padding:7px;
 <section id="tracks" class="screen modal">
   <div class="sheet">
     <h2 data-t="trk.h">Escolha o tecido</h2>
-    <div class="raceOptions"><div class="picker" role="group" data-choice="level"><button data-t="easy" type="button"></button><button data-t="normal" type="button"></button><button data-t="hard" type="button"></button></div><div class="picker" role="group" data-choice="layout"><button data-t="standard" type="button"></button><button data-t="mirror" type="button"></button></div></div>
+    <div class="raceOptions"><div class="picker" role="group" data-choice="level"><button data-t="easy" type="button"></button><button data-t="normal" type="button"></button><button data-t="hard" type="button"></button><button class="kidChoice" data-t="kids" type="button"></button></div><div class="picker" role="group" data-choice="layout"><button data-t="standard" type="button"></button><button data-t="mirror" type="button"></button></div></div>
     <div class="tracks" id="trackGrid"></div>
     <div class="row"><button class="btn alt sm" id="trkBack" type="button" data-t="btn.back">Voltar</button></div>
   </div>
@@ -877,7 +923,7 @@ body.split #raceWait:not(:empty){left:25%;width:40%;max-width:290px;padding:7px;
   <div class="hchips">
     <div class="hchip" id="agChip"><canvas data-ico="ag" width="36" height="36"></canvas><span id="agN">0</span><div class="ag-bar"><div class="ag-fill" id="agFill"></div></div></div>
     <div class="hchip"><span id="spdN">0</span><small id="spdU">cm/s</small></div>
-    <div class="hchip" id="driftChip"><span data-t="hud.drift">DRIFT</span><div class="dr-bar"><div class="dr-fill" id="drFill"></div></div></div>
+    <div class="hchip" id="driftChip"><span data-t="hud.drift">DRIFT</span><div class="dr-bar"><div class="dr-fill" id="drFill"></div></div><span id="drStatus"></span></div>
   </div>
   <div id="toast" role="status"></div>
   <div id="countWrap">
@@ -887,6 +933,7 @@ body.split #raceWait:not(:empty){left:25%;width:40%;max-width:290px;padding:7px;
   <div id="rearWarn" data-t="close"></div>
   <div id="driftKey"><kbd>Shift</kbd> <span data-t="hud.driftKey">Drift</span>　<kbd>X</kbd> <span data-t="brake"></span></div>
   <div id="pad1" class="drivePad" role="group" aria-label="P1">
+    <div class="joy" id="joy" role="slider" tabindex="0" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><span class="joyRail"></span><span class="joyArrow">‹</span><span class="joyArrow">›</span><span class="joyKnob">↔</span></div>
     <button type="button" class="steer l" id="steerL" data-icon="next"></button>
     <button type="button" class="steer r" id="steerR" data-icon="next"></button>
     <button type="button" class="brakeBtn" id="brakeBtn" data-t="brake"></button>
@@ -894,6 +941,7 @@ body.split #raceWait:not(:empty){left:25%;width:40%;max-width:290px;padding:7px;
     <button type="button" class="driftBtn" id="driftBtn">DRIFT</button>
   </div>
   <div id="pad2" class="drivePad" role="group" aria-label="P2">
+    <div class="joy" id="joy2" role="slider" tabindex="0" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><span class="joyRail"></span><span class="joyArrow">‹</span><span class="joyArrow">›</span><span class="joyKnob">↔</span></div>
     <button type="button" class="steer l" id="steerL2" data-icon="next"></button>
     <button type="button" class="steer r" id="steerR2" data-icon="next"></button>
     <button type="button" class="brakeBtn" id="brakeBtn2" data-t="brake"></button>
@@ -936,11 +984,20 @@ body.split #raceWait:not(:empty){left:25%;width:40%;max-width:290px;padding:7px;
 <section id="podium" class="screen modal">
   <div class="sheet">
     <p class="eyebrow" data-t="pod.eyebrow">Grande Prêmio</p>
-    <h2 id="pdTitle"></h2>
+    <div id="winHero" class="winHero">
+    <div class="winBurst" aria-hidden="true"></div>
+    <div id="winIcon" aria-hidden="true"><i data-icon="cup"></i></div>
+    <h2 id="pdTitle"></h2><div class="winStats">
+      <div><strong id="winPoints">0</strong><span data-t="winPoints"></span></div>
+      <div><strong id="winRank">1</strong><span data-t="winRank"></span></div>
+      <div><strong id="winTime">0:00</strong><span data-t="totalTime"></span></div>
+    </div><p id="winLine"></p><p id="shareStatus" role="status"></p>
+  </div>
     <div class="podium" id="pdPodium"></div>
     <ol class="stand" id="pdStand"></ol>
     <div class="row">
       <button class="btn alt sm" id="pdMenu" type="button" data-t="btn.menu">Menu</button>
+      <button class="btn sm" id="pdShare" type="button" data-t="shareScore"></button><button class="btn alt sm" id="pdDownload" type="button" data-t="downloadScore"></button>
       <button class="btn sm" id="pdAgain" type="button" data-t="btn.again">Jogar de novo</button>
     </div>
   </div>
@@ -1004,7 +1061,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 (function () {
 'use strict';
 const tr=(en,pt)=>document.documentElement.lang==='en'?en:pt;
-const prefix='immuno-kart-v2-',label='imunokart-2',storageKey='imunokart.room.2';
+const prefix='immuno-kart-v3-',label='imunokart-3',storageKey='imunokart.room.3';
 const offline=()=>tr('Could not connect. Check the internet connection on both devices and try again.','Não foi possível abrir a conexão. Verifique a internet nos dois aparelhos e tente novamente.');
 const lost=()=>tr('The other player left or lost connection.','O outro jogador saiu ou perdeu a conexão.');
 const expired=()=>tr('This room expired. Create another room for a new code.','A sala expirou. Crie outra para receber um novo código.');
@@ -1022,7 +1079,7 @@ function pending(){
  try{
    const r=JSON.parse(sessionStorage.getItem(storageKey));
    if(r&&['host','guest'].includes(r.role)&&/^\d{6}$/.test(r.code)&&/^[a-f0-9]{32}$/.test(r.key)&&
-      [0,1,2].includes(r.level)&&r.until>Date.now()&&r.until<=Date.now()+ROOM_MS)return r;
+      [0,1,2,3].includes(r.level)&&r.until>Date.now()&&r.until<=Date.now()+ROOM_MS)return r;
  }catch(_){}
  forget();return null
 }
@@ -1223,7 +1280,7 @@ for(const event of ['pageshow','online','focus'])window.addEventListener(event,w
 for(const event of ['visibilitychange','resume'])document.addEventListener(event,wake);
 function invite(code){
  const url=new URL(location.href);
- url.search='?v=2&lang='+(document.documentElement.lang==='en'?'en':'pt');url.hash='sala='+code;return url.href
+ url.search='?v=1.3&lang='+(document.documentElement.lang==='en'?'en':'pt');url.hash='sala='+code;return url.href
 }
 function drawQR(el,code){
  if(!el||typeof qrcode!=='function')return;
@@ -1445,7 +1502,9 @@ TRACKS.push(
   legend:[['rbc','h.rbc'],['lyT','h.ly'],['dcell','h.dcell'],['virus','h.virus']]}
 );
 const ROUTES={classic:[0,1,2,3],cup:[0,1,2,3,4,5,6,7,10,13,8,11,14,9,12,15]};
-const LEVELS=['easy','normal','hard'];
+const KIDS=3;
+const LEVELS=['easy','normal','hard','kids'];
+const routeFor=g=>g.type==='cup'&&g.level===KIDS?ROUTES.cup.slice(0,8):ROUTES[g.type];
 const OBJ={
  rbc:{hw:.13,size:520,h:170,bob:40,haz:1},
  virus:{hw:.12,size:500,h:190,bob:60,haz:1,path:1},
@@ -1572,7 +1631,7 @@ function message(type,v){
   if(!net.locked&&S.cell===v)S.cell=(S.cell+1)%6;
   checkPicks();renderCells();return;
  }
- if(type==='track'&&net.side&&net.stage==='waiting'&&Array.isArray(v)&&v[0]>>>0===v[0]&&v[0]<TRACKS.length&&v[1]>>>0===v[1]&&[0,1,2].includes(v[2])&&typeof v[3]==='boolean'){
+ if(type==='track'&&net.side&&net.stage==='waiting'&&Array.isArray(v)&&v[0]>>>0===v[0]&&v[0]<TRACKS.length&&v[1]>>>0===v[1]&&[0,1,2,3].includes(v[2])&&typeof v[3]==='boolean'){
    G.trackSel=v[0];net.seed=v[1];net.level=v[2];net.mirror=v[3];openIntro(v[0]);return;
  }
  if(type==='ready'&&v===net.n){net.otherReady=true;attempt();return}
@@ -1616,7 +1675,7 @@ function paceSample(dt){
 }
 const keyB={left:false,right:false,down:false,brake:false,drift:false};
 function encodeInput(){
- const i=playerInput(),m=(i.steer+1)|(i.drift?4:0)|(net.pressed?8:0)|(i.brake?16:0);net.pressed=false;return m;
+ const i=playerInput(),m=((Math.abs(i.steer)<.16?0:Math.sign(i.steer))+1)|(i.drift?4:0)|(net.pressed?8:0)|(i.brake?16:0);net.pressed=false;return m;
 }
 function decodeInput(m){return {steer:(m&3)-1,drift:!!(m&4),brake:!!(m&16)}}
 function simulate(dt){
@@ -1697,21 +1756,21 @@ let savedCup=null,temporary=false;
 function readCup(){
  try{
   const o=JSON.parse(localStorage.getItem(cupSlot));
-  if(o?.type==='cup'&&Number.isInteger(o.i)&&o.i>0&&o.i<ROUTES.cup.length&&
-     Number.isInteger(o.cell)&&CELLS[o.cell]&&[0,1,2].includes(o.level)&&
+  if(o?.type==='cup'&&Number.isInteger(o.i)&&o.i>0&&o.i<routeFor(o).length&&
+     Number.isInteger(o.cell)&&CELLS[o.cell]&&[0,1,2,3].includes(o.level)&&
      CELLS.every(c=>Number.isInteger(o.pts?.[c.id])&&o.pts[c.id]>=0&&o.pts[c.id]<=o.i*10)&&
      CELLS.reduce((n,c)=>n+o.pts[c.id],0)===28*o.i&&Number.isFinite(o.total)&&o.total>=0)savedCup=o;
  }catch{temporary=true}
 }
 function checkpoint(){
  const g=G.gp;if(g.type!=='cup')return;
- savedCup=g.i+1<ROUTES.cup.length?{type:'cup',i:g.i+1,total:g.total,cell:g.cell,level:g.level,pts:{...g.pts}}:null;
+ savedCup=g.i+1<routeFor(g).length?{type:'cup',i:g.i+1,total:g.total,cell:g.cell,level:g.level,pts:{...g.pts}}:null;
  try{if(savedCup)localStorage.setItem(cupSlot,JSON.stringify(savedCup));else localStorage.removeItem(cupSlot);temporary=false}
  catch{temporary=true}
 }
-function stage(g){return t('in.stage',{n:g.i+1,total:ROUTES[g.type].length})}
+function stage(g){return t('in.stage',{n:g.i+1,total:routeFor(g).length})}
 function openStage(){
- const g=G.gp,code=ROUTES[g.type][g.i];
+ const g=G.gp,code=routeFor(g)[g.i];
  g.mirror=code>=TRACKS.length;openIntro(code%TRACKS.length);
 }
 function resumeCup(){
@@ -1732,6 +1791,7 @@ function refreshChoices(){
  }
  $('trackGrid').classList.toggle('mirrored',S.mirror);
  $('bCup').querySelector('b').textContent=t(savedCup?'newCup':'cup');
+ $('bCup').querySelector('small').textContent=t(S.level===KIDS?'kidsCupSub':'cupSub');$('kidsInfo').hidden=S.level!==KIDS;
  const b=$('continueCup');b.hidden=!savedCup;
  if(savedCup)b.querySelector('small').textContent=stage(savedCup)+' · '+t('c.'+CELLS[savedCup.cell].id+'.s')+' · '+t(LEVELS[savedCup.level]);
 }
@@ -1756,7 +1816,7 @@ function backIntro(){
 }
 function inviteBindings(click){
  for(const b of document.querySelectorAll('[data-back]'))b.onclick=()=>{sfx.ui();show(b.dataset.back)};
- click('solo',()=>show('single'));click('duo',()=>show('multi'));
+ click('solo',()=>show('single'));click('duo',()=>show('multi'));click('kidStart',()=>{S.level=KIDS;save();show('single')});
  click('bExperts',()=>show('experts'));click('bCredits',()=>show('credits'));
  click('host',()=>{net.locked=false;connectRoom('host')});
  click('join',()=>{net.role='guest';net.stage='input';show('lobby');displayRoom();$('pin').focus()});
@@ -2018,6 +2078,24 @@ Object.assign(words,{
 });
 words.cupWin=['Você venceu a Copa!','You won the Cup!'];
 words.totalTime=['Tempo total','Total time'];
+Object.assign(words,{
+ kids:['Kids','Kids'],kidsMode:['Modo Kids','Kids mode'],kidProtect:['Proteção Kids!','Kids protection!'], kidsInfo:['Direção assistida, rivais mais lentos, proteção contra batidas e turbo automático.','Steering assist, slower rivals, crash protection and automatic boosts.'],
+ kidsCupSub:['8 pistas · Copa Kids','8 tracks · Kids Cup'],
+ kidsCtl:['Deslize o joystick com o dedão. O kart acelera, ajuda nas curvas e ganha turbo sozinho. Toque no raio para usar itens!','Slide the joystick with your thumb. The kart accelerates, helps you turn and boosts automatically. Tap the lightning button to use items!'],
+ kidsKeys:['Use ←/→ ou A/D para dirigir. O kart ajuda nas curvas e dá turbo automaticamente; Espaço usa itens.','Use ←/→ or A/D to steer. The kart helps you turn and boosts automatically; Space uses items.'],
+ joy:['Direção: deslize para os lados','Steering: slide left or right'],
+ 'm.ctl.touch':['Deslize o joystick para os lados. Segure DRIFT na curva com o outro dedão; solte quando o medidor ficar azul ou dourado.','Slide the joystick left or right. Hold DRIFT through turns with your other thumb; release when the meter turns blue or gold.'],
+ touch2:['Cada piloto tem seu próprio joystick e botão de item. Segure DRIFT na curva e solte para ganhar turbo.','Each player has a joystick and item button. Hold DRIFT through a bend, then release for a boost.'],
+ 'how.1':['A célula acelera sozinha. No celular, deslize o joystick para os lados. Com teclado use ←/→ ou A/D.','Your cell accelerates automatically. On mobile, slide the joystick sideways. On keyboard use ←/→ or A/D.'],
+ 'how.drift':['Drift é derrapar na curva: 1. Vire para o lado da curva. 2. Segure DRIFT (ou Shift) ao virar. 3. Quando as faíscas forem azuis, solte para ganhar turbo; douradas dão mais. No Kids o turbo é automático.','Drift means sliding through a bend: 1. Steer into the turn. 2. Hold DRIFT (or Shift) as you steer. 3. Release at blue sparks for a boost, or gold for a bigger one. Kids boosts automatically.'],
+ driftCharge:['Carregando…','Charging…'],driftRelease:['SOLTE!','RELEASE!'],driftGold:['SUPER! SOLTE!','SUPER! RELEASE!'],
+ autoBoost:['Turbo automático!','Auto boost!'], winPoints:['Pontos','Points'],winRank:['Colocação','Rank'],
+ winComplete:['VOCÊ ZEROU!','YOU DID IT!'],winChampion:['CAMPEÃO!','CHAMPION!'],
+ winLine:['Você completou {n} etapas com {cell}!','You completed {n} stages with {cell}!'],
+ shareScore:['Compartilhar resultado','Share result'],downloadScore:['Salvar imagem','Save image'],
+ shareCopied:['Resultado copiado!','Result copied!'],shareSaved:['Imagem pronta para compartilhar!','Image ready to share!'],
+ shareText:['Zerei o Imuno Kart! {rank} · {pts} pontos · {level} · {time}.','I completed Imuno Kart! {rank} · {pts} points · {level} · {time}.']
+});
 for(const [key,[pt,en]] of Object.entries(words)){I18N.pt[key]=pt;I18N.en[key]=en;}
 const paths={
   solo:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z"/>',
@@ -2452,7 +2530,7 @@ function newRace(ti,demo){
   populate(race);
   // Reflect the course in world coordinates, including the phase of moving hazards.
   for(const s of race.segs){
-    if(s.gate&&race.level===0)s.gate.h+=.055;
+    if(s.gate&&(race.level===0||race.level===KIDS))s.gate.h+=race.level===KIDS?.16:.055;
     if(!race.mirror)continue;
     s.curve=-s.curve;
     if(s.pad)s.pad.x=-s.pad.x;
@@ -2485,13 +2563,14 @@ function newRace(ti,demo){
 
 // ---------- 6. física, drift, vácuo, itens e IA
 const keys={left:false,right:false,down:false,brake:false,drift:false};
-const touch={l:false,r:false,drift:false,brake:false},touchB={...touch},heldTouches=new Map();
+const touch={l:false,r:false,axis:0,drift:false,brake:false},touchB={...touch},heldTouches=new Map();
 function playerInput(k=keys,pad=touch){
-  return {steer:Number(k.right||pad.r)-Number(k.left||pad.l),brake:k.brake||pad.brake,drift:k.drift||k.down||pad.drift};
+  const digital=Number(k.right||pad.r)-Number(k.left||pad.l);return {steer:digital||pad.axis||0,brake:k.brake||pad.brake,drift:k.drift||k.down||pad.drift};
 }
 function syncTouches(){
-  for(const pad of [touch,touchB])pad.l=pad.r=pad.drift=pad.brake=false;
-  for(const finger of heldTouches.values())finger.pad[finger.action]=true;
+  for(const pad of [touch,touchB]){pad.l=pad.r=pad.drift=pad.brake=false;pad.axis=0}
+  for(const finger of heldTouches.values()){if(finger.action==='axis')finger.pad.axis=finger.axis;else finger.pad[finger.action]=true;}
+  for(const [id,pad] of [['joy',touch],['joy2',touchB]]){const el=$(id);el.style.setProperty('--axis',pad.axis);el.setAttribute('aria-valuenow',Math.round(100*pad.axis));}
 }
 function padStatus(race){
   $('brakeBtn').classList.toggle('on',touch.brake||keys.brake);
@@ -2511,7 +2590,8 @@ function padStatus(race){
 const PACE_CPU=[
  {pace:.768,look:.36,period:.155,accuracy:.75,starts:.10,drift:.25,pull:.030,wait:.065,attack:.08},
  {pace:.835,look:.47,period:.105,accuracy:.89,starts:.45,drift:.55,pull:.045,wait:.055,attack:.16},
- {pace:.892,look:.56,period:.072,accuracy:.98,starts:.84,drift:.85,pull:.055,wait:.035,attack:.24}
+ {pace:.892,look:.56,period:.072,accuracy:.98,starts:.84,drift:.85,pull:.055,wait:.035,attack:.24},
+ {pace:.59,look:.31,period:.19,accuracy:.69,starts:0,drift:0,pull:.01,wait:.10,attack:0}
 ];
 function initCPU(race,k,p){
   // A demonstração pode trocar de pista antes da escolha do anfitrião.
@@ -2698,7 +2778,7 @@ function fire(k){
   else if(it==='ab'){race.shots.push({shot:true,x:k.x,z:k.z+260,spd:k.speed+11500,life:1.6,owner:k});if(mine)sfx.use();}
   else if(it==='ifn'){k.shield=6.2;if(mine)sfx.item();addFloat(race,k,k.x,k.z,t('item.ifn'),'#56e3ff');}
   else if(it==='il10'){
-    for(const o of race.karts)if(o!==k&&!o.finished)o.slow=3.3;
+    for(const o of race.karts)if(o!==k&&!o.finished)o.slow=race.level===KIDS&&o.isP?.4:3.3;
     race.il10Wave=1;
     if(mine){sfx.il10();pilotToast(k,t('m.il10'),'good')}
     for(const o of race.karts)if(o!==k&&!o.finished&&localPilot(race,o))pilotToast(o,t('m.hitSlow'),'bad');
@@ -2711,6 +2791,12 @@ function hintOnce(k,key,cls){const id=k.idx+key;if(G.hints[id])return;G.hints[id
 
 function hitObj(race,k,o){
   const T=OBJ[o.type],c=k.cell,P=localPilot(race,k),cam=cameraOf(race,k),sgn=k.x>=o.x?1:-1;
+  // Kids still see all biological encounters, but hard hits are forgiving.
+  if(race.level===KIDS&&k.isP&&T.haz&&!(o.type==='bact'&&c.phago||o.type==='infc'&&c.cyto||o.type==='virus'&&k.shield>0)){
+    if(k.inv>0)return;
+    k.speed*=.93;k.inv=.55;o.cd[k.idx]=race.t+.75;
+    if(P){sfx.bump();hintOnce(k,'kidProtect','good');}return;
+  }
   // During recovery, harmful encounters pass through without consuming the target.
   if(k.inv>0&&T.haz&&!(o.type==='bact'&&c.phago||o.type==='infc'&&c.cyto||o.type==='virus'&&k.shield>0))return;
   switch(o.type){
@@ -2765,12 +2851,12 @@ function hitGate(race,k,gt){
   if(k.inv>0)return;
   const lo=gt.x-gt.h+KHW*.7,hi=gt.x+gt.h-KHW*.7;
   if(k.x>=lo&&k.x<=hi)return;
-  k.x=clamp(k.x,lo+.03,hi-.03);k.speed*=.34;k.turbo=0;k.drift=0;k.driftT=0;
+  k.x=clamp(k.x,lo+.03,hi-.03);if(race.level===KIDS&&k.isP){k.speed*=.95;return;}k.speed*=.34;k.turbo=0;k.drift=0;k.driftT=0;
   if(localPilot(race,k)){const cam=cameraOf(race,k);pilotToast(k,t(gt.kind==='valve'?'m.valve':'m.fiber'),'bad');sfx.hit();cam.shake=.35;}
 }
 
 function updateKart(race,k,inp,dt){
-  const local=localPilot(race,k),c=k.cell,segs=race.segs,going=race.state==='go'||race.state==='done';
+  const local=localPilot(race,k),c=k.cell,segs=race.segs,going=race.state==='go'||race.state==='done',kid=race.level===KIDS&&k.isP&&!race.demo;
   if(k.turbo>0)k.turbo-=dt;if(k.shield>0)k.shield-=dt;if(k.slow>0)k.slow-=dt;if(k.inv>0)k.inv-=dt;
   if(k.hop>0)k.hop=Math.max(0,k.hop-dt*4.5);
 
@@ -2796,9 +2882,10 @@ function updateKart(race,k,inp,dt){
     top*=1+delta*fade*(delta>0?d.pull:d.wait);
     if(going)useCPU(race,k);
   }
+  if(kid)top*=1.06;
   if(k.turbo>0)top*=1.33;
-  if(k.slow>0)top*=.56;
-  if(k.scr>0){k.scr-=dt;top*=.64;}
+  if(k.slow>0)top*=kid?.93:.56;
+  if(k.scr>0){k.scr-=dt;top*=kid?.95:.64;}
   if(k.drift!==0)top*=k.arc>0 ? .985 : .76;
   if(k.finished){k.doneT+=dt;top*=k.doneT<1.2?.55:0;}
 
@@ -2814,11 +2901,18 @@ function updateKart(race,k,inp,dt){
   if(k.speed<0)k.speed=0;
 
   const sp=k.speed/MAXSPD;
-  const st=k.spin>0?0:inp.steer;
+  let st=k.spin>0?0:inp.steer;
+  if(kid&&going&&!k.finished){
+    // Leave steering in the child's hands; counter centrifugal force and gently return from edges.
+    const manual=clamp(st,-1,1),lead=seg.curve*sp*sp*.33/(2.55*c.hnd);
+    st=clamp(manual*.76+lead-(Math.abs(manual)<.12?k.x*.62:Math.sign(k.x)*Math.max(0,Math.abs(k.x)-.70)*1.25),-1,1);
+    if(Math.abs(seg.curve)>.65&&sp>.52&&k.turbo<.05){k.kidCharge=(k.kidCharge||0)+dt;if(k.kidCharge>.85){k.kidCharge=0;k.turbo=1.18;k.drifts++;if(local){sfx.miniTurbo(1);pilotToast(k,t('autoBoost'),'good',900);}}}
+    else k.kidCharge=0;
+  }
 
   // Drift e miniturbo
   if(going&&!race.demo&&!k.finished&&k.spin<=0){
-    if(inp.drift&&sp>.44&&k.scr<=0){
+    if(!kid&&inp.drift&&sp>.44&&k.scr<=0){
       if(k.drift===0&&st!==0){
         k.drift=st>0?1:-1;k.driftT=0;k.arc=0;k.hop=1;if(local)sfx.hop();
       }else if(k.drift!==0){
@@ -2853,7 +2947,7 @@ function updateKart(race,k,inp,dt){
     k.x-=dt*2*sp*sp*seg.curve*centMul;
   }
   if(k.x>.91||k.x<-.91){
-    k.x=clamp(k.x,-.91,.91);k.scr=.12;if(k.drift){k.drift=0;k.driftT=0;k.hop=0}
+    k.x=clamp(k.x,-.91,.91);k.scr=kid?0:.12;if(k.drift){k.drift=0;k.driftT=0;k.hop=0}
     if(k.isP&&!race.demo&&sp>.3&&Math.random()<dt*22)race.parts.push({x:k.x*ROAD*1.08,y:120,z:k.z,vx:-Math.sign(k.x)*900,vy:600+Math.random()*700,vz:k.speed*.8,life:.3,col:'#ffe9a8',s:40});
   }
 
@@ -2934,7 +3028,7 @@ function updateRace(dt){
     $('startHint').classList.toggle('on',!race.demo&&c<=2.5&&c>.6);
     if(c<=.6){
       race.state='go';$('startHint').classList.remove('on');
-      for(const k of race.karts)if(k.cell.startTurbo)k.turbo=1.7;
+      for(const k of race.karts){if(k.cell.startTurbo)k.turbo=1.7;if(race.level===KIDS&&k.isP)k.launch=true;}
       for(const kart of race.karts)if(kart.launch){
        kart.turbo=Math.max(kart.turbo,1.75)+(kart.cell.startTurbo?.7:0);
        if(localPilot(race,kart)){sfx.turbo();pilotToast(kart,t('m.rocket'),'good',1100)}
@@ -2982,7 +3076,7 @@ function updateRace(dt){
     for(const k of race.karts){
       if(k===s.owner||k.finished||k.inv>0)continue;
       if(k.z>=z0-140&&k.z<=s.z+140&&Math.abs(k.x-s.x)<.34){
-        k.slow=Math.max(k.slow,2.2);k.speed*=.68;hitRival=true;
+        k.slow=Math.max(k.slow,race.level===KIDS&&k.isP?.4:2.2);k.speed*=race.level===KIDS&&k.isP?.95:.68;hitRival=true;
         burst(race,{x:k.x,z:k.z,type:'box'},'#ffd23f',10,k.speed);
         if(localPilot(race,k)||localPilot(race,s.owner)){
           sfx.pop();pilotToast(k,t('m.tagged'),'bad');pilotToast(s.owner,t('m.opso'),'good');
@@ -3596,6 +3690,7 @@ function pulseHUD(el,cls,ms){
 function pulseAgChip(k){pulseHUD($(split()||net.online?(k===G.race.player?'pilot':'pilot2'):'agChip'),'glow',220)}
 function show(id){
   G.screen=id;if(id==='single'||id==='tracks')refreshChoices();document.body.dataset.page=id;if(document.activeElement?.closest('.screen')&&document.activeElement.closest('.screen').id!==id)document.activeElement.blur();
+  document.body.classList.toggle('kids',G.race?.level===KIDS);
   document.body.classList.toggle('split',split());document.body.classList.toggle('online',net.online);
   G.paint=true;clearTimeout(toastT);$('toast').className='';
   for(const id of ['pilotToast1','pilotToast2']){const el=$(id);clearTimeout(el.timer);el.className='notice'}
@@ -3610,7 +3705,7 @@ function show(id){
 function applyLang(){
   document.documentElement.lang=S.lang==='en'?'en':'pt-BR';
   for(const el of document.querySelectorAll('[data-t]'))el.textContent=t(el.dataset.t);
-  $('logo1').textContent='IMUNO';localize();refreshChoices();
+  $('logo1').textContent='IMUNO';localize();for(const id of ['joy','joy2'])$(id).setAttribute('aria-label',t('joy'));refreshChoices();
   $('backLink').href='https://immuno.games/?lang='+S.lang;
   $('langBtn').textContent=S.lang==='en'?'PT':'EN';
   $('langBtn').setAttribute('aria-label',S.lang==='en'?'Mudar para português':'Switch to English');
@@ -3667,7 +3762,7 @@ function renderIntro(){
   $('inName').textContent=t('t.'+tr.id);$('inDesc').textContent=t('t.'+tr.id+'.d');
   let fine=false;try{fine=matchMedia('(hover:hover) and (pointer:fine)').matches;}catch(e){}
   $('inGo').disabled=net.online&&!!net.ready;$('inGo').textContent=t(net.online?(net.ready?'hold':'ready'):'btn.start');
-  $('inCtl').textContent=split()?t(coarse()?'touch2':'keys2'):t(!coarse()&&fine?'m.ctl.key':'m.ctl.touch');
+  $('inCtl').textContent=race.level===KIDS?t(coarse()?'kidsCtl':'kidsKeys'):split()?t(coarse()?'touch2':'keys2'):t(!coarse()&&fine?'m.ctl.key':'m.ctl.touch');
   const ul=$('inLegend');ul.innerHTML='';
   tr.legend.forEach(l=>{
     const li=document.createElement('li'),adv=cellHasAdv(pc,l[0])&&!split();
@@ -3721,6 +3816,7 @@ function hudTick(){
   dc.classList.toggle('on',P.drift!==0);
   dc.classList.toggle('lv2',P.driftT>=1.05);
   if(P.drift!==0)$('drFill').style.width=Math.min(100,(P.driftT/1.05)*100)+'%';
+  dc.classList.toggle('ready',P.driftT>=.45);$('drStatus').textContent=P.driftT>=1.05?t('driftGold'):P.driftT>=.45?t('driftRelease'):t('driftCharge');
 
   // Aviso de rival logo atrás
   let rear=false;
@@ -3751,6 +3847,7 @@ function showResults(){
   const key=bestKey(tr,race),best=S.best[key],time=split()?Math.min(P.time,otherPlayer().time):P.time;if(!best||time<best){S.best[key]=time;race.record=!!best;save();}
   if(G.mode==='gp'&&!race.scored){race.scored=true;G.gp.total+=P.time;G.gp.last=ord.map(k=>k.cell.id);ord.forEach((k,i)=>{G.gp.pts[k.cell.id]=(G.gp.pts[k.cell.id]||0)+GP_PTS[i];});checkpoint();}
   AU.stopMusic();AU.engine(false,0,false,false);
+  if(G.mode==='gp'&&G.gp.i===routeFor(G.gp).length-1){celebrate();return;}
   show('results');renderResults();
 }
 function renderResults(){
@@ -3782,8 +3879,8 @@ function renderResults(){
     btn('rematch',false,()=>{net.replay=true;say('again',net.n);row.lastChild.textContent=t('hold');row.lastChild.disabled=true;retryOnline()});
   }else if(G.mode==='gp'){
     btn('btn.menu',true,toTitle);
-    if(G.gp.i<ROUTES[G.gp.type].length-1)btn('btn.nextStage',false,()=>{G.gp.i++;openStage();});
-    else btn('btn.podium',false,()=>{show('podium');renderPodium();spawnConfetti();});
+    if(G.gp.i<routeFor(G.gp).length-1)btn('btn.nextStage',false,()=>{G.gp.i++;openStage();});
+    else btn('btn.podium',false,celebrate);
   }else{
     btn('btn.menu',true,toTitle);btn('btn.other',true,()=>{releaseRace();show('tracks');renderTracks();});btn('btn.retry',false,()=>openIntro(G.trackSel));
   }
@@ -3794,11 +3891,56 @@ function renderPodium(){
   const me=rows.findIndex(r=>r.isP)+1;
   const cup=G.gp.type==='cup';
   $('podium').querySelector('.eyebrow').textContent=t(cup?'cup':'pod.eyebrow')+' · '+t(LEVELS[G.gp.level])+' · '+t('totalTime')+' '+fmtTime(G.gp.total);
-  $('pdTitle').textContent=me===1?t(cup?'cupWin':'pod.win'):t('pod.place',{n:me+ordS(me)});
+  $('pdTitle').textContent=t(me===1?'winChampion':'winComplete');
+  const pts=rows[me-1].pts;
+  $('winPoints').textContent=pts+' / '+(routeFor(G.gp).length*10);
+  $('winRank').textContent=me+ordS(me);$('winTime').textContent=fmtTime(G.gp.total);
+  $('winLine').textContent=t('winLine',{n:routeFor(G.gp).length,cell:t('c.'+rows[me-1].cell.id)});
+  G.finishShare={rank:me,points:pts,total:routeFor(G.gp).length*10,level:G.gp.level,time:fmtTime(G.gp.total),cell:G.gp.cell};
   const pd=$('pdPodium');pd.innerHTML='';
   [1,0,2].forEach(i=>{const r=rows[i],d=document.createElement('div');d.className='p'+(i+1);const c=cv(200,200);c.getContext('2d').drawImage(KFRONT[r.cell.i],0,0,200,200);d.appendChild(c);const nm=document.createElement('span');nm.textContent=t('c.'+r.cell.id+'.s');d.appendChild(nm);const st=document.createElement('i');st.textContent=i+1;d.appendChild(st);pd.appendChild(d);});
   const ol=$('pdStand');ol.innerHTML='';
   rows.forEach((r,i)=>ol.appendChild(standRow({cell:r.cell,isP:r.isP},i+1,'',r.pts+' '+t('res.pts'))));
+}
+function celebrate(){
+ show('podium');$('shareStatus').textContent='';renderPodium();spawnConfetti();
+ const burst=$('winHero').querySelector('.winBurst');burst.replaceChildren();
+ const colors=['#ffd23f','#5ce6a0','#60e1ff','#ff81ad','#b58cff'];
+ for(let i=0;i<52;i++){const el=document.createElement('span');el.style.setProperty('--left',(Math.random()*100)+'%');el.style.setProperty('--dx',(Math.random()*180-90)+'px');el.style.setProperty('--delay',(Math.random()*1.1)+'s');el.style.setProperty('--color',colors[i%colors.length]);burst.append(el);}
+ [523,659,784,1046,784,1046].forEach((f,i)=>AU.tone(f,.22,'triangle',.12,0,i*.12));
+}
+function scoreText(){
+ const r=G.finishShare;return t('shareText',{rank:r.rank+ordS(r.rank),pts:r.points,level:t(LEVELS[r.level]),time:r.time})+' https://immuno.games/imuno-kart/';
+}
+function scoreImage(){
+ const r=G.finishShare,c=cv(1080,1080),g=c.getContext('2d'),gr=g.createLinearGradient(0,0,1080,1080);
+ gr.addColorStop(0,'#201236');gr.addColorStop(.5,'#43235b');gr.addColorStop(1,'#1a102b');g.fillStyle=gr;g.fillRect(0,0,1080,1080);
+ g.strokeStyle='#ffd23f';g.lineWidth=8;g.strokeRect(35,35,1010,1010);
+ g.textAlign='center';g.fillStyle='#ffd23f';g.font='800 62px sans-serif';g.fillText('IMUNO KART',540,130);
+ g.fillStyle='#fff4e0';g.font='bold 43px sans-serif';g.fillText(t(r.rank===1?'winChampion':'winComplete'),540,211);
+ g.drawImage(KFRONT[r.cell],327,242,426,426);
+ g.fillStyle='#ffd23f';g.font='bold 102px sans-serif';g.fillText(r.points+' / '+r.total,540,765);
+ g.fillStyle='#fff4e0';g.font='bold 36px sans-serif';g.fillText(t('winPoints')+'  ·  '+r.rank+ordS(r.rank)+'  ·  '+t(LEVELS[r.level]),540,825);
+ g.font='32px sans-serif';g.fillText(t('totalTime')+'  '+r.time,540,886);g.fillStyle='#80e5f4';g.font='bold 34px sans-serif';g.fillText('immuno.games',540,990);
+ return c;
+}
+function saveScoreImage(){
+ const c=scoreImage();c.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Imuno-Kart-resultado.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);$('shareStatus').textContent=t('shareSaved');},'image/png');
+}
+async function shareScore(){
+ if(!G.finishShare)return;
+ const msg=scoreText();
+ try{
+  if(navigator.share){
+    let payload={title:'Imuno Kart',text:msg};
+    try{const data=scoreImage().toDataURL('image/png').split(',')[1],bytes=Uint8Array.from(atob(data),ch=>ch.charCodeAt(0));const file=new File([bytes],'Imuno-Kart-resultado.png',{type:'image/png'});
+      if(navigator.canShare?.({files:[file]}))payload={...payload,files:[file]};
+    }catch(_){}
+    await navigator.share(payload);return;
+  }
+  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(msg);$('shareStatus').textContent=t('shareCopied');return;}
+ }catch(e){if(e?.name==='AbortError')return;}
+ const box=document.createElement('textarea');box.value=msg;box.readOnly=true;box.setAttribute('aria-label',t('shareScore'));$('shareStatus').replaceChildren(box);box.select();
 }
 function toTitle(){disconnect();G.mode=null;G.gp=null;G.paused=false;AU.engine(false,0,false,false);releaseRace();show('title');}
 function setPause(p,remote=false){
@@ -3838,46 +3980,45 @@ function bindUI(){
   click('pzRestart',()=>{G.paused=false;const ti=G.race.ti;openIntro(ti);go();});
   click('pzSound',()=>setSound(!S.sound));
   click('pzQuit',toTitle);
-  click('pdMenu',toTitle);click('pdAgain',()=>startMode('gp'));
+  click('pdMenu',toTitle);click('pdAgain',()=>startMode('gp'));click('pdShare',shareScore);click('pdDownload',saveScoreImage);
   click('langBtn',()=>{S.lang=S.lang==='en'?'pt':'en';applyLang();save();try{const u=new URL(location.href);u.searchParams.set('lang',S.lang);history.replaceState(null,'',u)}catch{}});
   $('sndBtn').addEventListener('click',()=>{setSound(!S.sound);sfx.ui();});
   const fsb=$('fsBtn');
   if(!document.fullscreenEnabled)fsb.style.display='none';
   fsb.addEventListener('click',()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{});}catch(e){}});
-  // Bind each pointer to the player's own half until release, even when a thumb crosses the divider.
+  // A horizontal thumbstick for each player; capture the pointer until release.
   for(const second of [false,true]){
     const surface=second?$('second'):canvas,suffix=second?'2':'',pad=second?touchB:touch;
-    const left=$('steerL'+suffix),right=$('steerR'+suffix),item=second?$('tool2'):$('itemBtn');
+    const joy=$('joy'+suffix),item=second?$('tool2'):$('itemBtn');
     const active=()=>G.screen==='race'&&!G.paused&&(!second||split());
     const activate=()=>{if(!active())return;AU.init();if(second)fire(G.race.karts[4]);else useItem()};
     item.addEventListener('click',e=>{if(!e.pointerType&&!e.detail&&!e.sourceCapabilities?.firesTouchEvents)activate()});
     item.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();activate()});
-    for(const [target,action] of [[surface,'steer'],[left,'l'],[right,'r'],[$('brakeBtn'+suffix),'brake'],[$('driftBtn'+suffix),'drift']]){
+    for(const [target,action] of [[surface,'axis'],[joy,'axis'],[$('brakeBtn'+suffix),'brake'],[$('driftBtn'+suffix),'drift']]){
       target.addEventListener('pointerdown',e=>{
         if(!active()||e.button!==0)return;
+        if(target===surface&&e.pointerType==='mouse')return;
         e.preventDefault();AU.init();
-        // Cache the steering midpoint once per gesture, avoiding layout reads on pointermove.
-        let pivot=null,direction=action;
-        if(target===surface){
-          const area=surface.getBoundingClientRect();pivot=area.left+area.width/2;
-          direction=e.clientX<pivot?'l':'r';
-        }else if(target===left||target===right){
-          pivot=(left.getBoundingClientRect().right+right.getBoundingClientRect().left)/2;
-        }
-        heldTouches.set(e.pointerId,{pad,action:direction,pivot});syncTouches();
+        const area=action==='axis'?target.getBoundingClientRect():null;
+        const pivot=action==='axis'?(target===joy?area.left+area.width*.5:e.clientX):null;
+        const range=action==='axis'?(target===joy?Math.max(22,area.width*.32):Math.max(32,Math.min(75,area.width*.15))):1;
+        const finger={pad,action,pivot,range,axis:0};
+        if(pivot!==null)finger.axis=axisValue(e.clientX,pivot,range);
+        if(action==='axis')for(const [id,f] of heldTouches)if(f.pad===pad&&f.action==='axis')heldTouches.delete(id);
+        heldTouches.set(e.pointerId,finger);syncTouches();
         try{target.setPointerCapture(e.pointerId)}catch{}
       });
       target.addEventListener('lostpointercapture',releaseFinger);
       target.addEventListener('contextmenu',e=>e.preventDefault());
     }
   }
+  function axisValue(x,pivot,range){const v=clamp((x-pivot)/range,-1,1);return Math.abs(v)<.10?0:Math.sign(v)*(Math.abs(v)-.10)/.90;}
   function releaseFinger(e){if(heldTouches.delete(e.pointerId))syncTouches()}
   for(const event of ['pointerup','pointercancel'])addEventListener(event,releaseFinger,true);
   addEventListener('pointermove',e=>{
     const finger=heldTouches.get(e.pointerId);
     if(!finger||finger.pivot===null)return;
-    const direction=e.clientX<finger.pivot?'l':'r';
-    if(finger.action!==direction){finger.action=direction;syncTouches()}
+    finger.axis=axisValue(e.clientX,finger.pivot,finger.range);syncTouches();
   });
   addEventListener('orientationchange',clearInput);
 
@@ -3978,15 +4119,16 @@ function frame(now){
 }
 
 function start(data){
-  try{const raw=localStorage.getItem('imunokart3');if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){if(o.lang)S.lang=o.lang;if(typeof o.sound==='boolean')S.sound=o.sound;if(o.cell>=0&&o.cell<CELLS.length)S.cell=o.cell|0;if(o.best&&typeof o.best==='object')S.best=o.best;if([0,1,2].includes(o.level))S.level=o.level;S.mirror=o.mirror===true;}}}catch(e){}
+  try{const raw=localStorage.getItem('imunokart3');if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){if(o.lang)S.lang=o.lang;if(typeof o.sound==='boolean')S.sound=o.sound;if(o.cell>=0&&o.cell<CELLS.length)S.cell=o.cell|0;if(o.best&&typeof o.best==='object')S.best=o.best;if([0,1,2,3].includes(o.level))S.level=o.level;S.mirror=o.mirror===true;}}}catch(e){}
   if(data&&typeof data==='object'){if(data.lang)S.lang=data.lang;if(typeof data.sound==='boolean')S.sound=data.sound;if(data.cell>=0&&data.cell<CELLS.length)S.cell=data.cell|0;if(data.best)S.best=data.best;}
-  try{const q=new URLSearchParams(location.search).get('lang');if(q)S.lang=q;}catch(e){}
+  try{const q=new URLSearchParams(location.search).get('lang');if(q)S.lang=q;if(new URLSearchParams(location.search).get('mode')==='kids')S.level=KIDS;}catch(e){}
   if(S.lang!=='en')S.lang='pt';
   canvas=$('view');ctx=canvas.getContext('2d');
   readCup();sprites();buildArt();layout();bindUI();applyLang();
   for(const c of document.querySelectorAll('canvas[data-ico]'))paintIcon(c,c.dataset.ico);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{buildBox();for(const c of document.querySelectorAll('canvas[data-ico="box"]'))paintIcon(c,'box');}).catch(()=>{});
   resumeInvitation();
+  if(new URLSearchParams(location.search).get('mode')==='kids'&&G.screen==='title')show('single');
   window.__ik={G:G,S:S,V:V,TRACKS:TRACKS,CELLS:CELLS,openIntro:openIntro,go:go,show:show,updateRace:updateRace,render:render,MAXSPD:MAXSPD,SEG:SEG};
   requestAnimationFrame(tm=>{lastT=tm;requestAnimationFrame(frame);});
 }

@@ -971,7 +971,7 @@ const CATALOGO = {
     },
     {
       "id": "imuno-kart",
-      "url": "imuno-kart/?v=1.2",
+      "url": "imuno-kart/?v=1.3",
       "capa": "capas/imuno-kart.webp",
       "publicado": "2026-12-21",
       "tipo": "arcade",
@@ -991,7 +991,7 @@ const CATALOGO = {
         "nome": "Imuno Kart",
         "subtitulo": "Corrida de células imunes",
         "chamada": "Desvie das hemácias, atravesse as válvulas da linfa e use a habilidade da sua célula para ultrapassar. Corra a sós ou em dupla.",
-        "resumo": "Corra com uma das seis células imunes em oito pistas, no traçado original ou espelhado. Dispute uma corrida rápida, o Grande Prêmio de quatro etapas ou a Copa de 16. Escolha entre três dificuldades. Em dupla, divida a tela ou convide alguém para uma sala online.",
+        "resumo": "Corra com uma das seis células imunes em oito pistas, no traçado original ou espelhado. O modo Kids oferece direção assistida, adversários mais lentos, turbos automáticos e uma Copa de oito etapas. Jogue também no Grande Prêmio ou na Copa de 16 etapas, em tela dividida ou em uma sala online. Termine o campeonato e compartilhe sua pontuação.",
         "aprende": [
           "Relacionar neutrófilos e macrófagos à fagocitose de bactérias",
           "Reconhecer o papel das células NK e dos linfócitos T CD8 na eliminação de células infectadas",
@@ -1012,7 +1012,7 @@ const CATALOGO = {
         "nome": "Imuno Kart",
         "subtitulo": "Immune cells on the racetrack",
         "chamada": "Dodge red blood cells, slip through lymphatic valves and use your cell’s skill to overtake. Race solo or with a friend.",
-        "resumo": "Take one of six immune cells across eight tracks, each with a mirror layout. Try a quick race, the four-stage Grand Prix or the 16-stage Cup. Choose from three difficulty levels. Share a split screen or invite a friend to an online room.",
+        "resumo": "Race as one of six immune cells across eight tracks, each with a mirror layout. Kids mode offers steering assistance, slower opponents, automatic boosts and an eight-stage Cup. Try the Grand Prix or 16-stage Cup, split-screen or online racing. Finish a championship and share your score.",
         "aprende": [
           "Learn how neutrophils and macrophages engulf bacteria",
           "Recognize how NK cells and CD8 T cells eliminate infected cells",
