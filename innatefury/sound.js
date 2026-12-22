@@ -295,6 +295,32 @@
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
   }
 
+  // One-shot finale on the music bus. A replay, menu change or mute fades
+  // every scheduled note through sync(), including the closing mallet run.
+  function victory(t) {
+    if (theme >= 0 || band) return;
+    band = ctx.createGain();
+    band.connect(master);
+    const beat = .125;
+    const note = (key, i, vol, pitch, beats) =>
+      voice(key, t + i * beat, vol, pitch, beats * beat, band);
+    for (const [i, root, ...chord] of [
+      [0,36,55,60,64], [4,41,57,60,65], [8,38,57,60,65],
+      [12,43,55,59,62], [16,36,55,64,67]
+    ]) {
+      note('kick', i, .34, 0, 2);
+      note('bass', i, .33, root - 42, i === 16 ? 8 : 3);
+      for (const pitch of chord) note('brass', i, .14, pitch - 60, i === 16 ? 5 : 2);
+    }
+    for (const [i, pitch, length] of [
+      [0,67,1], [1,72,1], [2,76,1.6], [4,77,2.6], [7,76,1],
+      [8,74,1.6], [10,69,1], [11,72,1], [12,71,1], [13,74,1],
+      [14,79,1], [15,83,1], [16,84,5]
+    ]) note('lead', i, .33, pitch - 72, length);
+    for (const i of [3, 6, 11, 14, 15]) note('clap', i, .2, 0, 1);
+    [72,76,79,81,84,88].forEach((pitch, i) => note('mallet', 17 + i, .27, pitch - 60, 2));
+  }
+
   function play(name) {
     if (!ctx || muted || paused) return;
     const t = ctx.currentTime;
@@ -334,6 +360,7 @@
       case 'opsonin': fx('bell', .33, 12); break;
       case 'ko':      fx('crash', .68, -5); fx('skid', .52, -4, .09); break;
       case 'win':     arpeggio([60, 64, 67, 72, 76, 74, 79, 84], .104, .53); break;
+      case 'victory': victory(t); break;
       case 'lose':    arpeggio([65, 64, 60, 56, 53, 48], .174, .48); break;
       case 'start':   arpeggio([55, 62, 67, 71, 74], .058, .46); break;
       case 'wave':    fx('bell', .42, -8); fx('bell', .42, -3, .115); break;

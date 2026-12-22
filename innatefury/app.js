@@ -4,6 +4,7 @@
 const tr=window.FuryI18n.t;
 const $=q=>document.querySelector(q), menu=$('#menu'),sound=$('#soundKey'),arena=$('#arena'),pad=$('#pad');
 const Rooms=window.MareRooms,Art=window.MareDraw,SE=window.SFX;
+const Victory=window.FuryVictory;
 const {KIDS}=MareGame;
 const levels=[tr('Easy','Fácil'),'Normal',tr('Hard','Difícil'),'Kids'];
 const defaultLevel=new URLSearchParams(location.search).get('difficulty')==='kids'?KIDS:0;
@@ -76,6 +77,7 @@ function size(reportReady=true){
  css.setProperty('--wing',extra+'px');
  css.setProperty('--extra',Math.max(0,extra-6)+'px');
  css.setProperty('--scale',String(scale));
+ css.setProperty('--win-scale',String(portrait?Math.min(vw/270,vh/480):scale));
  // A single coordinate system for both centering and scale.
  Object.assign(shell.style,{left:left+'px',top:top+'px',transform:'scale('+scale+')'});
  shell.classList.toggle('narrow',extra<24);
@@ -102,7 +104,11 @@ window.screen.orientation?.addEventListener?.('change',adjust);
 function save(key,val){try{localStorage.setItem('innatefury_'+key,String(val))}catch(e){}}
 function restore(key){try{return Number(localStorage.getItem('innatefury_'+key))||0}catch(e){return 0}}
 function setMuted(on){muted=on;SE.mute(on);sound.innerHTML=icon(on?'mute':'sound');sound.setAttribute('aria-pressed',String(!muted));save('mute',on?1:0)}
-function track(n){if(n!==music){music=n;SE.music(n)}}
+function track(n){
+ if(n===music)return;
+ music=n;SE.music(n);
+ if(n===MareGame.levels.length)Victory?.preload()
+}
 function setScreen(key,html){
  screen=key;
  document.querySelectorAll('.startOnly').forEach(el=>el.hidden=key!=='home');
@@ -359,6 +365,8 @@ function command(go){
    case 'join':if(/^\d{6}$/.test(typed))connect('guest',typed);break;
    case 'sendInvite':sendInvite();break;
    case 'share':share();break;
+   case 'shareScore':Victory.share();break;
+   case 'saveScore':Victory.save();break;
    case 'begin':if(screen==='lobby'&&remoteReady==='yes'&&readyState()==='yes')startDuo();break;
    case 'lia':case 'caio':mode='solo';if(loaded)begin(go==='caio'?1:0,0,0);else Art.ready.then(()=>{if(screen==='solo'&&mode==='solo')begin(go==='caio'?1:0,0,0)});break;
    case 'pause':setPause(true);break;
@@ -381,6 +389,7 @@ function transmit(s){
  if(paired)Rooms.send(active&&round?'@'+round+':'+s:s)
 }
 function clearMatch(){
+ Victory?.hide();
  // A lobby can survive changing apps. A match never survives changing modes.
  active=false;paused=false;game=null;view=null;prev=null;
  clock=step=sync=frames=latest=lastInput=remoteMask=0;
@@ -473,7 +482,18 @@ function finish(){
  let win=view[3]==='won';clearInput();track(-1);if(!win)SE.play('lose');
  // Keep the shorter original campaign records separate.
  let key='six_'+(mode==='solo'?'solo':'duo')+(difficulty?'_'+difficulty:'');
- best=Math.max(view[6],restore(key));save(key,best);
+ const previous=restore(key);
+ best=Math.max(view[6],previous);save(key,best);
+ if(win&&Victory){
+   setScreen('over','');
+   Victory.show({
+     score:view[6],invaders:view[7],best,record:view[6]>previous,
+     hero:view[9][0][1]==='p1'?'NEO':'MAC',duo:mode!=='solo',guest:mode==='guest',
+     level:levels[difficulty],kids:difficulty===KIDS
+   },notice);
+   SE.play('victory');
+   return
+ }
  setScreen('over',panel(win?tr('ALL SIX STAGES CLEARED','SEIS FASES CONCLUÍDAS'):tr('STAGE 0','FASE 0')+(view[1]+1)+'  •  '+MareGame.levels[view[1]],
    win?tr('Homeostasis restored!','Homeostase restaurada!'):tr('Game over','Fim de jogo'),
    '<p><strong>'+view[6]+tr(' POINTS',' PONTOS')+'</strong> &nbsp; • &nbsp; '+view[7]+tr(' INVADERS',' INVASORES')+'<br>'+
@@ -489,10 +509,12 @@ function publish(force){
    game.events=[];
  }
  let over=view[3]==='lost'||view[3]==='won';
+ // Capture the win before sending the final packet, even if the peer just left.
+ if(view[3]==='won')finish();
  if(mode==='host'&&(sync>=40||force||over)){
    transmit('S'+JSON.stringify([view,pendingEvents.slice(-24)]));sync=sync%40;pendingEvents=[];
  }
- if(over)finish();
+ if(over&&view&&screen!=='over')finish();
 }
 function valid(s,ev){
  const nums=a=>a.every(n=>Number.isFinite(n)&&Math.abs(n)<1e8);
@@ -531,7 +553,7 @@ function receive(s){
    if(s==='B'&&screen==='lobby'){error(tr('Reload the game on both devices and create a new room.','Atualize o jogo nos dois aparelhos e crie uma nova sala.'));return}
  }
  // Discard input, pause commands and snapshots from any previous round.
- if(!round||!active||!s.startsWith('@'+round+':'))return;
+ if(!round||!active||screen==='over'||!s.startsWith('@'+round+':'))return;
  s=s.slice(10);
  if(s==='P'||s==='R'){setPause(s==='P',true);return}
  if(mode==='host'){
@@ -575,6 +597,9 @@ function lifecycle(on){
 }
 function roomEvent(type,arg){
  if(type==='error'){
+   if(screen==='over'&&view?.[3]==='won'&&Victory){
+     paired=false;Rooms.leave();Victory.disconnected();return
+   }
    if(screen==='over'){leave();setScreen('disconnected',panel(tr('GAME OVER','FIM DA PARTIDA'),tr('Co-op ended','Dupla encerrada'),'<p>'+tr('The other player left the room.','O outro jogador saiu da sala.')+'</p>'+btn('home',tr('Back to menu','Voltar ao menu'),'sun'),'compact',false));return}
    if(mode)error(arg);return
  }
@@ -643,6 +668,7 @@ const keyMap={ArrowLeft:1,ArrowRight:2,ArrowUp:4,ArrowDown:8,KeyA:1,KeyD:2,KeyW:
 document.addEventListener('keydown',e=>{
  SE.unlock();
  if(e.code==='Escape'&&!e.repeat){
+   if(Victory?.sharing())return;
    // Leaving fullscreen or dismissing the Android share sheet must not leave the room.
    if(!active&&(mode==='host'||mode==='guest'))return;
    backAction();return

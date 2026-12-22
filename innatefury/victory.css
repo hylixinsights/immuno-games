@@ -1,0 +1,60 @@
+/* The result remains accessible if a share sheet exits fullscreen or rotates the phone. */
+#viewport.celebrating :is(#shell,#turn){display:none}
+#viewport.celebrating #notice{pointer-events:none;bottom:1.5%}
+#victory{
+ position:absolute;inset:0;overflow:hidden;isolation:isolate;background:#090824;
+ background-image:radial-gradient(ellipse at 75% 24%,#35105e 0,transparent 52%),
+ radial-gradient(ellipse at 15% 82%,#0b3d68 0,transparent 60%);
+}
+#victory:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from -7deg at 74% 34%,#cc9bff09 0 7deg,transparent 8deg 16deg);mask-image:linear-gradient(#000,transparent 86%)}
+.winScene{position:absolute;top:50%;left:50%;width:480px;height:270px;transform:translate(-50%,-50%) scale(var(--win-scale));text-align:center}
+.winArt{position:absolute;top:0;left:-8px;width:270px;height:270px;mask-image:linear-gradient(90deg,transparent,#000 9%,#000 86%,transparent 100%)}
+.winArt img{display:block;width:100%;height:100%}
+.winArt:after{position:absolute;content:"";inset:0;background:linear-gradient(0deg,#080825cb,transparent 22%);pointer-events:none}
+.winLogo{position:absolute;left:83px;bottom:3px;width:87px;filter:drop-shadow(0 2px 3px #08051d)}
+.winBoard{position:absolute;width:218px;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center}
+.winStars{display:flex;height:25px;align-items:flex-end;gap:5px;filter:drop-shadow(0 1.5px #ad3e22) drop-shadow(0 0 5px #ffb62d61)}
+.winStars svg{height:18px;width:18px;transform:rotate(var(--tilt,-12deg))}
+.winStars svg:nth-child(2){--tilt:0deg;width:25px;height:25px;margin-bottom:3px}
+.winStars svg:last-child{--tilt:12deg}
+#winTitle{position:relative;margin:2px 0 5px;font:800 46px/.98 Barlow,sans-serif;letter-spacing:.2px;transform:skewX(-9deg) rotate(-3deg);color:#ffe352;text-shadow:none;filter:drop-shadow(0 1px #ee6927) drop-shadow(0 2px #9a143e) drop-shadow(0 3px 2px #070621)}
+#winTitle span{background:linear-gradient(#fff 12%,#fff3a1 48%,#ffdc47 49%,#ff9411 96%);color:transparent;background-clip:text;-webkit-background-clip:text;-webkit-text-stroke:.55px #ffec98}
+#winTitle:before,#winTitle:after{content:"";position:absolute;top:31%;right:100%;width:18px;height:22px;background:#ffce39;clip-path:polygon(0 0,90% 24%,100% 49%,38% 42%,98% 67%,100% 93%,16% 40%,40% 40%)}
+#winTitle:after{right:auto;left:100%;transform:scaleX(-1)}
+.winTag{font:750 10.3px/1.2 Ox,sans-serif;letter-spacing:.1px;color:#90fff1}
+.winScore{display:flex;align-items:baseline;justify-content:center;gap:5px;font:800 32px/1 Barlow,sans-serif;color:white;margin:8px 0 4px;font-variant-numeric:tabular-nums;text-shadow:0 2px #36225e}
+.winScore small{font:800 12px/1 Barlow,sans-serif;letter-spacing:.4px;color:#ffdb69}
+.winRank{display:flex;align-items:center;justify-content:center;gap:6px;font:800 10.3px/1.3 Barlow,sans-serif;letter-spacing:.45px;color:#e1e1ff;text-transform:uppercase;white-space:nowrap}
+.winBest{color:var(--b);font-weight:800}
+.winBest.record{color:#261145;background:#ffda62;padding:1px 6px;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%)}
+.winStats{font:650 9.4px/1.3 Ox,sans-serif;margin:5px 0 9px;color:#ece9ff}
+.winActions,.winLinks{display:flex;align-items:center;justify-content:center;gap:6px;width:100%}
+.winActions .cta{height:31px;width:auto;gap:4px;font-size:11px;letter-spacing:.2px;padding:0 8px;flex:1;white-space:nowrap}
+.winActions .cta.sun{flex:1.32}
+.winActions svg,.winLinks svg{width:12px;height:12px}
+.winLinks{margin-top:6px;height:25px;gap:15px}
+.winLinks button{gap:4px;height:100%;font-size:10.5px}
+.winLinks svg{color:#74fbe4}
+.winLinks small{font-size:8.3px;max-width:142px;color:#d7ccf4}
+.winFx{position:absolute;pointer-events:none;inset:0;width:100%;height:100%}
+.portrait .winScene{width:270px;height:480px}
+.portrait .winArt{left:0;top:-12px;mask-image:linear-gradient(transparent,#000 7%,#000 77%,transparent)}
+.portrait .winLogo{width:74px;left:5px;top:200px}
+.portrait .winBoard{right:26px;top:226px;transform:none}
+.portrait #victory:before{background:repeating-conic-gradient(from -7deg at 50% 63%,#cc9bff0a 0 7deg,transparent 8deg 16deg)}
+@media(prefers-reduced-motion:no-preference){
+ .winArt{animation:winReveal .55s ease-out both}
+ .winStars svg{animation:winStar .44s cubic-bezier(.23,.95,.35,1.7) .42s both}
+ .winStars svg:nth-child(2){animation-delay:.86s}
+ .winStars svg:last-child{animation-delay:.64s}
+ #winTitle{animation:winSlam .52s cubic-bezier(.2,.81,.35,1.2) .08s both}
+ .winTag,.winRank,.winStats{animation:winShow .38s ease-out .48s both}
+ .winBest.record{transform-origin:left center;animation:winStamp .35s ease-out 1.86s backwards}
+ .winLogo{animation:winShow .5s ease-out .65s both}
+ .winActions,.winLinks{animation:winShow .32s ease-out .2s both}
+}
+@keyframes winSlam{0%{opacity:0;transform:skewX(-9deg) rotate(-10deg) scale(2.4)}65%{opacity:1;transform:skewX(-9deg) rotate(-3deg) scale(.9)}}
+@keyframes winReveal{from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}to{clip-path:polygon(0 0,135% 0,100% 100%,0 100%)}}
+@keyframes winStar{from{opacity:0;transform:translateY(15px) rotate(-95deg) scale(.1)}}
+@keyframes winShow{from{opacity:0;transform:translateY(7px)}}
+@keyframes winStamp{0%{opacity:0;transform:rotate(-5deg) scale(1.35)}64%{opacity:1;transform:rotate(2deg) scale(.92)}}
